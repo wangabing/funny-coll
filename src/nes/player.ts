@@ -1,4 +1,5 @@
 import { Controller, NES, type ButtonKey, type ControllerId } from 'jsnes';
+import { contra } from '../data/games';
 import { createAudio } from './audio';
 import { MAX_ROM_BYTES, validateRom } from './cartridge';
 import { makeDemo } from './demo';
@@ -276,16 +277,14 @@ export async function mountPlayer(root: HTMLElement) {
     else schedule();
   });
 
-  if (import.meta.env.DEV && root.dataset.localCart) {
+  if (root.dataset.startupCart) {
     try {
-      const response = await fetch(root.dataset.localCart, { signal: AbortSignal.timeout(3000) });
-      if (response.status !== 200) throw new Error('Local cartridge unavailable');
-      load(new Uint8Array(await response.arrayBuffer()), '魂斗罗（美版）');
+      const response = await fetch(root.dataset.startupCart, { signal: AbortSignal.timeout(8000) });
+      if (response.status !== 200) throw new Error('Bundled cartridge unavailable');
+      load(new Uint8Array(await response.arrayBuffer()), contra.cartridgeTitle);
       return;
     } catch {
-      load(makeDemo(), '信号场', true);
-      status.textContent = '本机卡带不可用';
-      return;
+      // Keep the player usable if the bundled asset cannot be loaded.
     }
   }
   load(makeDemo(), '信号场', true);

@@ -1,6 +1,13 @@
-export const emulatorTitle = '红白机模拟器';
+export const contra = {
+  slug: 'contra',
+  title: '魂斗罗',
+  category: '街机动作',
+  cover: 'games/contra/cover.png',
+  cartridge: 'games/contra/contra-usa.nes',
+  cartridgeTitle: '魂斗罗（美版）',
+} as const;
 
 export const games: ReadonlyArray<{ slug: string; title: string; category: string; cover: string }> = [
   { slug: 'tetris', title: '俄罗斯方块', category: '经典小游戏', cover: 'tetris-cover.svg' },
-  { slug: 'contra', title: emulatorTitle, category: '自备卡带', cover: 'nes-cover.svg' },
+  contra,
 ];

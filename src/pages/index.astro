@@ -1,10 +1,8 @@
 ---
 import Site from '../layouts/Site.astro';
 import Icon from '../components/Icon.astro';
-import { CONTRA_DEV_ROM } from 'astro:env/server';
 import { games } from '../data/games';
 const base = import.meta.env.BASE_URL;
-const contraPreview = import.meta.env.DEV && CONTRA_DEV_ROM ? `${base}contra/__local-cover/` : undefined;
 ---
 <Site title="有趣网站合集">
   <header class="topbar"><div class="shell brand"><span class="brand-mark" aria-hidden="true"></span>小站</div></header>
@@ -13,15 +11,12 @@ const contraPreview = import.meta.env.DEV && CONTRA_DEV_ROM ? `${base}contra/__l
     <section aria-labelledby="games-title">
       <h2 id="games-title">小游戏</h2>
       <ul class="entries">
-        {games.map(({ slug, title, category, cover }) => {
-          const previewCover = slug === 'contra' ? contraPreview : undefined;
-          return (
+        {games.map(({ slug, title, category, cover }) => (
           <li><a class="entry" href={`${base}${slug}/`}>
-            <img class="entry-cover" src={previewCover ?? base + cover} alt="" width="416" height="234" />
-            <div class="entry-caption"><div><h3>{previewCover ? '魂斗罗' : title}</h3><span>{previewCover ? '街机动作' : category}</span></div><Icon name="launch" /></div>
+            <img class="entry-cover" src={base + cover} alt="" width="416" height="234" />
+            <div class="entry-caption"><div><h3>{title}</h3><span>{category}</span></div><Icon name="launch" /></div>
           </a></li>
-          );
-        })}
+        ))}
       </ul>
       {games.length === 0 && <p>暂无项目</p>}
     </section>

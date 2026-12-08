@@ -155,6 +155,7 @@ test-results/
 /replica/screens/
 /replica/contra/screens/
 *.nes
+!/public/games/contra/contra-usa.nes
 
 # Turbo Repo (https://turborepo.dev/)
 .turbo

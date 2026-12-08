@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import type { Locator } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { makeDemo } from '../../src/nes/demo';
 import { expect, test } from './fixtures';
 
@@ -18,13 +18,42 @@ function pixels(screen: Locator) {
   });
 }
 
-test('NES catalog, native pixels, keyboard, pause, reset and local cartridges', async ({ page }) => {
+async function useDemo(page: Page) {
+  await page.route('**/games/contra/contra-usa.nes', route => route.fulfill({ status: 204 }));
+}
+
+test('Contra opens from the catalog and starts the first stage', async ({ page }) => {
   await page.goto('./');
-  const entry = page.getByRole('link', { name: '红白机模拟器 自备卡带' });
-  await expect(entry.locator('img')).toHaveAttribute('src', /\/nes-cover\.svg$/);
+  const entry = page.getByRole('link', { name: '魂斗罗 街机动作' });
+  const cover = entry.locator('img');
+  await expect(cover).toHaveAttribute('src', /\/games\/contra\/cover\.png$/);
+  await expect.poll(() => cover.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBe(768);
+  const cartridge = page.waitForResponse(response => response.url().endsWith('/games/contra/contra-usa.nes'));
+  await entry.click();
+  expect((await cartridge).status()).toBe(200);
+  await expect(page.getByRole('heading', { name: '魂斗罗', exact: true })).toBeVisible();
+  await expect(page.getByText('魂斗罗（美版）', { exact: true })).toBeVisible();
+  await expect(page.getByRole('status')).toHaveText('运行中');
+  const screen = page.getByRole('img', { name: '红白机游戏画面' });
+  await expect.poll(async () => (await pixels(screen)).colors, { timeout: 10000 }).toBe(13);
+  await page.getByRole('button', { name: 'START', exact: true }).click();
+  await expect.poll(() => screen.evaluate(node => {
+    const canvas = node as HTMLCanvasElement;
+    const data = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data;
+    let foliage = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 1] >= 96 && data[i + 1] > data[i] + 20 && data[i + 1] > data[i + 2] + 12) foliage++;
+    }
+    return foliage;
+  }), { timeout: 12000 }).toBeGreaterThan(1500);
+});
+
+test('NES fallback, native pixels, keyboard, pause, reset and local cartridges', async ({ page }) => {
+  await useDemo(page);
+  await page.goto('./');
+  const entry = page.getByRole('link', { name: '魂斗罗 街机动作' });
   await entry.click();
   await expect(page).toHaveURL(/\/contra\/$/);
-  await expect(page.getByRole('heading', { name: '红白机模拟器' })).toBeVisible();
   await expect(page.getByText('信号场', { exact: true })).toBeVisible();
   const screen = page.getByRole('img', { name: '红白机游戏画面' });
   await expect.poll(async () => (await pixels(screen)).colors).toBeGreaterThan(5);
@@ -64,6 +93,7 @@ test('NES catalog, native pixels, keyboard, pause, reset and local cartridges', 
 });
 
 test('NES picture presets preserve the native frame and remember the chosen size', async ({ page }) => {
+  await useDemo(page);
   await page.goto('./contra/');
   const screen = page.getByRole('img', { name: '红白机游戏画面' });
   const sizes = page.getByRole('group', { name: '游戏画面大小' });
@@ -96,6 +126,7 @@ test('NES picture presets preserve the native frame and remember the chosen size
 });
 
 test('NES physical caps move while the hit area stays fixed', async ({ page }) => {
+  await useDemo(page);
   await page.goto('./contra/');
   const key = page.getByRole('button', { name: 'A', exact: true });
   const cap = key.locator('.nes-cap');
@@ -119,6 +150,7 @@ test('NES physical caps move while the hit area stays fixed', async ({ page }) =
 test.describe('NES landscape', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 664, height: 390 } });
   test('keeps the screen and touch controller in the first viewport', async ({ page }) => {
+    await useDemo(page);
     await page.goto('./contra/');
     await expect(page.getByRole('status')).toHaveText('运行中');
     const screen = page.getByRole('img', { name: '红白机游戏画面' });
@@ -135,6 +167,7 @@ test.describe('NES landscape', () => {
 test.describe('NES touch controller', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 320, height: 568 } });
   test('a quick tap survives a frame without a controller poll', async ({ page }) => {
+    await useDemo(page);
     await page.clock.install({ time: 0 });
     await page.clock.pauseAt(1000);
     await page.goto('./contra/');
@@ -151,6 +184,7 @@ test.describe('NES touch controller', () => {
   });
 
   test('a tap reaches the cartridge and the entire controller fits beside the screen', async ({ page }) => {
+    await useDemo(page);
     await page.goto('./contra/');
     const screen = page.getByRole('img', { name: '红白机游戏画面' });
     await expect.poll(async () => (await pixels(screen)).colors).toBeGreaterThan(5);
