@@ -29,7 +29,7 @@ jobs:
       - run: pnpm test
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm test:browser
+      - run: pnpm test:browser --reporter=line,github
       - if: matrix.base == '/'
         run: pnpm test:browser --grep 'pointer movement'
         env:

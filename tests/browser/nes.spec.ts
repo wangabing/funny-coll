@@ -23,6 +23,8 @@ async function useDemo(page: Page) {
 }
 
 test('Contra opens from the catalog and starts the first stage', async ({ page }) => {
+  await page.clock.install({ time: 0 });
+  await page.clock.pauseAt(1000);
   await page.goto('./');
   const entry = page.getByRole('link', { name: '魂斗罗 街机动作' });
   const cover = entry.locator('img');
@@ -35,9 +37,11 @@ test('Contra opens from the catalog and starts the first stage', async ({ page }
   await expect(page.getByText('魂斗罗（美版）', { exact: true })).toBeVisible();
   await expect(page.getByRole('status')).toHaveText('运行中');
   const screen = page.getByRole('img', { name: '红白机游戏画面' });
-  await expect.poll(async () => (await pixels(screen)).colors, { timeout: 10000 }).toBe(13);
+  await page.clock.runFor(5400);
+  expect((await pixels(screen)).colors).toBe(13);
   await page.getByRole('button', { name: 'START', exact: true }).click();
-  await expect.poll(() => screen.evaluate(node => {
+  await page.clock.runFor(9000);
+  const foliage = await screen.evaluate(node => {
     const canvas = node as HTMLCanvasElement;
     const data = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data;
     let foliage = 0;
@@ -45,7 +49,8 @@ test('Contra opens from the catalog and starts the first stage', async ({ page }
       if (data[i + 1] >= 96 && data[i + 1] > data[i] + 20 && data[i + 1] > data[i + 2] + 12) foliage++;
     }
     return foliage;
-  }), { timeout: 12000 }).toBeGreaterThan(1500);
+  });
+  expect(foliage).toBeGreaterThan(1500);
 });
 
 test('NES fallback, native pixels, keyboard, pause, reset and local cartridges', async ({ page }) => {
