@@ -1,0 +1,154 @@
+import AxeBuilder from '@axe-core/playwright';
+import type { Locator } from '@playwright/test';
+import { makeDemo } from '../../src/nes/demo';
+import { expect, test } from './fixtures';
+
+function pixels(screen: Locator) {
+  return screen.evaluate((node) => {
+    const canvas = node as HTMLCanvasElement;
+    const colors = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data;
+    let hash = 0;
+    const distinct = new Set<number>();
+    for (let i = 0; i < colors.length; i += 4) {
+      const color = colors[i] << 16 | colors[i + 1] << 8 | colors[i + 2];
+      distinct.add(color);
+      hash = (Math.imul(hash, 33) ^ color) >>> 0;
+    }
+    return { width: canvas.width, height: canvas.height, colors: distinct.size, hash };
+  });
+}
+
+test('NES catalog, native pixels, keyboard, pause, reset and local cartridges', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('link', { name: '魂斗罗 街机动作' }).click();
+  await expect(page).toHaveURL(/\/contra\/$/);
+  await expect(page.getByRole('heading', { name: '魂斗罗' })).toBeVisible();
+  const screen = page.getByRole('img', { name: '红白机游戏画面' });
+  await expect.poll(async () => (await pixels(screen)).colors).toBeGreaterThan(5);
+  const original = await pixels(screen);
+  expect([original.width, original.height]).toEqual([256, 240]);
+  await page.keyboard.down('ArrowRight');
+  await expect.poll(async () => (await pixels(screen)).hash).not.toBe(original.hash);
+  await page.keyboard.up('ArrowRight');
+  await page.getByRole('button', { name: '暂停' }).click();
+  const frozen = await pixels(screen);
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.getByRole('status')).toHaveText('已暂停');
+  expect(await pixels(screen)).toEqual(frozen);
+  await page.getByRole('button', { name: '继续' }).click();
+  await expect(page.getByRole('status')).toHaveText('运行中');
+  await page.getByRole('button', { name: '重置' }).click();
+  await expect.poll(async () => (await pixels(screen)).hash).toBe(original.hash);
+  const file = page.locator('input[type=file]');
+  await file.setInputFiles({ name: 'broken.nes', mimeType: 'application/octet-stream', buffer: Buffer.from([0, 1, 2]) });
+  await expect(page.getByRole('status')).toContainText('不是有效');
+  expect(await pixels(screen)).toEqual(original);
+  await file.setInputFiles({ name: 'local-test.nes', mimeType: 'application/octet-stream', buffer: Buffer.from(makeDemo()) });
+  await expect(page.getByText('local-test.nes', { exact: true })).toBeVisible();
+  await expect(page.getByRole('status')).toHaveText('运行中');
+  await page.getByRole('button', { name: '切回信号场' }).click();
+  await expect(page.getByText('信号场', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: '声音' }).click();
+  await expect(page.getByRole('button', { name: '声音' })).toHaveAttribute('aria-pressed', 'true');
+  const afterSound = await pixels(screen);
+  await page.keyboard.press('ArrowLeft');
+  await expect.poll(async () => (await pixels(screen)).hash).not.toBe(afterSound.hash);
+  await page.getByRole('button', { name: '声音' }).click();
+  await expect(page.getByRole('button', { name: '声音' })).toHaveAttribute('aria-pressed', 'false');
+  const a11y = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(a11y.violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) }))).toEqual([]);
+  if (process.env.CAPTURE_NES) await page.screenshot({ path: 'replica/contra/build-screens/desktop.png' });
+});
+
+test('NES picture presets preserve the native frame and remember the chosen size', async ({ page }) => {
+  await page.goto('./contra/');
+  const screen = page.getByRole('img', { name: '红白机游戏画面' });
+  const sizes = page.getByRole('group', { name: '游戏画面大小' });
+  const small = sizes.getByRole('button', { name: '小画面' });
+  const standard = sizes.getByRole('button', { name: '标准画面' });
+  const large = sizes.getByRole('button', { name: '大画面' });
+  await expect(standard).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(async () => (await pixels(screen)).colors).toBeGreaterThan(5);
+  const initial = await pixels(screen);
+  const before = (await screen.boundingBox())!;
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(async () => (await pixels(screen)).hash).not.toBe(initial.hash);
+  const moved = await pixels(screen);
+  await large.click();
+  await expect(large).toHaveAttribute('aria-pressed', 'true');
+  await expect(standard).toHaveAttribute('aria-pressed', 'false');
+  const expanded = (await screen.boundingBox())!;
+  expect(expanded.width).toBeGreaterThan(before.width);
+  expect(expanded.width / expanded.height).toBeCloseTo(256 / 240, 2);
+  expect(await pixels(screen)).toEqual(moved);
+  await expect(page.getByRole('group', { name: '一号手柄' })).toBeInViewport({ ratio: 1 });
+  await small.focus();
+  await page.keyboard.press('Space');
+  await expect(small).toHaveAttribute('aria-pressed', 'true');
+  const compact = (await screen.boundingBox())!;
+  expect(compact.width).toBeLessThan(before.width);
+  await page.reload();
+  await expect(small).toHaveAttribute('aria-pressed', 'true');
+  expect((await screen.boundingBox())!.width).toBe(compact.width);
+});
+
+test('NES physical caps move while the hit area stays fixed', async ({ page }) => {
+  await page.goto('./contra/');
+  const key = page.getByRole('button', { name: 'A', exact: true });
+  const cap = key.locator('.nes-cap');
+  await expect(key).toBeEnabled();
+  const target = (await key.boundingBox())!;
+  const resting = (await cap.boundingBox())!;
+  await page.keyboard.down('z');
+  await expect.poll(async () => (await cap.boundingBox())?.y).toBe(resting.y + 3);
+  expect(await key.boundingBox()).toEqual(target);
+  await page.keyboard.up('z');
+  await expect.poll(async () => (await cap.boundingBox())?.y).toBe(resting.y);
+  await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2);
+  await page.mouse.down();
+  await expect.poll(async () => (await cap.boundingBox())?.y).toBe(resting.y + 3);
+  expect(await key.boundingBox()).toEqual(target);
+  await page.mouse.move(target.x - 5, target.y);
+  await page.mouse.up();
+  await expect.poll(async () => (await cap.boundingBox())?.y).toBe(resting.y);
+});
+
+test.describe('NES landscape', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 664, height: 390 } });
+  test('keeps the screen and touch controller in the first viewport', async ({ page }) => {
+    await page.goto('./contra/');
+    await expect(page.getByRole('status')).toHaveText('运行中');
+    const screen = page.getByRole('img', { name: '红白机游戏画面' });
+    const before = (await screen.boundingBox())!;
+    await page.getByRole('button', { name: '大画面' }).tap();
+    expect((await screen.boundingBox())!.width).toBeGreaterThan(before.width);
+    await expect(screen).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole('group', { name: '一号手柄' })).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    if (process.env.CAPTURE_NES) await page.screenshot({ path: 'replica/contra/build-screens/landscape.png' });
+  });
+});
+
+test.describe('NES touch controller', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 320, height: 568 } });
+  test('a tap reaches the cartridge and the entire controller fits beside the screen', async ({ page }) => {
+    await page.goto('./contra/');
+    const screen = page.getByRole('img', { name: '红白机游戏画面' });
+    await expect.poll(async () => (await pixels(screen)).colors).toBeGreaterThan(5);
+    const before = await pixels(screen);
+    await page.getByRole('button', { name: '右', exact: true }).tap();
+    await expect.poll(async () => (await pixels(screen)).hash).not.toBe(before.hash);
+    const width = (await screen.boundingBox())!.width;
+    await page.getByRole('button', { name: '大画面' }).tap();
+    expect((await screen.boundingBox())!.width).toBeGreaterThan(width);
+    await expect(screen).toBeInViewport({ ratio: 1 });
+    for (const name of ['上', '下', '左', '右', 'A', 'B', 'START', 'SELECT']) {
+      const key = page.getByRole('button', { name, exact: true });
+      await expect(key).toBeInViewport({ ratio: 1 });
+      const box = await key.boundingBox();
+      expect(Math.min(box!.width, box!.height)).toBeGreaterThanOrEqual(44);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    if (process.env.CAPTURE_NES) await page.screenshot({ path: 'replica/contra/build-screens/mobile.png' });
+  });
+});

@@ -73,11 +73,15 @@ test('a saved round restores paused without stuck input and continues with its o
 
 test('top-out preserves the result; reset and restart keep scoring wired', () => {
   const game = new Session(newSave());
+  game.togglePause();
+  equal(game.phase, 'ready');
   game.start(12);
   for (let i = 0; i < 40 && game.phase === 'playing'; i++) {
     game.primary();
     advance(game, 100);
   }
+  equal(game.phase, 'ended');
+  game.togglePause();
   equal(game.phase, 'ended');
   ok(game.points > 0);
   equal(game.save().last, game.points);

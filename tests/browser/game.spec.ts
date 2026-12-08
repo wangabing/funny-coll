@@ -1,13 +1,11 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 test('catalog links to a keyboard-playable round that can end and restart', async ({ page }) => {
-  const errors: string[] = [];
-  page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('./');
   await expect(page.getByRole('heading', { name: '有趣网站合集' })).toBeVisible();
   if (process.env.CAPTURE_REPLICA) await page.screenshot({ path: 'replica/clone-screens/P01.png' });
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('link', { name: /落格/ })).toBeFocused();
+  await expect(page.getByRole('link', { name: '俄罗斯方块 经典小游戏' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/tetris\/$/);
   const status = page.getByRole('status');
@@ -29,7 +27,6 @@ test('catalog links to a keyboard-playable round that can end and restart', asyn
   await expect(status).toHaveText('待机');
   await page.getByRole('link', { name: '返回合集' }).click();
   await expect(page.getByRole('heading', { name: '有趣网站合集' })).toBeVisible();
-  expect(errors).toEqual([]);
 });
 
 test.describe('portrait touch', () => {
@@ -69,6 +66,7 @@ test.describe('portrait touch', () => {
 test('bad storage is recoverable and English works as a deep link', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('funny-coll:tetris', '{bad'));
   await page.goto('./tetris/?lan=en');
+  await expect(page.getByRole('heading', { name: 'Tetris' })).toBeVisible();
   await expect(page.getByRole('status')).toHaveText('Ready');
   await page.getByRole('button', { name: 'Start' }).click();
   await expect(page.getByRole('status')).toHaveText('Playing');

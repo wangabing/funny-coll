@@ -32,9 +32,8 @@ h1, h2, h3 { overflow-wrap: anywhere; }
 .entry { display: block; border: var(--line-border) solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); }
 .entry:hover { border-color: var(--color-border-input); }
 .entry:active { background: var(--color-shell); }
-.cover { display: grid; place-items: center; aspect-ratio: 16 / 9; padding: var(--space-12); background: var(--color-screen); border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
-.cover-board { display: grid; grid-template: repeat(10, 1fr) / repeat(10, 1fr); gap: var(--line-border); height: 100%; aspect-ratio: 1; }
-.cover-board span, .cell { background: var(--color-cell); }
+.entry-cover { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: calc(var(--radius-md) - var(--line-border)) calc(var(--radius-md) - var(--line-border)) 0 0; }
+.cell { background: var(--color-cell); }
 .entry-caption { display: flex; justify-content: space-between; align-items: center; gap: var(--space-16); padding: var(--space-12) var(--space-16); }
 .entry-caption span { color: var(--color-text-muted); font-size: var(--type-sm); }
 .entry-caption svg { flex-shrink: 0; color: var(--color-accent); }

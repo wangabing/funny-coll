@@ -2,6 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 
 const files = [
   ['tetris-toolkit', '../node_modules/tetris-toolkit/LICENSE'],
+  ['JSNES', '../node_modules/jsnes/LICENSE'],
   ['Lucide icons', '../replica/design/lucide-license.txt'],
 ];
 const notices = await Promise.all(files.map(async ([name, path]) =>

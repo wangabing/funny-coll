@@ -1,12 +1,12 @@
 import { Session, SAVE_KEY, readSave, cellsFor, previewFor, type Direction } from './session';
 
 const zh = {
-  title: '落格', back: '返回合集', board: '棋盘', next: '下一块', score: '分数', last: '上局', best: '纪录', lines: '消行', level: '级别',
+  title: '俄罗斯方块', back: '返回合集', board: '棋盘', next: '下一块', score: '分数', last: '上局', best: '纪录', lines: '消行', level: '级别',
   startRows: '起始行', speed: '速度', ready: '待机', playing: '对局中', paused: '已暂停', ended: '本局结束',
   start: '开始', drop: '落下', resume: '继续', pause: '暂停', reset: '重玩', sound: '音效', left: '左移', right: '右移', down: '下移', rotate: '旋转',
 };
 const en: typeof zh = {
-  title: 'Blockfall', back: 'Back to collection', board: 'Playfield', next: 'Next', score: 'Score', last: 'Last', best: 'Best', lines: 'Lines', level: 'Level',
+  title: 'Tetris', back: 'Back to collection', board: 'Playfield', next: 'Next', score: 'Score', last: 'Last', best: 'Best', lines: 'Lines', level: 'Level',
   startRows: 'Start rows', speed: 'Speed', ready: 'Ready', playing: 'Playing', paused: 'Paused', ended: 'Game over',
   start: 'Start', drop: 'Drop', resume: 'Resume', pause: 'Pause', reset: 'Reset', sound: 'Sound', left: 'Move left', right: 'Move right', down: 'Soft drop', rotate: 'Rotate',
 };
@@ -51,6 +51,7 @@ export function mountGame(root: HTMLElement) {
   let previous = 0;
   let lastStored = 0;
   const held = new Map<string, Direction>();
+  let pointerButton: HTMLButtonElement | null = null;
 
   function beep(event: keyof typeof frequencies) {
     if (!save.sound || audio?.state !== 'running') return;
@@ -176,6 +177,7 @@ export function mountGame(root: HTMLElement) {
 
   function releaseAll() {
     held.clear();
+    for (const button of Object.values(buttons)) button.removeAttribute('data-key-press');
     session.releaseAll();
     render();
   }
@@ -234,12 +236,17 @@ export function mountGame(root: HTMLElement) {
     } else button.addEventListener('click', () => act(action));
   }
 
+  root.addEventListener('pointerdown', (event) => {
+    pointerButton = event.target instanceof Element ? event.target.closest('button') : null;
+  });
   window.addEventListener('keydown', (event) => {
+    if (event.code === 'Tab') pointerButton = null;
     const action = keyActions[event.code as keyof typeof keyActions];
     if (!action || event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return;
     const target = event.target;
     if (target instanceof HTMLElement && target.closest('select, input, textarea, [contenteditable], a')) return;
-    if (action === 'primary' && target instanceof HTMLButtonElement) return;
+    // Keep native activation for Tab-focused buttons, but not after a mouse click.
+    if (action === 'primary' && target instanceof HTMLButtonElement && target !== pointerButton) return;
     event.preventDefault();
     if (event.repeat) return;
     if ((session.phase === 'ready' || session.phase === 'ended') && (isDirection(action) || action === 'rotate')) {
@@ -247,9 +254,16 @@ export function mountGame(root: HTMLElement) {
       persist();
       render();
     } else if (isDirection(action) && session.phase === 'playing') move(action, event.code);
-    else act(action);
+    else if (!buttons[action].disabled) {
+      act(action);
+      buttons[action].setAttribute('data-key-press', '');
+    }
   });
-  window.addEventListener('keyup', (event) => release(event.code));
+  window.addEventListener('keyup', (event) => {
+    release(event.code);
+    const action = keyActions[event.code as keyof typeof keyActions];
+    if (action) buttons[action].removeAttribute('data-key-press');
+  });
   window.addEventListener('blur', releaseAll);
   document.addEventListener('visibilitychange', () => {
     releaseAll();

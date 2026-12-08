@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 416 234">
+  <defs>
+    <linearGradient id="field" x2="0" y2="1">
+      <stop stop-color="#24465b"/>
+      <stop offset="1" stop-color="#101f2d"/>
+    </linearGradient>
+    <pattern id="grid" x="138" y="19" width="14" height="14" patternUnits="userSpaceOnUse">
+      <rect width="13" height="13" rx="1" fill="#1b3344"/>
+    </pattern>
+    <g id="tile">
+      <rect width="13" height="13" rx="1.2" fill="currentColor"/>
+      <path d="M1 1h11v2H3v8H1z" fill="#fff" opacity=".29"/>
+      <path d="M3 11h8V3h1v9H3z" fill="#14202b" opacity=".3"/>
+    </g>
+  </defs>
+  <path fill="url(#field)" d="M0 0h416v234H0z"/>
+  <path d="M0 31h106m204 0h106M0 203h106m204 0h106M39 0v234m338-234v234" fill="none" stroke="#8bbed3" opacity=".16"/>
+  <path d="M53 34h19v19H53zm19 19h19v19H72zm-38 0h19v19H34zm19 0h19v19H53zm264 108h17v17h-17zm17 0h17v17h-17zm0 17h17v17h-17zm17 0h17v17h-17z" fill="#73a4bb" opacity=".17"/>
+  <path d="M16 156h44v3H16zm54 0h22v3H70zm249-87h28v3h-28zm38 0h45v3h-45z" fill="#84bdcd" opacity=".34"/>
+  <rect x="124" y="12" width="168" height="216" rx="8" fill="#0a1721" opacity=".8"/>
+  <rect x="129" y="9" width="158" height="215" rx="6" fill="#101f2d" stroke="#658397"/>
+  <path d="M138 19h140v196H138z" fill="url(#grid)"/>
+  <path d="M200.5 85v82" stroke="#f9c45d" stroke-width="1.5" stroke-dasharray="2 5" opacity=".5"/>
+  <g fill="#ffcb73" fill-opacity=".13" stroke="#ffd081" stroke-opacity=".81" stroke-dasharray="2 2">
+    <rect x="194.5" y="173.5" width="12" height="12" rx="1"/>
+    <rect x="180.5" y="187.5" width="12" height="12" rx="1"/>
+    <rect x="194.5" y="187.5" width="12" height="12" rx="1"/>
+    <rect x="208.5" y="187.5" width="12" height="12" rx="1"/>
+  </g>
+  <g color="#ffc15b">
+    <use href="#tile" x="194" y="47"/>
+    <use href="#tile" x="180" y="61"/>
+    <use href="#tile" x="194" y="61"/>
+    <use href="#tile" x="208" y="61"/>
+  </g>
+  <g color="#b596f3">
+    <use href="#tile" x="138" y="159"/>
+    <use href="#tile" x="138" y="173"/>
+    <use href="#tile" x="138" y="187"/>
+    <use href="#tile" x="152" y="187"/>
+  </g>
+  <g color="#70d7ee">
+    <use href="#tile" x="166" y="145"/>
+    <use href="#tile" x="166" y="159"/>
+    <use href="#tile" x="166" y="173"/>
+    <use href="#tile" x="166" y="187"/>
+  </g>
+  <g color="#faa092">
+    <use href="#tile" x="222" y="173"/>
+    <use href="#tile" x="236" y="173"/>
+    <use href="#tile" x="222" y="187"/>
+    <use href="#tile" x="236" y="187"/>
+  </g>
+  <g color="#69cfa8">
+    <use href="#tile" x="264" y="159"/>
+    <use href="#tile" x="264" y="173"/>
+    <use href="#tile" x="250" y="187"/>
+    <use href="#tile" x="264" y="187"/>
+  </g>
+  <use href="#tile" x="138" y="201" color="#faa092"/>
+  <use href="#tile" x="152" y="201" color="#faa092"/>
+  <use href="#tile" x="166" y="201" color="#baa8f2"/>
+  <use href="#tile" x="180" y="201" color="#baa8f2"/>
+  <use href="#tile" x="194" y="201" color="#baa8f2"/>
+  <use href="#tile" x="222" y="201" color="#ffc15b"/>
+  <use href="#tile" x="236" y="201" color="#ffc15b"/>
+  <use href="#tile" x="250" y="201" color="#70d7ee"/>
+  <use href="#tile" x="264" y="201" color="#70d7ee"/>
+</svg>

@@ -1,0 +1,25 @@
+feature,area,priority,original,clone,notes
+合集单游戏入口和返回,navigation,must,no,yes,首页红白机入口与目录级 /contra/；不复制 YIKM 目录和联机大厅
+桌面与手机播放器启动,launch,must,yes,yes,S01；原创测试卡带可直接启动；已测桌面与手机模拟
+加载进度与失败重试,launch,must,yes,partial,S01；无效文件会提示且不替换当前卡带；没有复刻原站多阶段加载
+以同版本基线验证 NES 主机模拟,emulation,must,yes,partial,JSNES 3.1.0 已用原创 NROM 验证；尚未测《魂斗罗》目标版本
+标题选人并支持单人对局,gameplay,must,yes,no,S02；观察标题和关卡画面；完整关卡尚未通关验收
+本地双人对局,gameplay,must,yes,partial,原创卡带验证两套独立键盘控制；原作双人未验证
+桌面键盘与按键设置,input,must,yes,partial,已实现双人键盘默认映射；改键面板未实现
+手机方向和虚拟动作键,input,must,yes,partial,触屏方向输入验证；原站组合键、真机和对照映射未验
+原生像素显示与比例,video,must,yes,partial,Canvas 256×240 像素输出与不插值缩放；尚未比较目标帧的裁边与色板
+稳定帧节奏和低输入延迟,performance,must,yes,no,仅确认有可运行画面；未量化原站或设定验收数值
+游戏音乐和动作音效,audio,must,yes,partial,内核动作 PCM 已验证；真实扬声器、目标音乐与音画同步未验
+静音开关,audio,must,yes,yes,默认静音；浏览器测试开关状态；真机试听另验
+暂停继续与重载,session,must,yes,yes,已测暂停画面冻结、继续运行及重置
+三个存档槽和快速存读档,storage,must,yes,no,S04/F04；三个空槽和首槽快捷覆盖提示实见；未验证写入、覆盖或读档
+快进切换,session,should,yes,no,S03/F03；菜单和快捷键提示实见；倍率未确认
+全屏与缩放,video,should,yes,partial,支持原生 Fullscreen API 的浏览器提供全屏按钮；手动缩放未实现
+滤镜和背景,video,should,yes,no,R1；加载阶段实见；可用选项需补测
+本地游戏辅助菜单,session,should,yes,no,S03/F06；金手指入口可见；指定卡带的格式和效果未验证
+退出播放器,navigation,should,yes,yes,提供返回本站合集链接
+GitHub Pages 静态发布,delivery,must,no,partial,根路径与 /funny-coll/ 前缀下均做了本地构建和试玩；未实际部署
+自备合法文件的本地验证模式,launch,could,no,yes,浏览器内读取 NTSC .nes 文件；有效与无效文件均有回归测试；不上传
+未授权原作游戏文件、贴图、地图与音轨,assets,must,yes,skip,没有网页分发授权不发布；不能用原站资源热链替代
+原站代码、品牌、联系方式与推广,identity,could,yes,skip,仅记录用户流程；不复制或打包
+YIKM 站级目录与联机大厅,scope,could,yes,skip,只抽样研究机种，不进入单款游戏页范围

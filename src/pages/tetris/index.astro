@@ -11,43 +11,51 @@ const directions = [
   { key: 'right', name: '右移', code: 'ArrowRight' },
 ];
 ---
-<Site title="落格 | 有趣网站合集">
+<Site title="俄罗斯方块 | 有趣网站合集">
   <main class="game-page">
     <section class="device" data-game data-phase="loading" aria-labelledby="game-title">
       <header class="device-head">
-        <a class="key" href={base} aria-label="返回合集" title="返回合集" data-label="back"><Icon name="back" /></a>
-        <h1 id="game-title" data-copy="title">落格</h1>
-        <div class="utilities">
-          <button type="button" class="key" data-action="pause" aria-label="暂停" title="暂停" aria-keyshortcuts="P" disabled><Icon name="pause" /><Icon name="play" hidden /></button>
-          <button type="button" class="key" data-action="sound" aria-label="音效" title="音效" aria-keyshortcuts="S" aria-pressed="false" disabled><Icon name="muted" /><Icon name="sound" hidden /></button>
-          <button type="button" class="key" data-action="reset" aria-label="重玩" title="重玩" aria-keyshortcuts="R" disabled><Icon name="reset" /></button>
+        <a class="key key-return" href={base} aria-label="返回合集" title="返回合集" data-label="back"><span class="key-cap"><Icon name="back" /></span></a>
+        <div class="wordmark">
+          <span class="wordmark-grid" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <h1 id="game-title" data-copy="title">俄罗斯方块</h1>
         </div>
+        <span class="speaker" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
       </header>
-      <div class="screen">
+      <div class="display-frame"><div class="screen">
         <div class="board" role="img" aria-label="棋盘" data-label="board">
           {Array.from({ length: BOARD_WIDTH * VISIBLE_HEIGHT }, () => <span class="cell" />)}
         </div>
         <div class="readout">
-          <div class="stat-label" data-copy="next">下一块</div>
-          <div class="next" role="img" aria-label="下一块">{Array.from({ length: 16 }, () => <span class="cell" />)}</div>
           <dl>
-            <div><dt data-score-label>分数</dt><dd data-value="score">00000</dd></div>
+            <div class="lcd-stat lcd-score"><dt data-score-label>分数</dt><dd data-value="score">00000</dd></div>
+            <div class="lcd-stat lcd-best"><dt data-copy="best">纪录</dt><dd data-value="best">00000</dd></div>
+          </dl>
+          <dl class="lcd-metrics">
             <div><dt data-copy="lines">消行</dt><dd data-value="lines">00</dd></div>
             <div><dt data-copy="level">级别</dt><dd data-value="level">01</dd></div>
-            <div><dt data-copy="best">纪录</dt><dd data-value="best">00000</dd></div>
           </dl>
-          <div class="screen-foot"><p role="status" data-status>载入中</p><time data-clock aria-hidden="true"></time></div>
+          <div class="lcd-preview">
+            <div class="stat-label" data-copy="next">下一块</div>
+            <div class="next" role="img" aria-label="下一块">{Array.from({ length: 16 }, () => <span class="cell" />)}</div>
+          </div>
+          <div class="screen-foot"><p role="status" data-status>游戏未载入</p><time data-clock aria-hidden="true"></time></div>
         </div>
-      </div>
+      </div></div>
       <div class="controls">
-        <div class="dpad">
-          {directions.map(({ key, name, code }) => (
-            <button class="key" type="button" data-action={key} aria-label={name} title={name} aria-keyshortcuts={code} disabled><Icon name={key} /></button>
-          ))}
+        <div class="utilities">
+          <button type="button" class="key" data-action="pause" aria-label="暂停" title="暂停" aria-keyshortcuts="P" disabled><span class="key-cap"><Icon name="pause" /><Icon name="play" hidden /></span></button>
+          <button type="button" class="key" data-action="sound" aria-label="音效" title="音效" aria-keyshortcuts="S" aria-pressed="false" disabled><span class="key-cap"><Icon name="muted" /><Icon name="sound" hidden /></span></button>
+          <button type="button" class="key" data-action="reset" aria-label="重玩" title="重玩" aria-keyshortcuts="R" disabled><span class="key-cap"><Icon name="reset" /></span></button>
         </div>
         <button class="primary key" type="button" data-action="primary" aria-keyshortcuts="Space" disabled>
-          <Icon name="play" /><Icon name="drop" hidden /><span data-primary>开始</span>
+          <span class="key-cap"><Icon name="play" /><Icon name="drop" hidden /><span data-primary>开始</span></span>
         </button>
+        <div class="dpad">
+          {directions.map(({ key, name, code }) => (
+            <button class="key" type="button" data-action={key} aria-label={name} title={name} aria-keyshortcuts={code} disabled><span class="key-cap"><Icon name={key} /></span></button>
+          ))}
+        </div>
       </div>
       <div class="device-options">
         <div class="settings">

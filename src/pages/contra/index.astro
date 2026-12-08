@@ -1,0 +1,77 @@
+---
+import Site from '../../layouts/Site.astro';
+import Icon from '../../components/Icon.astro';
+import { CONTRA_DEV_ROM } from 'astro:env/server';
+import '../../styles/nes.css';
+const base = import.meta.env.BASE_URL;
+const localCart = import.meta.env.DEV && CONTRA_DEV_ROM
+  ? `${base.replace(/\/+$/, '')}/contra/__local-cart/`
+  : undefined;
+const directions = [
+  ['up', 4, '上', 'ArrowUp'], ['left', 6, '左', 'ArrowLeft'],
+  ['right', 7, '右', 'ArrowRight'], ['down', 5, '下', 'ArrowDown'],
+] as const;
+---
+<Site title="魂斗罗 | 有趣网站合集">
+  <main class="nes-page">
+    <section class="nes-console" aria-labelledby="nes-title" data-nes data-phase="loading" data-local-cart={localCart}>
+      <header class="nes-header">
+        <a class="nes-tool nes-back" href={base} title="返回合集" aria-label="返回合集"><Icon name="back" /></a>
+        <h1 id="nes-title">魂斗罗</h1>
+        <span class="nes-tag" aria-hidden="true">NES</span>
+        <div class="nes-sizes" role="group" aria-label="游戏画面大小">
+          <button type="button" data-size-option="small" aria-label="小画面" aria-pressed="false" disabled>小</button>
+          <button type="button" data-size-option="standard" aria-label="标准画面" aria-pressed="true" disabled>标准</button>
+          <button type="button" data-size-option="large" aria-label="大画面" aria-pressed="false" disabled>大</button>
+        </div>
+      </header>
+      <div class="nes-display">
+        <canvas width="256" height="240" aria-label="红白机游戏画面" role="img"></canvas>
+        <div class="nes-notice" data-notice>播放器加载中</div>
+      </div>
+      <div class="nes-cartridge">
+        <div class="nes-cart-info">
+          <span class="nes-light" aria-hidden="true"></span>
+          <span data-cart>{localCart ? '魂斗罗（美版）' : '信号场'}</span>
+          <span class="nes-cart-state" role="status" data-status>加载中</span>
+        </div>
+        <div class="nes-tools">
+          <button type="button" class="nes-tool" data-open title="打开本机卡带" aria-label="打开本机卡带" disabled><Icon name="folder" /></button>
+          <input type="file" accept=".nes" aria-label="选择本机卡带" data-file hidden />
+          <button type="button" class="nes-tool" data-pause title="暂停" aria-label="暂停" disabled><Icon name="pause" /><Icon name="play" hidden /></button>
+          <button type="button" class="nes-tool" data-reset title="重置" aria-label="重置" disabled><Icon name="reset" /></button>
+          <button type="button" class="nes-tool" data-sound title="声音" aria-label="声音" aria-pressed="false" disabled><Icon name="muted" /><Icon name="sound" hidden /></button>
+          <button type="button" class="nes-tool" data-fullscreen title="全屏" aria-label="全屏" disabled><Icon name="maximize" /></button>
+        </div>
+      </div>
+      <div class="nes-controls" role="group" aria-label="一号手柄">
+        <div class="nes-dpad">
+          {directions.map(([icon, code, name, shortcut]) => (
+            <button type="button" class:list={['nes-key', `nes-${icon}`]} data-button={code} aria-label={name} aria-keyshortcuts={shortcut} disabled><span class="nes-cap"><Icon name={icon} /></span></button>
+          ))}
+          <span class="nes-pivot" aria-hidden="true"></span>
+        </div>
+        <div class="nes-system">
+          <button type="button" class="nes-key" data-button="2" aria-keyshortcuts="Shift" disabled><span class="nes-cap">SELECT</span></button>
+          <button type="button" class="nes-key" data-button="3" aria-keyshortcuts="Enter" disabled><span class="nes-cap">START</span></button>
+        </div>
+        <div class="nes-actions">
+          <button type="button" class="nes-key" data-button="1" aria-keyshortcuts="X" disabled><span class="nes-cap">B</span></button>
+          <button type="button" class="nes-key" data-button="0" aria-keyshortcuts="Z" disabled><span class="nes-cap">A</span></button>
+        </div>
+      </div>
+      <button type="button" class="nes-demo" data-demo hidden>切回信号场</button>
+      <noscript><p>请启用 JavaScript。</p></noscript>
+    </section>
+  </main>
+</Site>
+<script>
+  import { mountPlayer } from '../../nes/player';
+  const root = document.querySelector<HTMLElement>('[data-nes]');
+  if (root) {
+    mountPlayer(root).catch(() => {
+      root.querySelector('[data-status]')!.textContent = '无法启动';
+      root.querySelector('[data-notice]')!.textContent = '播放器无法启动';
+    });
+  }
+</script>

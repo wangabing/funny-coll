@@ -1,0 +1,290 @@
+import { Controller, NES, type ButtonKey, type ControllerId } from 'jsnes';
+import { createAudio } from './audio';
+import { MAX_ROM_BYTES, validateRom } from './cartridge';
+import { makeDemo } from './demo';
+import { createInput } from './input';
+
+const frameMs = 1000 / 60.0988;
+const pictureSizeKey = 'funny-coll:nes:picture-size';
+const codes: Partial<Record<string, readonly [ControllerId, ButtonKey]>> = {
+  ArrowUp: [1, Controller.BUTTON_UP], ArrowDown: [1, Controller.BUTTON_DOWN],
+  ArrowLeft: [1, Controller.BUTTON_LEFT], ArrowRight: [1, Controller.BUTTON_RIGHT],
+  KeyZ: [1, Controller.BUTTON_A], KeyX: [1, Controller.BUTTON_B],
+  Enter: [1, Controller.BUTTON_START], ShiftRight: [1, Controller.BUTTON_SELECT],
+  ShiftLeft: [1, Controller.BUTTON_SELECT],
+  KeyW: [2, Controller.BUTTON_UP], KeyS: [2, Controller.BUTTON_DOWN],
+  KeyA: [2, Controller.BUTTON_LEFT], KeyD: [2, Controller.BUTTON_RIGHT],
+  KeyF: [2, Controller.BUTTON_A], KeyG: [2, Controller.BUTTON_B],
+  KeyQ: [2, Controller.BUTTON_SELECT], KeyE: [2, Controller.BUTTON_START],
+};
+
+export async function mountPlayer(root: HTMLElement) {
+  const select = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
+  const canvas = select<HTMLCanvasElement>('canvas');
+  const context = canvas.getContext('2d', { alpha: false });
+  if (!context) throw new Error('Canvas unavailable');
+  const pixels = context.createImageData(canvas.width, canvas.height);
+  const audio = createAudio();
+  const cart = select('[data-cart]');
+  const status = select('[data-status]');
+  const notice = select('[data-notice]');
+  const open = select<HTMLButtonElement>('[data-open]');
+  const file = select<HTMLInputElement>('[data-file]');
+  const pause = select<HTMLButtonElement>('[data-pause]');
+  const reset = select<HTMLButtonElement>('[data-reset]');
+  const sound = select<HTMLButtonElement>('[data-sound]');
+  const fullscreen = select<HTMLButtonElement>('[data-fullscreen]');
+  const demo = select<HTMLButtonElement>('[data-demo]');
+  const sizes = [...root.querySelectorAll<HTMLButtonElement>('[data-size-option]')];
+  const buttons = new Map([...root.querySelectorAll<HTMLButtonElement>('[data-button]')].map(button =>
+    [Number(button.dataset.button) as ButtonKey, button]));
+  const nativeFullscreen = typeof root.requestFullscreen === 'function' && document.fullscreenEnabled;
+  const pressed = new Map<string, { target: readonly [ControllerId, ButtonKey]; frame: number; release: boolean }>();
+  let nes: NES | undefined;
+  let phase: 'playing' | 'paused' | 'error' = 'paused';
+  let run = 0;
+  let previous: number | undefined;
+  let elapsed = 0;
+  let frameNumber = 0;
+  let fileVersion = 0;
+  let audioVersion = 0;
+  let muted = true;
+  let suspended = document.hidden;
+  let clickedButton: HTMLButtonElement | null = null;
+
+  const input = createInput(([player, key], down) => {
+    if (down) nes?.buttonDown(player, key);
+    else nes?.buttonUp(player, key);
+    if (player === 1) buttons.get(key)?.toggleAttribute('data-held', down);
+  });
+
+  function padDown(source: string, target: readonly [ControllerId, ButtonKey]) {
+    if (phase !== 'playing' || suspended) return;
+    const pending = pressed.get(source);
+    if (pending) { pending.release = false; return; }
+    pressed.set(source, { target, frame: frameNumber, release: false });
+    input.down(source, target);
+  }
+
+  function padUp(source: string) {
+    const hold = pressed.get(source);
+    if (!hold) return;
+    if (hold.frame === frameNumber) { hold.release = true; return; }
+    pressed.delete(source);
+    input.up(source);
+  }
+
+  function clearInputs() {
+    pressed.clear();
+    input.clear();
+  }
+
+  function draw(frame: Uint32Array) {
+    const rgba = pixels.data;
+    for (let i = 0; i < frame.length; i++) {
+      const rgb = frame[i];
+      rgba[i * 4] = rgb & 255;
+      rgba[i * 4 + 1] = (rgb >> 8) & 255;
+      rgba[i * 4 + 2] = (rgb >> 16) & 255;
+      rgba[i * 4 + 3] = 255;
+    }
+    context!.putImageData(pixels, 0, 0);
+  }
+
+  function setIcon(button: HTMLButtonElement, name: string) {
+    for (const svg of button.querySelectorAll('svg')) svg.toggleAttribute('data-hidden', svg.dataset.icon !== name);
+  }
+
+  function sync() {
+    root.dataset.phase = phase;
+    status.textContent = { playing: '运行中', paused: '已暂停', error: '运行失败' }[phase];
+    notice.hidden = phase === 'playing';
+    notice.textContent = phase === 'paused' ? '已暂停' : '卡带无法运行';
+    const pauseLabel = phase === 'paused' ? '继续' : '暂停';
+    pause.setAttribute('aria-label', pauseLabel);
+    pause.title = pauseLabel;
+    pause.disabled = phase === 'error';
+    setIcon(pause, phase === 'paused' ? 'play' : 'pause');
+    reset.disabled = !nes;
+    sound.disabled = !nes;
+    sound.setAttribute('aria-pressed', String(!muted));
+    setIcon(sound, muted ? 'muted' : 'sound');
+    fullscreen.disabled = !nativeFullscreen;
+    open.disabled = false;
+    for (const button of buttons.values()) button.disabled = phase !== 'playing';
+  }
+
+  function stop() {
+    cancelAnimationFrame(run);
+    run = 0;
+    previous = undefined;
+    elapsed = 0;
+    clearInputs();
+    audio.clear();
+  }
+
+  function step(now: number) {
+    run = 0;
+    if (!nes || phase !== 'playing' || suspended) return;
+    elapsed += previous === undefined ? frameMs : Math.min(now - previous, frameMs * 3);
+    previous = now;
+    try {
+      while (elapsed >= frameMs) {
+        nes.frame();
+        frameNumber++;
+        for (const [id, hold] of pressed) if (hold.release) padUp(id);
+        elapsed -= frameMs;
+      }
+    } catch {
+      stop();
+      phase = 'error';
+      sync();
+      return;
+    }
+    schedule();
+  }
+
+  function schedule() {
+    if (!run && !suspended && phase === 'playing') run = requestAnimationFrame(step);
+  }
+
+  function load(data: Uint8Array, name: string, isDemo = false) {
+    validateRom(data);
+    const next = new NES({ onFrame: draw, onAudioSample: audio.push, sampleRate: 48000 });
+    next.loadROM(data);
+    stop();
+    nes = next;
+    cart.textContent = name;
+    cart.title = name;
+    demo.hidden = isDemo;
+    phase = 'playing';
+    sync();
+    schedule();
+  }
+
+  open.addEventListener('click', () => file.click());
+  file.addEventListener('change', async () => {
+    const selected = file.files?.[0];
+    const version = ++fileVersion;
+    file.value = '';
+    if (!selected) return;
+    try {
+      if (selected.size > MAX_ROM_BYTES) throw new Error('卡带文件超过 4 MB。');
+      const data = new Uint8Array(await selected.arrayBuffer());
+      if (version !== fileVersion) return;
+      load(data, selected.name);
+    } catch (error) {
+      if (version === fileVersion) status.textContent = error instanceof Error ? error.message : '无法打开卡带。';
+    }
+  });
+  demo.addEventListener('click', () => {
+    fileVersion++;
+    load(makeDemo(), '信号场', true);
+  });
+  pause.addEventListener('click', () => {
+    if (phase === 'error') return;
+    if (phase === 'playing') stop();
+    phase = phase === 'playing' ? 'paused' : 'playing';
+    sync();
+    schedule();
+  });
+  reset.addEventListener('click', () => {
+    if (!nes) return;
+    stop();
+    nes.reset();
+    phase = 'playing';
+    sync();
+    schedule();
+  });
+  sound.addEventListener('click', async () => {
+    const version = ++audioVersion;
+    if (muted) {
+      const enabled = await audio.enable();
+      if (version !== audioVersion) return;
+      muted = !enabled;
+      sync();
+      if (!enabled) status.textContent = '音频设备不可用。';
+    } else { muted = true; audio.disable(); sync(); }
+  });
+  fullscreen.addEventListener('click', async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await root.requestFullscreen();
+    } catch { status.textContent = '当前浏览器无法全屏。'; }
+  });
+  document.addEventListener('fullscreenchange', () => {
+    const label = document.fullscreenElement === root ? '退出全屏' : '全屏';
+    fullscreen.setAttribute('aria-label', label);
+    fullscreen.title = label;
+  });
+
+  function applySize(size: string) {
+    root.dataset.size = size;
+    for (const option of sizes) option.setAttribute('aria-pressed', String(option.dataset.sizeOption === size));
+  }
+
+  let savedSize: string | null = null;
+  try { savedSize = localStorage.getItem(pictureSizeKey); } catch { /* Storage is optional. */ }
+  applySize(sizes.find(option => option.dataset.sizeOption === savedSize)?.dataset.sizeOption ?? 'standard');
+  for (const option of sizes) {
+    option.disabled = false;
+    option.addEventListener('click', () => {
+      const size = option.dataset.sizeOption!;
+      applySize(size);
+      try { localStorage.setItem(pictureSizeKey, size); } catch { /* Storage is optional. */ }
+    });
+  }
+
+  for (const [key, button] of buttons) {
+    button.addEventListener('pointerdown', (event) => {
+      if (event.button !== 0) return;
+      button.setPointerCapture(event.pointerId);
+      padDown(`pointer:${event.pointerId}`, [1, key]);
+    });
+    for (const eventName of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) {
+      button.addEventListener(eventName, (event) => padUp(`pointer:${event.pointerId}`));
+    }
+    button.addEventListener('click', (event) => {
+      if (event.detail) return;
+      padDown('control', [1, key]);
+      padUp('control');
+    });
+  }
+  root.addEventListener('pointerdown', (event) => {
+    clickedButton = event.target instanceof Element ? event.target.closest('button') : null;
+  });
+  window.addEventListener('keydown', (event) => {
+    if (event.code === 'Tab') clickedButton = null;
+    const target = codes[event.code];
+    if (!target || event.ctrlKey || event.altKey || event.metaKey || event.isComposing) return;
+    const focused = event.target;
+    if (focused instanceof HTMLElement && focused.closest('input, select, a, textarea, [contenteditable]')) return;
+    if (event.code === 'Enter' && focused instanceof HTMLButtonElement && focused !== clickedButton) return;
+    if (phase !== 'playing') return;
+    event.preventDefault();
+    if (!event.repeat) padDown(event.code, target);
+  });
+  window.addEventListener('keyup', (event) => padUp(event.code));
+  window.addEventListener('blur', clearInputs);
+  window.addEventListener('pagehide', stop);
+  window.addEventListener('pageshow', () => { suspended = document.hidden; schedule(); });
+  document.addEventListener('visibilitychange', () => {
+    suspended = document.hidden;
+    if (suspended) stop();
+    else schedule();
+  });
+
+  if (import.meta.env.DEV && root.dataset.localCart) {
+    try {
+      const response = await fetch(root.dataset.localCart, { signal: AbortSignal.timeout(3000) });
+      if (response.status !== 200) throw new Error('Local cartridge unavailable');
+      load(new Uint8Array(await response.arrayBuffer()), '魂斗罗（美版）');
+      return;
+    } catch {
+      load(makeDemo(), '信号场', true);
+      status.textContent = '本机卡带不可用';
+      return;
+    }
+  }
+  load(makeDemo(), '信号场', true);
+}
