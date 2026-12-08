@@ -5,6 +5,7 @@ import { makeDemo } from './demo';
 import { createInput } from './input';
 
 const frameMs = 1000 / 60.0988;
+const minPressFrames = 2;
 const pictureSizeKey = 'funny-coll:nes:picture-size';
 const codes: Partial<Record<string, readonly [ControllerId, ButtonKey]>> = {
   ArrowUp: [1, Controller.BUTTON_UP], ArrowDown: [1, Controller.BUTTON_DOWN],
@@ -69,7 +70,8 @@ export async function mountPlayer(root: HTMLElement) {
   function padUp(source: string) {
     const hold = pressed.get(source);
     if (!hold) return;
-    if (hold.frame === frameNumber) { hold.release = true; return; }
+    // A cartridge can skip its controller poll on a single frame.
+    if (frameNumber - hold.frame < minPressFrames) { hold.release = true; return; }
     pressed.delete(source);
     input.up(source);
   }

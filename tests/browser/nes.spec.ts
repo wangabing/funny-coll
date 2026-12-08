@@ -134,6 +134,22 @@ test.describe('NES landscape', () => {
 
 test.describe('NES touch controller', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 320, height: 568 } });
+  test('a quick tap survives a frame without a controller poll', async ({ page }) => {
+    await page.clock.install({ time: 0 });
+    await page.clock.pauseAt(1000);
+    await page.goto('./contra/');
+    await expect(page.getByRole('status')).toHaveText('运行中');
+    // Put the tap on the demo's tenth emulated frame, before a missed poll.
+    await page.clock.runFor(176);
+    const screen = page.getByRole('img', { name: '红白机游戏画面' });
+    const before = await pixels(screen);
+    expect(before.colors).toBeGreaterThan(5);
+    const right = (await page.getByRole('button', { name: '右', exact: true }).boundingBox())!;
+    await page.touchscreen.tap(right.x + right.width / 2, right.y + right.height / 2);
+    await page.clock.runFor(96);
+    expect((await pixels(screen)).hash).not.toBe(before.hash);
+  });
+
   test('a tap reaches the cartridge and the entire controller fits beside the screen', async ({ page }) => {
     await page.goto('./contra/');
     const screen = page.getByRole('img', { name: '红白机游戏画面' });
