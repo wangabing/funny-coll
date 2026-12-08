@@ -1,0 +1,17 @@
+{
+  "name": "funny-coll",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.15.0",
+  "engines": { "node": "^24.0.0" },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && node scripts/write-notices.mjs",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "node --test tests/*.test.ts",
+    "test:browser": "playwright test"
+  },
+  "dependencies": { "astro": "7.3.5", "tetris-toolkit": "0.1.0" },
+  "devDependencies": { "@astrojs/check": "0.9.10", "@playwright/test": "1.62.1", "typescript": "6.0.3" }
+}

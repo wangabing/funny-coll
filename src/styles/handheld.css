@@ -1,0 +1,69 @@
+.game-page {
+  --portrait-unit: min(1.8dvh, var(--space-24));
+  --control-height: 48px;
+  --readout-min: 70px;
+  --device-wide: 464px;
+  width: min(100%, var(--device-wide));
+  margin-inline: auto;
+  padding: max(var(--space-8), env(safe-area-inset-top)) max(var(--space-8), env(safe-area-inset-right)) max(var(--space-8), env(safe-area-inset-bottom)) max(var(--space-8), env(safe-area-inset-left));
+}
+.device { padding: var(--space-12); border: var(--line-border) solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-shell); box-shadow: var(--shadow-device); }
+.device-head, .utilities, .settings, .device-options { display: flex; align-items: center; gap: var(--space-4); }
+.device-head { margin-bottom: var(--space-8); gap: var(--space-8); }
+.device-head h1 { font-size: var(--type-lg); line-height: var(--line-lg); }
+.utilities { margin-inline-start: auto; }
+.key {
+  display: grid;
+  place-items: center;
+  min-width: var(--layout-target);
+  min-height: var(--layout-target);
+  border: var(--line-border) solid var(--color-border-input);
+  border-radius: var(--radius-md);
+  background: var(--color-shell);
+  box-shadow: var(--shadow-key);
+  padding: 0;
+  touch-action: manipulation;
+  transition: background-color var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease);
+}
+@media (hover: hover) { .key:not(:disabled):hover { background: var(--color-shell-hover); } }
+.key:not(:disabled):active, .key[data-held], .key[aria-pressed="true"] { background: var(--color-shell-pressed); }
+.key:not(:disabled):active, .key[data-held] { transform: translateY(var(--line-border)); }
+.key:disabled { border-style: dashed; color: var(--color-text-muted); box-shadow: none; }
+.screen {
+  display: grid;
+  grid-template-columns: minmax(0, min(68%, calc(var(--portrait-unit) * 14))) minmax(var(--readout-min), 1fr);
+  gap: var(--space-8);
+  padding: var(--space-8);
+  border-radius: var(--radius-md);
+  background: var(--color-screen);
+  color: var(--color-screen-text);
+}
+.board, .next { display: grid; gap: var(--line-border); }
+.board { aspect-ratio: 1 / 2; grid-template: repeat(20, minmax(0, 1fr)) / repeat(10, minmax(0, 1fr)); }
+.next { width: min(100%, var(--space-48)); aspect-ratio: 1; grid-template: repeat(4, 1fr) / repeat(4, 1fr); margin-bottom: var(--space-4); }
+.readout { min-width: 0; display: flex; flex-direction: column; }
+.readout dl { display: grid; gap: var(--space-4); }
+.stat-label, dt, .screen-foot { font-size: var(--type-xs); line-height: var(--line-xs); }
+.stat-label, dt, time { color: var(--color-screen-muted); }
+.readout dd { font: var(--weight-sm) var(--type-base)/var(--line-sm) var(--font-mono); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.screen-foot { margin-top: auto; padding-top: var(--space-4); }
+time { font-family: var(--font-mono); }
+.controls { display: grid; grid-template-columns: minmax(0, 1fr) minmax(var(--readout-min), .46fr); gap: var(--space-12); margin-top: var(--space-8); }
+.dpad { display: grid; grid-template: repeat(2, var(--control-height)) / repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
+.dpad [data-action="rotate"] { grid-column: 2; }
+.dpad [data-action="left"] { grid-area: 2 / 1; }
+.dpad [data-action="down"] { grid-area: 2 / 2; }
+.dpad [data-action="right"] { grid-area: 2 / 3; }
+.controls button { touch-action: none; user-select: none; }
+.primary { align-content: center; gap: var(--space-4); background: var(--color-accent); border-color: var(--color-accent-pressed); color: var(--color-on-accent); font-weight: var(--weight-lg); }
+.primary:disabled { color: var(--color-on-accent); }
+@media (hover: hover) { .primary:not(:disabled):hover { background: var(--color-accent-hover); } }
+.primary:not(:disabled):active { background: var(--color-accent-pressed); }
+.device-options { justify-content: space-between; flex-wrap: wrap; margin-top: var(--space-8); font-size: var(--type-xs); }
+.settings { gap: var(--space-8); flex-wrap: wrap; }
+.device-options label { display: flex; align-items: center; gap: var(--space-4); }
+.device-options select { min-height: var(--layout-target); max-width: 100%; border: var(--line-border) solid var(--color-border-input); border-radius: var(--radius-sm); background: var(--color-surface); }
+.notice { margin-top: var(--space-8); }
+@media (max-width: 359px) { .device { padding: var(--space-8); } }
+@media (min-width: 820px) { .game-page { padding-block: var(--space-24); } }
+@media (prefers-reduced-motion: reduce) { .key { transition: none; } }

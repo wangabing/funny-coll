@@ -1,0 +1,27 @@
+---
+import Site from '../layouts/Site.astro';
+import Icon from '../components/Icon.astro';
+import { games } from '../data/games';
+const base = import.meta.env.BASE_URL;
+const artwork = ['..........', '....T.....', '...TTT....', '..........', '.I.....JJ.', '.I.OO..J..', '.I.OO..J..', '.I........', 'LLL.ZZSS..', 'L.ZZZZSSII'];
+---
+<Site title="有趣网站合集">
+  <header class="topbar"><div class="shell brand"><span class="brand-mark" aria-hidden="true"></span>小站</div></header>
+  <main class="shell catalog">
+    <h1>有趣网站合集</h1>
+    <section aria-labelledby="games-title">
+      <h2 id="games-title">小游戏</h2>
+      <ul class="entries">
+        {games.map(({ slug, title, category }) => (
+          <li><a class="entry" href={`${base}${slug}/`}>
+            <div class="cover" aria-hidden="true"><div class="cover-board">
+              {artwork.flatMap((row) => [...row]).map((piece) => <span data-piece={piece} />)}
+            </div></div>
+            <div class="entry-caption"><div><h3>{title}</h3><span>{category}</span></div><Icon name="launch" /></div>
+          </a></li>
+        ))}
+      </ul>
+      {games.length === 0 && <p>暂无项目</p>}
+    </section>
+  </main>
+</Site>

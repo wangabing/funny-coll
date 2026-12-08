@@ -1,0 +1,41 @@
+/* Optional Tailwind v4 entry. The Astro build uses tokens.css directly. */
+@import "tailwindcss";
+@import "./tokens.css";
+
+@theme inline {
+  --color-fun-bg: var(--color-bg);
+  --color-fun-surface: var(--color-surface);
+  --color-fun-border: var(--color-border);
+  --color-fun-border-input: var(--color-border-input);
+  --color-fun-text: var(--color-text);
+  --color-fun-text-muted: var(--color-text-muted);
+  --color-fun-accent: var(--color-accent);
+  --color-fun-accent-hover: var(--color-accent-hover);
+  --color-fun-accent-pressed: var(--color-accent-pressed);
+  --color-fun-on-accent: var(--color-on-accent);
+  --color-fun-success: var(--color-success);
+  --color-fun-warning: var(--color-warning);
+  --color-fun-danger: var(--color-danger);
+  --color-fun-focus: var(--color-focus);
+  --color-fun-shell: var(--color-shell);
+  --color-fun-shell-hover: var(--color-shell-hover);
+  --color-fun-shell-pressed: var(--color-shell-pressed);
+  --color-fun-screen: var(--color-screen);
+  --color-fun-screen-soft: var(--color-screen-soft);
+  --color-fun-screen-text: var(--color-screen-text);
+  --color-fun-screen-muted: var(--color-screen-muted);
+  --color-fun-screen-focus: var(--color-screen-focus);
+  --color-fun-cell: var(--color-cell);
+  --color-fun-piece-amber: var(--color-piece-amber);
+  --color-fun-piece-mint: var(--color-piece-mint);
+  --color-fun-piece-coral: var(--color-piece-coral);
+  --color-fun-piece-lilac: var(--color-piece-lilac);
+  --color-fun-piece-blue: var(--color-piece-blue);
+  --color-fun-piece-lime: var(--color-piece-lime);
+  --color-fun-piece-rose: var(--color-piece-rose);
+  --font-fun-sans: var(--font-sans);
+  --font-fun-mono: var(--font-mono);
+  --radius-fun-sm: var(--radius-sm);
+  --radius-fun-md: var(--radius-md);
+  --radius-fun-lg: var(--radius-lg);
+}

@@ -1,0 +1,26 @@
+feature,area,priority,original,clone,notes
+合集首页列出首发游戏,catalog,must,no,yes,P01；项目条目由静态目录生成
+独立路径直达及返回合集,navigation,must,no,yes,F09；根路径和 Pages 项目前缀均通过浏览器验证
+GitHub Actions 和 Pages 部署,delivery,must,no,partial,工作流和静态产物就绪；尚未实际发布或验证 DNS/HTTPS
+打开即玩且无登录,entry,must,yes,yes,R1；F01
+10×20 棋盘及掌机式布局,board,must,yes,yes,R1；S01；手机首屏有棋盘和主操作
+键盘方向键和空格,input,must,yes,yes,R1；桌面端验收
+虚拟方向键与落下键,input,must,yes,yes,R1；F01/F02；浏览器触屏模拟
+一次输入开局,gameplay,must,yes,yes,R1；F01；空格或主键
+重力下落碰撞堆叠与消行,gameplay,must,yes,yes,R1/R2；规则库与固定棋盘契约测试
+分数行数级别和下一块,hud,must,yes,yes,R1；S01
+暂停和继续,session,must,yes,yes,R1；F03；P 或虚拟按键；暂停时冻结消行
+堆顶结束与再开一局,session,must,yes,yes,R1；F06；显示上局得分；可立即重开
+主动重玩,session,must,yes,yes,R1；F07；R 或虚拟按键回到待机
+浏览器本地存档和刷新续玩,session,should,yes,yes,R1/R2；F04；存档异常可开新局
+切到后台冻结对局,session,should,yes,yes,R2；浏览器模拟隐藏状态通过
+长按平移及软降连发,input,should,yes,yes,R2；松手、触摸取消或切走后停止；待真机手感验收
+音效开关,audio,should,yes,yes,R1/R2；原创合成音效；通过开关测试；待真机试听
+起始行数和初始速度设置,gameplay,should,yes,yes,F05；0–9 起始行、1–6 初始速度
+原版消行奖励及升速阈值,gameplay,should,yes,yes,R2；100/300/700/1500 分；每 20 行升一级；其他加分公式另见构建日志
+上轮与最高分保留,session,should,yes,yes,本机存档；结束与重玩保持上局和纪录
+LCD 时钟,decoration,could,yes,yes,显示本机 HH:MM
+中英文切换,localization,could,yes,yes,支持语言选择及 ?lan=en 深链接
+桌面外围按键提示,decoration,could,yes,partial,虚拟键反馈和可访问快捷键元数据；不复制原站装饰性侧键
+原站标志图形和音频,assets,could,yes,skip,未核实可复用授权；采用原创或明确授权素材
+原站二维码及推广入口,branding,could,yes,skip,与游戏无关；出处可用普通链接署名

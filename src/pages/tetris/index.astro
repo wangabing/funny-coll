@@ -1,0 +1,78 @@
+---
+import Site from '../../layouts/Site.astro';
+import Icon from '../../components/Icon.astro';
+import { BOARD_WIDTH, VISIBLE_HEIGHT } from 'tetris-toolkit';
+import '../../styles/handheld.css';
+const base = import.meta.env.BASE_URL;
+const directions = [
+  { key: 'rotate', name: '旋转', code: 'ArrowUp' },
+  { key: 'left', name: '左移', code: 'ArrowLeft' },
+  { key: 'down', name: '下移', code: 'ArrowDown' },
+  { key: 'right', name: '右移', code: 'ArrowRight' },
+];
+---
+<Site title="落格 | 有趣网站合集">
+  <main class="game-page">
+    <section class="device" data-game data-phase="loading" aria-labelledby="game-title">
+      <header class="device-head">
+        <a class="key" href={base} aria-label="返回合集" title="返回合集" data-label="back"><Icon name="back" /></a>
+        <h1 id="game-title" data-copy="title">落格</h1>
+        <div class="utilities">
+          <button type="button" class="key" data-action="pause" aria-label="暂停" title="暂停" aria-keyshortcuts="P" disabled><Icon name="pause" /><Icon name="play" hidden /></button>
+          <button type="button" class="key" data-action="sound" aria-label="音效" title="音效" aria-keyshortcuts="S" aria-pressed="false" disabled><Icon name="muted" /><Icon name="sound" hidden /></button>
+          <button type="button" class="key" data-action="reset" aria-label="重玩" title="重玩" aria-keyshortcuts="R" disabled><Icon name="reset" /></button>
+        </div>
+      </header>
+      <div class="screen">
+        <div class="board" role="img" aria-label="棋盘" data-label="board">
+          {Array.from({ length: BOARD_WIDTH * VISIBLE_HEIGHT }, () => <span class="cell" />)}
+        </div>
+        <div class="readout">
+          <div class="stat-label" data-copy="next">下一块</div>
+          <div class="next" role="img" aria-label="下一块">{Array.from({ length: 16 }, () => <span class="cell" />)}</div>
+          <dl>
+            <div><dt data-score-label>分数</dt><dd data-value="score">00000</dd></div>
+            <div><dt data-copy="lines">消行</dt><dd data-value="lines">00</dd></div>
+            <div><dt data-copy="level">级别</dt><dd data-value="level">01</dd></div>
+            <div><dt data-copy="best">纪录</dt><dd data-value="best">00000</dd></div>
+          </dl>
+          <div class="screen-foot"><p role="status" data-status>载入中</p><time data-clock aria-hidden="true"></time></div>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="dpad">
+          {directions.map(({ key, name, code }) => (
+            <button class="key" type="button" data-action={key} aria-label={name} title={name} aria-keyshortcuts={code} disabled><Icon name={key} /></button>
+          ))}
+        </div>
+        <button class="primary key" type="button" data-action="primary" aria-keyshortcuts="Space" disabled>
+          <Icon name="play" /><Icon name="drop" hidden /><span data-primary>开始</span>
+        </button>
+      </div>
+      <div class="device-options">
+        <div class="settings">
+          <label><span data-copy="startRows">起始行</span><select data-option="rows" disabled>{Array.from({ length: 10 }, (_, n) => <option value={n}>{n}</option>)}</select></label>
+          <label><span data-copy="speed">速度</span><select data-option="speed" disabled>{Array.from({ length: 6 }, (_, n) => <option value={n + 1}>{n + 1}</option>)}</select></label>
+        </div>
+        <label class="language"><span class="sr-only">语言 / Language</span><select data-language><option value="zh">简体中文</option><option value="en">English</option></select></label>
+      </div>
+      <noscript><p class="notice">请启用 JavaScript 以游玩。</p></noscript>
+    </section>
+  </main>
+  <script>
+    import { mountGame } from '../../game/browser';
+    const root = document.querySelector<HTMLElement>('[data-game]');
+    if (root) {
+      try {
+        mountGame(root);
+      } catch (error) {
+        root.querySelector('[data-status]')!.textContent = '无法启动';
+        const primary = root.querySelector<HTMLButtonElement>('[data-action="primary"]')!;
+        primary.querySelector('[data-primary]')!.textContent = '重试';
+        primary.disabled = false;
+        primary.addEventListener('click', () => location.reload());
+        console.error(error);
+      }
+    }
+  </script>
+</Site>
