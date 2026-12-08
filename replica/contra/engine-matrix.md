@@ -10,7 +10,7 @@
 | `Contra (Japan)` | Mapper 23 / Konami VRC2b，Famicom NTSC。本地为旧 iNES，无子编号；数据库按内容识别 VRC2。[数据库记录][japan] | **Nestopia UE WASM**，先固定产物确认带库或 128 KiB CHR 的 VRC2b 分支，再验开场、可玩的第一关和后续场景。 | **FCEUmm WASM**，仅作待验候选。其 Mapper 23 的子编号 3 走 VRC2，旧 iNES 无子编号会走通用 VRC4，所查的 [CRC 修正表][fceumm-db] 也无该样本的条目。可以用保留原始数据、板型已知的标准 NES 2.0 头（23/3）另做本地测试；不能对所有 Mapper 23 强行套用。JSNES 未实现 Mapper 23。 |
 | `Probotector (Europe)` | Mapper 2 / UNROM，NES PAL（约 50.01 Hz）。本地旧 iNES 头与美版逐字节相同，区域必须用卡带内容或显式设置确认。[数据库记录][europe] | **Nestopia UE WASM**。核实具体产物能按内容识别 PAL；必要时为已知欧版设置 `nestopia_force_system=pal`。 | **FCEUmm WASM**，为该版本显式设置 `fceumm_region=PAL`；不能依赖文件选择后仍保留 `(Europe)` 文件名。JSNES 冒烟能出图，不代表 PAL 时序正确，不能用改播放帧率充当 PAL。 |
 
-验证方式：只读检查三个既有本地样本的 16 字节 iNES 头，并复算无头数据的 SHA-1 和 CRC32，未新增下载。SHA-1 与 [样本记录](rom-source.md)、Nestopia 源码的 XML 和实际编入 libretro 的 [内嵌数据库][nst-embedded] 均匹配。CRC32 与 Mesen CE [数据库][mesen-db] 匹配：美版 `F6035030`、日版 `B27B8CF4`、欧版 `B13F00D4`，区域分别为 `NesNtsc`、`Famicom`、`NesPal`。**数据库匹配是选型依据，不代表本站已运行或兼容性已验收。** 其他卡带优先按 NES 2.0 Mapper/子编号及可信数据库选型；旧 iNES 无可靠时序且查不到时，不把猜测当已确认的区域。
+版本判断依据：Nestopia 的 XML 与实际编入 libretro 的[内嵌数据库][nst-embedded]，以及 Mesen CE 的[版本数据库][mesen-db]。**数据库是选型依据，不代表本站已运行或兼容性已验收。** 其他卡带优先按 NES 2.0 Mapper/子编号及可信数据库选型；旧 iNES 无可靠时序且查不到时，不把猜测当已确认的区域。参见[使用范围](rom-source.md)。
 
 ## 通用网页候选
 

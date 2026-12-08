@@ -150,6 +150,12 @@ vite.config.ts.timestamp-*
 playwright-report/
 test-results/
 
+# Private research and local cartridge files
+/docs/prompt.md
+/replica/screens/
+/replica/contra/screens/
+*.nes
+
 # Turbo Repo (https://turborepo.dev/)
 .turbo
 

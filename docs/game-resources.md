@@ -2,17 +2,11 @@
 
 开发新条目前先区分两种目标：在本机验证原版卡带，或重做一个可公开发布的网页小游戏。两者可以使用同一份试玩参考，但文件来源与发布授权要分别核查。
 
-## 本次下载来源
-
-七个本地 FC/NES 样本都来自 GitHub 上的 [FC_ROMS 固定提交 `ec4aa00` 的 `ROM/` 目录](https://github.com/zdg-kinlon/FC_ROMS/tree/ec4aa000413488c3d95f6aeb69adcfd57adb6b7d/ROM)，并非从 YIKM、fcgame 或 No-Intro 下载。完整文件名、无头 SHA-1 及逐个运行结果见[《魂斗罗》卡带来源记录](../replica/contra/rom-source.md)。这是第三方合集，未核实发行商授权；样本只保存在仓库外的本机临时目录，未随站发布。
-
 ## 找游戏
 
 | 资源 | 推荐用法 |
 | --- | --- |
-| [YIKM](https://www.yikm.net/) | 按机种找怀旧游戏并记录参考试玩页，用于对照玩法和画面。同名条目可能是 FC 家用版或街机版，不能混作一个目标。 |
-| [FC_ROMS](https://github.com/zdg-kinlon/FC_ROMS) · [nesRoms](https://github.com/tomiaa12/nesRoms) | 前者适合按英文名、发行地区找 FC/NES 候选，后者适合从中文名反查。文件名只用于初筛，不证明版本正确或可再分发。 |
-| [fcgame 在线试玩](https://lucaszhongsj.github.io/fcgame/) · [仓库](https://github.com/lucaszhongsj/fcgame) | 对照浏览器模拟器入口、画面布局和触屏手柄。已检查入口，未逐款验收。 |
+| [KONAMI 经典游戏合集](https://www.konami.com/games/50th/ac/contra/jp/ja/) | 从发行商的正式目录确认游戏名、机种与地区。同名条目可能是 FC 家用版或街机版。 |
 | [js13kGames](https://js13kgames.com/) | 为非模拟器项目找体量小、浏览器即玩的玩法参考。试玩可访问不代表源码、音乐和图像可复用，按作品分别核对。 |
 
 ## 查版本
@@ -20,7 +14,7 @@
 | 资源 | 推荐用法 |
 | --- | --- |
 | 发行商目录，例如 [KONAMI《魂斗罗》合集](https://www.konami.com/games/50th/ac/contra/jp/ja/) | 先确认官方发行名称、机种和地区，例如 NES 北美家用版与街机原版是两个条目。官方商品页不是独立 ROM 下载入口。 |
-| [No-Intro DAT-o-MATIC](https://datomatic.no-intro.org/) · [Libretro 收录的 NES DAT](https://github.com/libretro/libretro-database/blob/master/metadat/no-intro/Nintendo%20-%20Nintendo%20Entertainment%20System.dat) | 用卡带数据的 SHA-1 匹配地区及修订；带 iNES 头与无头数据各自对照对应条目，本项目样本采用无头数据。目录只有版本和校验资料，不是授权凭证。 |
+| [No-Intro DAT-o-MATIC](https://datomatic.no-intro.org/) · [Libretro 收录的 NES DAT](https://github.com/libretro/libretro-database/blob/master/metadat/no-intro/Nintendo%20-%20Nintendo%20Entertainment%20System.dat) | 用卡带数据的 SHA-1 匹配地区及修订；带 iNES 头与无头数据各自对照对应条目。目录只有版本和校验资料，不是授权凭证。 |
 
 常查字段：机种、地区、修订、Mapper、NTSC/PAL，以及计算摘要时是否去掉头部。Mapper 是否支持、时序是否正确，还要看现用模拟器版本和实测。
 

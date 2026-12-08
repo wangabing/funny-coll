@@ -20,9 +20,12 @@ function pixels(screen: Locator) {
 
 test('NES catalog, native pixels, keyboard, pause, reset and local cartridges', async ({ page }) => {
   await page.goto('./');
-  await page.getByRole('link', { name: '魂斗罗 街机动作' }).click();
+  const entry = page.getByRole('link', { name: '红白机模拟器 自备卡带' });
+  await expect(entry.locator('img')).toHaveAttribute('src', /\/nes-cover\.svg$/);
+  await entry.click();
   await expect(page).toHaveURL(/\/contra\/$/);
-  await expect(page.getByRole('heading', { name: '魂斗罗' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '红白机模拟器' })).toBeVisible();
+  await expect(page.getByText('信号场', { exact: true })).toBeVisible();
   const screen = page.getByRole('img', { name: '红白机游戏画面' });
   await expect.poll(async () => (await pixels(screen)).colors).toBeGreaterThan(5);
   const original = await pixels(screen);

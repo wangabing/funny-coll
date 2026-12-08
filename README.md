@@ -1,7 +1,7 @@
 # funny-coll
 有趣网站合集
 
-现有项目：[俄罗斯方块](/tetris/)与[魂斗罗](/contra/)。
+现有项目：[俄罗斯方块](/tetris/)与[红白机模拟器](/contra/)。模拟器内置原创演示卡带，不提供商用游戏文件。
 
 开发新条目前可查阅[小游戏资源指南](docs/game-resources.md)。
 
@@ -21,7 +21,7 @@ pnpm dev
 要在本机开发预览中自动启动已核对的《魂斗罗》美版，可指定仓库外的卡带路径：
 
 ```sh
-CONTRA_DEV_ROM="$HOME/Documents/game/funny-coll-nes.wJDhCy/Contra (USA).nes" \
+CONTRA_DEV_ROM="/path/to/authorized/Contra (USA).nes" \
   pnpm dev --ignore-lock --host 127.0.0.1 --port 4329
 ```
 
@@ -43,4 +43,4 @@ pnpm test:browser
 
 在 GitHub 仓库的 **Settings → Pages** 将发布源设为 **GitHub Actions**。工作流会检查两种路径并在 `main` 上发布 `dist/`。配置 Custom domain `fun.xiaozhan.info` 后，在 DNS 将 `fun` 的 CNAME 指向 `wangabing.github.io`；证书就绪后开启 **Enforce HTTPS**。不更改根域或其他子域名。
 
-原版 [react-tetris](https://chvin.github.io/react-tetris/) 仅作功能参考。设计与参考截图不进入发布产物；运行依赖和图标许可见发布产物中的 `third-party-notices.txt`。进度见 [handoff.md](handoff.md)。
+本站为独立实现，与参考项目或游戏发行商无隶属关系。项目不提供商用游戏文件或其下载链接。运行依赖和图标许可见发布产物中的 `third-party-notices.txt`。进度见 [handoff.md](handoff.md)。

@@ -13,12 +13,15 @@ const contraPreview = import.meta.env.DEV && CONTRA_DEV_ROM ? `${base}contra/__l
     <section aria-labelledby="games-title">
       <h2 id="games-title">小游戏</h2>
       <ul class="entries">
-        {games.map(({ slug, title, category, cover }) => (
+        {games.map(({ slug, title, category, cover }) => {
+          const previewCover = slug === 'contra' ? contraPreview : undefined;
+          return (
           <li><a class="entry" href={`${base}${slug}/`}>
-            <img class="entry-cover" src={slug === 'contra' && contraPreview ? contraPreview : base + cover} alt="" width="416" height="234" />
-            <div class="entry-caption"><div><h3>{title}</h3><span>{category}</span></div><Icon name="launch" /></div>
+            <img class="entry-cover" src={previewCover ?? base + cover} alt="" width="416" height="234" />
+            <div class="entry-caption"><div><h3>{previewCover ? '魂斗罗' : title}</h3><span>{previewCover ? '街机动作' : category}</span></div><Icon name="launch" /></div>
           </a></li>
-        ))}
+          );
+        })}
       </ul>
       {games.length === 0 && <p>暂无项目</p>}
     </section>
