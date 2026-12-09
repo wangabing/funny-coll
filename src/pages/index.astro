@@ -2,6 +2,7 @@
 import Site from '../layouts/Site.astro';
 import Icon from '../components/Icon.astro';
 import { games } from '../data/games';
+import { kof97Cover } from '../arcade/asset-config';
 const base = import.meta.env.BASE_URL;
 ---
 <Site title="有趣网站合集">
@@ -13,7 +14,7 @@ const base = import.meta.env.BASE_URL;
       <ul class="entries">
         {games.map(({ slug, title, category, cover }) => (
           <li><a class="entry" href={`${base}${slug}/`}>
-            <img class="entry-cover" src={base + cover} alt="" width="416" height="234" />
+            <img class="entry-cover" src={base + (slug === 'kof97' ? kof97Cover : cover)} alt="" width="416" height="234" />
             <div class="entry-caption"><div><h3>{title}</h3><span>{category}</span></div><Icon name="launch" /></div>
           </a></li>
         ))}

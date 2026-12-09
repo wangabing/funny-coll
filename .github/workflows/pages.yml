@@ -34,6 +34,11 @@ jobs:
         run: pnpm test:browser --grep 'pointer movement'
         env:
           PLAYWRIGHT_DEV: '1'
+      - run: |
+          pnpm build
+          pnpm test:browser --grep 'published KOF97' --reporter=line,github
+        env:
+          KOF97_PUBLISH_ASSET_DIR: release-assets/kof97
   build-pages:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: check
@@ -55,6 +60,7 @@ jobs:
         env:
           SITE_ORIGIN: ${{ steps.pages.outputs.origin }}
           SITE_BASE: ${{ steps.pages.outputs.base_path }}
+          KOF97_PUBLISH_ASSET_DIR: release-assets/kof97
       - uses: actions/upload-pages-artifact@v5.0.0
         with:
           path: dist

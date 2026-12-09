@@ -152,6 +152,7 @@ test-results/
 
 # Private research and local cartridge files
 /docs/prompt.md
+/docs/arcade-download-sources.local.md
 /replica/screens/
 /replica/contra/screens/
 *.nes

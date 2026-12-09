@@ -7,7 +7,12 @@ export const contra = {
   cartridgeTitle: '魂斗罗（美版）',
 } as const;
 
+export const kof97 = {
+  slug: 'kof97', title: '拳皇97', category: '街机格斗', cover: 'games/kof97/cover.svg',
+} as const;
+
 export const games: ReadonlyArray<{ slug: string; title: string; category: string; cover: string }> = [
   { slug: 'tetris', title: '俄罗斯方块', category: '经典小游戏', cover: 'tetris-cover.svg' },
   contra,
+  kof97,
 ];

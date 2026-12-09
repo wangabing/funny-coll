@@ -1,0 +1,233 @@
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { zipSync } from 'fflate';
+
+const zip = (name: string, entries: Record<string, number> = {}) => ({
+  name,
+  mimeType: 'application/zip',
+  buffer: Buffer.from(zipSync(Object.fromEntries(
+    Object.entries(entries).map(([path, size]) => [path, new Uint8Array(size)]),
+  ), { level: 1 })),
+});
+
+// The archive layout is real; all members contain only synthetic zero bytes.
+const gameZip = () => zip('kof97.zip', {
+  '232-p1.p1': 1 << 20, '232-p2.sp2': 4 << 20, '232-s1.s1': 128 << 10,
+  '232-c1.c1': 8 << 20, '232-c2.c2': 8 << 20, '232-c3.c3': 8 << 20,
+  '232-c4.c4': 8 << 20, '232-c5.c5': 4 << 20, '232-c6.c6': 4 << 20,
+  '232-m1.m1': 128 << 10, '232-v1.v1': 4 << 20, '232-v2.v2': 4 << 20, '232-v3.v3': 4 << 20,
+});
+const biosZip = () => zip('neogeo.zip', { 'sm1.sm1': 1 << 17, 'sfix.sfix': 1 << 17, 'sp-s3.sp1': 1 << 17, '000-lo.lo': 1 << 17 });
+
+async function enableAutoplay(page: Page, baseURL: string) {
+  const playerPage = new URL('kof97/', baseURL);
+  const assets = new URL('games/kof97/', baseURL);
+  await page.route(playerPage.href, async route => {
+    const response = await route.fetch();
+    const html = (await response.text()).replace('data-arcade ', `data-arcade data-assets="${assets.pathname}" `);
+    await route.fulfill({ response, body: html });
+  });
+  return assets;
+}
+
+test('KOF97 can be found and opened on a narrow touchscreen', async ({ browser, baseURL }, testInfo) => {
+  const page = await browser.newPage({ baseURL, viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true });
+  await page.goto('./');
+  const link = page.getByRole('link', { name: /拳皇97/ });
+  expect(await link.locator('img').evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  await page.screenshot({ path: testInfo.outputPath('catalog-mobile.png'), fullPage: true });
+  await link.tap();
+  await expect(page.getByRole('heading', { name: '拳皇97' })).toBeVisible();
+  await expect(page.getByLabel('游戏 kof97.zip')).toBeVisible();
+  await expect(page.getByLabel('BIOS neogeo.zip')).toBeVisible();
+  await expect(page.getByRole('button', { name: '启动' })).toBeInViewport();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await page.screenshot({ path: testInfo.outputPath('kof97-mobile.png'), fullPage: true });
+  await page.getByRole('link', { name: '返回合集' }).tap();
+  await expect(link).toBeVisible();
+  await page.close();
+});
+
+test('KOF97 rejects invalid and incomplete archives before opening the emulator', async ({ page }) => {
+  await page.goto('./kof97/');
+  const game = page.getByLabel('游戏 kof97.zip');
+  const start = page.getByRole('button', { name: '启动' });
+  const status = page.getByRole('status');
+  await page.getByLabel('BIOS neogeo.zip').setInputFiles(zip('neogeo.zip'));
+  await game.setInputFiles(zip('other.zip'));
+  await start.click();
+  await expect(status).toContainText('游戏文件须为 kof97.zip');
+  await game.setInputFiles({ name: 'kof97.zip', mimeType: 'application/zip', buffer: Buffer.from('not a zip') });
+  await start.click();
+  await expect(status).toContainText('不是有效的 ZIP');
+  await game.setInputFiles(zip('kof97.zip'));
+  await start.click();
+  await expect(status).toContainText('缺少原版 MVS');
+  await expect(start).toBeEnabled();
+  await expect(page.locator('iframe')).toHaveCount(0);
+});
+
+test('KOF97 loads the site-local FBNeo core but does not mistake invalid game data for play', async ({ page }, testInfo) => {
+  test.setTimeout(45000);
+  await page.goto('./kof97/');
+  const origin = new URL(page.url()).origin;
+  const unexpected: string[] = [];
+  page.on('request', request => {
+    if (/^https?:/.test(request.url()) && (new URL(request.url()).origin !== origin || request.method() !== 'GET')) {
+      unexpected.push(request.url());
+    }
+  });
+  await page.getByLabel('游戏 kof97.zip').setInputFiles(gameZip());
+  const bios = page.getByLabel('BIOS neogeo.zip');
+  const start = page.getByRole('button', { name: '启动' });
+  await bios.setInputFiles(zip('neogeo.zip'));
+  await start.click();
+  await expect(page.getByRole('status')).toContainText('缺少兼容的 Neo Geo MVS BIOS');
+  await bios.setInputFiles(biosZip());
+  const core = page.waitForResponse(response => response.url().endsWith('/cores/fbneo-legacy-wasm.data'));
+  await start.click();
+  expect((await core).ok()).toBe(true);
+  await expect(page.getByRole('status')).toContainText('启动失败', { timeout: 25000 });
+  await expect(page.locator('iframe')).toHaveCount(0);
+  await expect(start).toBeEnabled();
+  expect(unexpected).toEqual([]);
+  await page.screenshot({ path: testInfo.outputPath('kof97-desktop.png') });
+});
+
+async function mockCabinet(page: Page, baseURL: string) {
+  const assets = await enableAutoplay(page, baseURL);
+  for (const archive of [gameZip(), biosZip()]) {
+    await page.route(new URL(archive.name, assets).href, route => route.fulfill({
+      body: archive.buffer, contentType: archive.mimeType,
+    }));
+  }
+  await page.route(new URL('kof97/player/', baseURL).href, route => route.fulfill({ contentType: 'text/html', body: `
+    <body tabindex="0" style="background:#172b24"></body>
+    <script>
+      window.pressed = new Set();
+      window.arcadeCabinet = {
+        input(id, down) { down ? pressed.add(id) : pressed.delete(id); },
+        pause(value) { document.body.dataset.paused = value; },
+        sound(volume) { document.body.dataset.volume = volume; },
+        video(mode) { document.body.dataset.video = mode; },
+        reset() { document.body.dataset.reset = 'true'; }
+      };
+      addEventListener('message', ({ data, origin }) => {
+        if (origin === location.origin && data.type === 'arcade-load' &&
+            data.rom instanceof File && data.rom.name === 'kof97.zip' &&
+            data.system instanceof File && data.system.name === 'neogeo.zip') {
+          parent.postMessage({ type: 'arcade-started' }, origin);
+        }
+      });
+    </script>` }));
+}
+
+test('KOF97 automatically hands configured archives to the same-origin player', async ({ page, baseURL }) => {
+  await mockCabinet(page, baseURL!);
+  await page.goto('./');
+  await page.getByRole('link', { name: '拳皇97 街机格斗' }).click();
+  await expect(page.getByRole('status')).toHaveText('运行中');
+  await expect(page.getByRole('button', { name: '启动', exact: true })).toBeHidden();
+});
+
+test('KOF97 saves remapped keys and display preferences and operates its toolbar', async ({ page, baseURL }) => {
+  await mockCabinet(page, baseURL!);
+  await page.goto('./kof97/');
+  const settings = page.getByRole('button', { name: '控制与画面设置' });
+  const iframe = page.frameLocator('iframe');
+  const body = iframe.locator('body');
+  const held = () => body.evaluate(() => [...(window as unknown as { pressed: Set<number> }).pressed]);
+  await settings.click();
+  const dialog = page.getByRole('dialog');
+  await expect(body).toHaveAttribute('data-paused', 'true');
+  const key = dialog.getByRole('button', { name: '设置 A 键位' });
+  await key.click();
+  await page.keyboard.press('KeyZ');
+  await expect(key).toHaveText('Z');
+  await expect(dialog.getByRole('button', { name: '设置 B 键位' })).toHaveText('X');
+  await dialog.getByRole('radio', { name: 'CRT' }).check();
+  await dialog.getByRole('checkbox', { name: '摇杆放右侧' }).check();
+  await dialog.getByRole('button', { name: '关闭' }).click();
+  await expect(body).toHaveAttribute('data-video', 'crt');
+  await expect(body).toHaveAttribute('data-paused', 'false');
+  await body.focus();
+  await page.keyboard.down('KeyZ');
+  await expect.poll(held).toEqual([0]);
+  await page.keyboard.up('KeyZ');
+  await expect.poll(held).toEqual([]);
+  await page.getByRole('button', { name: '暂停' }).click();
+  await expect(body).toHaveAttribute('data-paused', 'true');
+  await page.getByRole('button', { name: '继续' }).click();
+  await expect(body).toHaveAttribute('data-paused', 'false');
+  await page.getByRole('button', { name: '声音' }).click();
+  await expect(body).toHaveAttribute('data-volume', '0.55');
+  await page.getByRole('button', { name: '重新启动游戏' }).click();
+  await expect(body).toHaveAttribute('data-reset', 'true');
+  await page.getByRole('button', { name: '全屏', exact: true }).click();
+  await expect(page.getByRole('button', { name: '退出全屏' })).toBeVisible();
+  await page.getByRole('button', { name: '退出全屏' }).click();
+  await page.reload();
+  await expect(body).toHaveAttribute('data-video', 'crt');
+  await settings.click();
+  await expect(key).toHaveText('Z');
+  await expect(dialog.getByRole('checkbox', { name: '摇杆放右侧' })).toBeChecked();
+  await dialog.getByRole('button', { name: '恢复默认' }).click();
+  await expect(key).toHaveText('X');
+});
+
+test.describe('KOF97 touch cabinet', () => {
+  test.use({ viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true });
+  test('keeps the screen and two-thumb diagonal inputs separate and releases on cancel', async ({ page, baseURL, browserName }) => {
+    test.skip(browserName !== 'chromium', 'Multi-touch dispatch uses Chromium CDP');
+    await mockCabinet(page, baseURL!);
+    await page.goto('./kof97/');
+    const a = page.getByRole('button', { name: '按键 A' });
+    await expect(a).toBeEnabled();
+    const stick = await page.getByRole('group', { name: '八向摇杆' }).boundingBox();
+    const attack = await a.boundingBox();
+    const point = (y: number) => ({ id: 1, x: stick!.x + stick!.width * .8, y: stick!.y + stick!.height * y });
+    const other = { id: 2, x: attack!.x + attack!.width / 2, y: attack!.y + attack!.height / 2 };
+    const body = page.frameLocator('iframe').locator('body');
+    const held = () => body.evaluate(() => [...(window as unknown as { pressed: Set<number> }).pressed].sort((a, b) => a - b));
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point(.2)] });
+    await expect.poll(held).toEqual([4, 7]);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point(.2), other] });
+    await expect.poll(held).toEqual([0, 4, 7]);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [point(.8), other] });
+    await expect.poll(held).toEqual([0, 5, 7]);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
+    await expect.poll(held).toEqual([]);
+    await expect(page.getByRole('button', { name: '开始游戏' })).toBeInViewport({ ratio: 1 });
+    const screen = (await page.locator('[data-arcade-screen]').boundingBox())!;
+    expect(stick!.y).toBeGreaterThan(screen.y + screen.height);
+    await page.setViewportSize({ width: 664, height: 390 });
+    await expect(page.getByRole('button', { name: '开始游戏' })).toBeInViewport({ ratio: 1 });
+  });
+});
+
+test('KOF97 offers local files when a configured archive cannot be downloaded', async ({ page, baseURL }) => {
+  const assets = await enableAutoplay(page, baseURL!);
+  await page.route(assets.href + '*.zip', route => route.fulfill({ status: 404 }));
+  await page.goto('./kof97/');
+  await expect(page.getByRole('status')).toHaveText('自动加载失败，可选择本机文件启动。');
+  await expect(page.getByLabel('游戏 kof97.zip')).toBeVisible();
+  await expect(page.getByRole('button', { name: '启动' })).toBeEnabled();
+});
+
+test('published KOF97 uses the classic cover and boots the real game from the catalog', async ({ page, baseURL }) => {
+  test.skip(!process.env.KOF97_PUBLISH_ASSET_DIR, 'Requires the release build with the game and BIOS');
+  test.setTimeout(60000);
+  await page.goto('./');
+  const entry = page.getByRole('link', { name: '拳皇97 街机格斗' });
+  const cover = new URL('games/kof97/classic-cover.jpg', baseURL!);
+  await expect(entry.locator('img')).toHaveJSProperty('src', cover.href);
+  await expect.poll(() => entry.locator('img').evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  const assetResponses = ['kof97.zip', 'neogeo.zip'].map(name => page.waitForResponse(new URL(name, cover).href));
+  await entry.click();
+  for (const response of await Promise.all(assetResponses)) expect(response.ok()).toBe(true);
+  await expect(page.getByRole('status')).toHaveText('运行中', { timeout: 45000 });
+  const player = page.frameLocator('iframe[title="拳皇97游戏"]');
+  await expect(player.locator('canvas.ejs_canvas')).toBeVisible();
+  await expect(page.getByRole('button', { name: '投币', exact: true })).toBeEnabled();
+});

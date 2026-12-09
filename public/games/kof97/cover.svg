@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 416 234">
+  <defs>
+    <pattern id="windows" width="13" height="12" patternUnits="userSpaceOnUse">
+      <path fill="#6a8a7b" d="M1 2h5v3H1z"/>
+    </pattern>
+    <pattern id="lights" width="15" height="6" patternUnits="userSpaceOnUse">
+      <path fill="#e9af70" d="M1 1h6v2H1z"/>
+    </pattern>
+  </defs>
+  <path fill="#123332" d="M0 0h416v234H0z"/>
+  <path fill="#214744" d="M0 52h416v51H0z"/>
+  <path fill="#395851" d="M0 79h416v48H0z"/>
+  <path fill="#163d3b" d="M0 67h17V49h27v19h12v42h13V89h22v30h15v-14h24v33h16v-20h22v25h81v-18h23v-22h20v27h14V98h22v10h18V73h12V56h36v13h22v88H0z"/>
+  <path fill="url(#windows)" d="M8 70h45v45H8zm60 25h22v36H68zm237 19h37v29h-37zm48-47h46v63h-46z"/>
+  <path fill="#132a2a" d="M0 109h62l9 9h45v19h51v14h82v-13h51v-14h44l18-15h54v66H0z"/>
+  <path fill="#a95240" d="M0 118h73l20 18h32l16 13H0zm416 0h-73l-20 18h-32l-16 13h141z"/>
+  <path fill="url(#lights)" d="M0 123h77v18H0zm340 0h76v18h-76z"/>
+  <path fill="#203b38" d="M0 153h416v81H0z"/>
+  <path fill="#34514b" d="M0 167h416v3H0zm0 23h416v3H0zm0 26h416v3H0zM89 234l92-81h5l-71 81zm211 0-70-81h5l93 81z"/>
+  <path fill="#172c2b" d="M43 202h119l18 6-17 7H43zm211 6 18-6h100v13H271z"/>
+  <!-- Title and the two corners of the arcade HUD. -->
+  <path fill="#0d2929" d="M0 0h416v25H0z"/>
+  <path fill="#0a2120" d="M16 11h139v9H16zm245 0h139v9H261z"/>
+  <path fill="#70d1aa" d="M18 13h124v5H18z"/>
+  <path fill="#f18c70" d="M275 13h123v5H275z"/>
+  <text x="208" y="19" text-anchor="middle" font-family="monospace" font-size="9" font-weight="bold" fill="#f9d080">ROUND 01</text>
+  <path fill="#0d2929" d="M126 34h172l-16 52H110z"/>
+  <path fill="#f6bd74" d="M129 35h171l-1 2H128zm-17 48h172l-1 2H111z"/>
+  <text x="205" y="73" text-anchor="middle" font-family="sans-serif" font-weight="900" font-style="italic" font-size="37" fill="#fbecb5">KOF <tspan fill="#ff9778">'97</tspan></text>
+  <!-- Original fighters, distinct from the game sprites. -->
+  <g stroke="#0b2424" stroke-width="3" stroke-linejoin="miter">
+    <path fill="#39797a" d="M112 149h29l14 15 35 21-3 10-19 4-47-24-18 19-15 4H64v-12l23-10z"/>
+    <path fill="#6fa39a" d="m121 160 18-7 11 13 34 20-5 7-36-15-19-11z" stroke="none"/>
+    <path fill="#d3e8d3" d="M68 190h23l-7 12H51v-9zm104 4 13-9 11 6v9h-29z"/>
+    <path fill="#76c29f" d="m105 113 20-7 19 9 6 12 17-7 5 3 2 11-25 14-10-2 2 13-32 4-14-13-4-20-15 8-6-12 20-13z"/>
+    <path fill="#c4e6b6" d="m111 115 13-5 12 8 6 23-15-5-9 16-14-4 4-14-9-9z" stroke="none"/>
+    <path fill="#eeb080" d="M118 92h21v7l7 5-6 7h-13l-12-9z"/>
+    <path fill="#263c3c" d="m112 100 2-15 13-5 15 4 1 8-12-1-6 10z"/>
+    <path fill="#eeb080" d="m166 119 11-10 9 2 3 8-10 11-9 2zm-91 4 2 11-12 7-10-2-2-8 10-7z"/>
+    <path fill="#603b49" d="m298 149 17 13 15 23 20 6v10h-33l-15-10-14-16-30 23h-29v-12l35-23 12-18z"/>
+    <path fill="#b26a60" d="m287 158 15 9 18 21 21 7-22 1-15-10-18-17-27 20-15 2 29-26z" stroke="none"/>
+    <path fill="#f2d295" d="M223 191h21l4 10h-31v-8zm112 5 11-9 18 6v9h-31z"/>
+    <path fill="#d26047" d="m272 111 18-5 23 13 10 20-11 15-25 10-20-12-1-14-13 8-20-9 4-12 16 4 9-13z"/>
+    <path fill="#fb9b69" d="m276 115 15-5 8 11 6 17-15 2-18 13-4-10 20-17z" stroke="none"/>
+    <path fill="#eab387" d="m268 90 19-3 7 16-11 10-16-2-5-8z"/>
+    <path fill="#43323b" d="m260 94 4-12 25-1 11 10-9 8-10-11-11 8z"/>
+    <path fill="#eab387" d="m237 126-9-7-10 3-3 8 12 8 10 1zm82 9 13-6 6 7-4 9-14 3-6-6z"/>
+  </g>
+  <path fill="#ed9b5c" d="m201 107 2 11 12-7-9 13 13 4-13 4 6 13-11-9-7 13 2-15-14 1 12-8-8-9 12 4z"/>
+  <path fill="#fff0a7" d="m201 118 2 7 7 1-7 4-3 8-2-8-7-3 8-2z"/>
+  <path fill="#0d2929" d="M0 222h416v12H0z"/>
+  <path fill="#6fa39a" d="M0 221h416v1H0z"/>
+  <text x="16" y="231" font-family="monospace" font-size="7" fill="#c9dfce">NEO GEO MVS</text>
+  <text x="400" y="231" text-anchor="end" font-family="monospace" font-size="7" fill="#c9dfce">1997 / ARCADE</text>
+</svg>

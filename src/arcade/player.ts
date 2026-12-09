@@ -1,0 +1,84 @@
+import type { CabinetWindow, VideoMode } from './cabinet';
+
+type ArcadeFrameWindow = CabinetWindow & { EJS_emulator?: {
+  gameManager?: { getFrameNum(): number; simulateInput(player: number, id: number, value: number): void; restart(): void };
+  play(): void;
+  pause(): void;
+  setVolume(volume: number): void;
+  enableShader(shader: string): void;
+  Module?: { AL?: { currentCtx?: { audioCtx?: AudioContext } } };
+} };
+
+const shaders: Record<VideoMode, string> = { pixel: 'disabled', smooth: '2xScaleHQ.glslp', crt: 'crt-easymode.glslp' };
+
+export function mountArcadePlayer(host: HTMLElement) {
+  const base = host.dataset.engine!;
+  let loading = false;
+  const notify = (type: string) => parent.postMessage({ type }, location.origin);
+  window.addEventListener('message', event => {
+    if (event.source !== parent || event.origin !== location.origin || loading) return;
+    const data = event.data;
+    if (data?.type !== 'arcade-load' || !(data.rom instanceof File) || !(data.system instanceof File)) return;
+    loading = true;
+    let finished = false;
+    function finish(type: 'arcade-started' | 'arcade-error') {
+      if (finished) return;
+      finished = true;
+      observer.disconnect();
+      notify(type);
+    }
+    const observer = new MutationObserver(() => {
+      if (host.querySelector('.ejs_error_text')) finish('arcade-error');
+    });
+    observer.observe(host, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+    Object.assign(window, {
+      EJS_player: '#arcade-player',
+      EJS_core: 'fbneo',
+      EJS_pathtodata: base,
+      EJS_gameUrl: data.rom,
+      EJS_biosUrl: data.system,
+      EJS_dontExtractBIOS: true,
+      EJS_language: 'zh-CN',
+      EJS_startOnLoaded: true,
+      EJS_volume: 0,
+      EJS_disableLocalStorage: true,
+      EJS_threads: false,
+      EJS_forceLegacyCores: true,
+      EJS_disableDatabases: true,
+      EJS_CacheLimit: 0,
+      EJS_DEBUG_XX: true,
+      EJS_ready: () => notify('arcade-ready'),
+      EJS_onCoreLog: (message: string) => {
+        if (/\[libretro ERROR\] \[FBNeo\]|\bFailed to load content\b/i.test(message)) finish('arcade-error');
+      },
+      EJS_onGameStart: async () => {
+        // EmulatorJS can dispatch "start" before the core has run a frame.
+        const scope = window as ArcadeFrameWindow;
+        const engine = scope.EJS_emulator;
+        const manager = engine?.gameManager;
+        const initial = manager?.getFrameNum() ?? 0;
+        for (let i = 0; i < 20 && !finished; i++) {
+          await new Promise(resolve => setTimeout(resolve, 250));
+          if (!finished && engine && manager && manager.getFrameNum() > initial) {
+            scope.arcadeCabinet = {
+              input: (id, down) => manager.simulateInput(0, id, Number(down)),
+              pause: paused => paused ? engine.pause() : engine.play(),
+              sound: (volume, unlock) => {
+                if (unlock) void engine.Module?.AL?.currentCtx?.audioCtx?.resume().catch(() => {});
+                engine.setVolume(volume);
+              },
+              video: mode => { host.dataset.video = mode; engine.enableShader(shaders[mode]); },
+              reset: () => { manager.restart(); engine.play(); },
+            };
+            return finish('arcade-started');
+          }
+        }
+        finish('arcade-error');
+      },
+    });
+    const loader = document.createElement('script');
+    loader.src = base + 'loader.js';
+    loader.addEventListener('error', () => finish('arcade-error'), { once: true });
+    document.head.append(loader);
+  });
+}
