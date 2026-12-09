@@ -99,6 +99,8 @@ test('NES fallback, native pixels, keyboard, pause, reset and local cartridges',
 
 test('NES picture presets preserve the native frame and remember the chosen size', async ({ page }) => {
   await useDemo(page);
+  await page.clock.install({ time: 0 });
+  await page.clock.pauseAt(1000);
   await page.goto('./contra/');
   const screen = page.getByRole('img', { name: '红白机游戏画面' });
   const sizes = page.getByRole('group', { name: '游戏画面大小' });
@@ -106,12 +108,16 @@ test('NES picture presets preserve the native frame and remember the chosen size
   const standard = sizes.getByRole('button', { name: '标准画面' });
   const large = sizes.getByRole('button', { name: '大画面' });
   await expect(standard).toHaveAttribute('aria-pressed', 'true');
-  await expect.poll(async () => (await pixels(screen)).colors).toBeGreaterThan(5);
+  await expect(page.getByRole('status')).toHaveText('运行中');
+  await page.clock.runFor(176);
   const initial = await pixels(screen);
+  expect(initial.colors).toBeGreaterThan(5);
   const before = (await screen.boundingBox())!;
   await page.keyboard.press('ArrowRight');
-  await expect.poll(async () => (await pixels(screen)).hash).not.toBe(initial.hash);
+  await page.clock.runFor(96);
   const moved = await pixels(screen);
+  expect(moved.hash).not.toBe(initial.hash);
+  // Leave emulation time frozen while comparing the pixels before and after resize.
   await large.click();
   await expect(large).toHaveAttribute('aria-pressed', 'true');
   await expect(standard).toHaveAttribute('aria-pressed', 'false');
