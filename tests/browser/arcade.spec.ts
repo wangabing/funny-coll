@@ -130,6 +130,40 @@ test('KOF97 automatically hands configured archives to the same-origin player', 
   await expect(page.getByRole('button', { name: '启动', exact: true })).toBeHidden();
 });
 
+test('KOF97 keeps downloading while a slow connection continues sending data', async ({ page, baseURL }) => {
+  await mockCabinet(page, baseURL!);
+  await page.clock.install({ time: 0 });
+  await page.clock.pauseAt(1000);
+  await page.addInitScript(() => {
+    const request = window.fetch.bind(window);
+    window.fetch = async (input, init) => {
+      const response = await request(input, init);
+      if (typeof input !== 'string' || !input.endsWith('/kof97.zip')) return response;
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      const first = Math.floor(bytes.length / 3);
+      return new Response(new ReadableStream({
+        start(stream) {
+          stream.enqueue(bytes.subarray(0, first));
+          setTimeout(() => stream.enqueue(bytes.subarray(first, first * 2)), 18000);
+          setTimeout(() => {
+            stream.enqueue(bytes.subarray(first * 2));
+            stream.close();
+          }, 36000);
+          document.documentElement.dataset.slowDownload = 'active';
+        },
+      }));
+    };
+  });
+  await page.goto('./kof97/');
+  await expect(page.locator('html')).toHaveAttribute('data-slow-download', 'active');
+  const status = page.getByRole('status');
+  await expect(status).toHaveText(/下载游戏中.*MB/);
+  await page.clock.runFor(30000);
+  await expect(status).toHaveText(/下载游戏中.*MB/);
+  await page.clock.runFor(6000);
+  await expect(status).toHaveText('运行中');
+});
+
 test('KOF97 saves remapped keys and display preferences and operates its toolbar', async ({ page, baseURL }) => {
   await mockCabinet(page, baseURL!);
   await page.goto('./kof97/');

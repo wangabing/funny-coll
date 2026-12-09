@@ -1,11 +1,41 @@
-import { checkArcadeArchive } from './archives';
+import { arcadeArchives, checkArcadeArchive, type ArcadeArchive } from './archives';
 import { mountCabinet } from './controls';
 import type { CabinetWindow } from './cabinet';
 
-async function fetchArcadeArchive(directory: string, name: string, signal: AbortSignal) {
-  const response = await fetch(directory + name, { signal, mode: 'same-origin', redirect: 'error' });
-  if (!response.ok) throw Error(`Could not load ${name}`);
-  return new File([await response.blob()], name, { type: 'application/zip' });
+async function fetchArcadeArchive(directory: string, kind: ArcadeArchive, controller: AbortController, onProgress: (bytes: number) => void) {
+  const { name, maxMB } = arcadeArchives[kind];
+  const maxBytes = maxMB * 1024 * 1024;
+  let idle: ReturnType<typeof setTimeout>;
+  const resetIdle = () => {
+    clearTimeout(idle);
+    idle = setTimeout(() => controller.abort(), 30000);
+  };
+  resetIdle();
+  try {
+    const { signal } = controller;
+    const response = await fetch(directory + name, { signal, mode: 'same-origin', redirect: 'error' });
+    if (!response.ok || !response.body || Number(response.headers.get('content-length')) > maxBytes) throw Error(`Could not load ${name}`);
+    const reader = response.body.getReader();
+    const chunks: BlobPart[] = [];
+    let bytes = 0;
+    resetIdle();
+    try {
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        bytes += value.byteLength;
+        if (bytes > maxBytes) throw Error(`Download too large: ${name}`);
+        chunks.push(value);
+        resetIdle();
+        onProgress(bytes);
+      }
+    } finally {
+      reader.releaseLock();
+    }
+    return new File(chunks, name, { type: 'application/zip' });
+  } finally {
+    clearTimeout(idle!);
+  }
 }
 
 export function mountArcade(root: HTMLElement) {
@@ -89,14 +119,16 @@ export function mountArcade(root: HTMLElement) {
     form.hidden = true;
     void launch(async () => {
       const controller = new AbortController();
-      const downloadTimer = setTimeout(() => controller.abort(), 25000);
+      const bytes = { game: 0, bios: 0 };
+      const download = (kind: ArcadeArchive) => fetchArcadeArchive(assets, kind, controller, received => {
+        bytes[kind] = received;
+        const megabytes = (bytes.game + bytes.bios) / 1024 ** 2;
+        const message = `下载游戏中 · ${megabytes.toFixed(1)} MB`;
+        if (status.textContent !== message) status.textContent = message;
+      });
       try {
-        return await Promise.all([
-          fetchArcadeArchive(assets, 'kof97.zip', controller.signal),
-          fetchArcadeArchive(assets, 'neogeo.zip', controller.signal),
-        ]);
+        return await Promise.all([download('game'), download('bios')]);
       } finally {
-        clearTimeout(downloadTimer);
         controller.abort();
       }
     }, true);

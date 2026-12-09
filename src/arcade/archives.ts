@@ -10,10 +10,12 @@ const program = {
 };
 const bios = { 'sp-s3.sp1': 0x20000, 'sm1.sm1': 0x20000, 'sfix.sfix': 0x20000, '000-lo.lo': 0x20000 };
 
-export async function checkArcadeArchive(file: File, kind: 'game' | 'bios') {
-  const name = kind === 'game' ? 'kof97.zip' : 'neogeo.zip';
+export const arcadeArchives = { game: { name: 'kof97.zip', maxMB: 64 }, bios: { name: 'neogeo.zip', maxMB: 16 } } as const;
+export type ArcadeArchive = keyof typeof arcadeArchives;
+
+export async function checkArcadeArchive(file: File, kind: ArcadeArchive) {
+  const { name, maxMB } = arcadeArchives[kind];
   const label = kind === 'game' ? '游戏' : 'BIOS';
-  const maxMB = kind === 'game' ? 64 : 16;
   if (file.name !== name || file.size > maxMB * 1024 * 1024) {
     throw Error(`${label}文件须为 ${name}（${maxMB} MB 以内）。`);
   }
