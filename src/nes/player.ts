@@ -3,6 +3,7 @@ import { contra } from '../data/games';
 import { createAudio } from './audio';
 import { MAX_ROM_BYTES, validateRom } from './cartridge';
 import { makeDemo } from './demo';
+import { dpadKeys, dpadSector, sectorKeys } from './dpad';
 import { createInput } from './input';
 
 const frameMs = 1000 / 60.0988;
@@ -37,6 +38,7 @@ export async function mountPlayer(root: HTMLElement) {
   const sound = select<HTMLButtonElement>('[data-sound]');
   const fullscreen = select<HTMLButtonElement>('[data-fullscreen]');
   const demo = select<HTMLButtonElement>('[data-demo]');
+  const dpad = select('[data-dpad]');
   const sizes = [...root.querySelectorAll<HTMLButtonElement>('[data-size-option]')];
   const buttons = new Map([...root.querySelectorAll<HTMLButtonElement>('[data-button]')].map(button =>
     [Number(button.dataset.button) as ButtonKey, button]));
@@ -53,6 +55,7 @@ export async function mountPlayer(root: HTMLElement) {
   let muted = true;
   let suspended = document.hidden;
   let clickedButton: HTMLButtonElement | null = null;
+  let directionTouch: { id: number; sector?: number } | undefined;
 
   const input = createInput(([player, key], down) => {
     if (down) nes?.buttonDown(player, key);
@@ -73,13 +76,36 @@ export async function mountPlayer(root: HTMLElement) {
     if (!hold) return;
     // A cartridge can skip its controller poll on a single frame.
     if (frameNumber - hold.frame < minPressFrames) { hold.release = true; return; }
+    releaseInput(source);
+  }
+
+  function releaseInput(source: string) {
     pressed.delete(source);
     input.up(source);
   }
 
   function clearInputs() {
+    const id = directionTouch?.id;
+    directionTouch = undefined;
+    if (id !== undefined && dpad.hasPointerCapture(id)) dpad.releasePointerCapture(id);
     pressed.clear();
     input.clear();
+  }
+
+  const directionSource = (key: ButtonKey) => `touch-direction:${key}`;
+
+  function updateDirections(event: PointerEvent) {
+    if (directionTouch?.id !== event.pointerId) return;
+    const box = dpad.getBoundingClientRect();
+    const x = 2 * (event.clientX - box.left) / box.width - 1;
+    const y = 2 * (event.clientY - box.top) / box.height - 1;
+    const sector = dpadSector(x, y, directionTouch.sector);
+    directionTouch.sector = sector;
+    const keys = sector === undefined ? [] : sectorKeys[sector];
+    for (const key of dpadKeys) {
+      if (!keys.includes(key)) releaseInput(directionSource(key));
+    }
+    for (const key of keys) padDown(directionSource(key), [1, key]);
   }
 
   function draw(frame: Uint32Array) {
@@ -238,9 +264,29 @@ export async function mountPlayer(root: HTMLElement) {
     });
   }
 
+  dpad.addEventListener('pointerdown', (event) => {
+    if (event.pointerType !== 'touch' || directionTouch || phase !== 'playing' || suspended) return;
+    if (event.cancelable) event.preventDefault();
+    directionTouch = { id: event.pointerId };
+    dpad.setPointerCapture(event.pointerId);
+    updateDirections(event);
+  });
+  dpad.addEventListener('pointermove', updateDirections);
+  for (const eventName of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) {
+    dpad.addEventListener(eventName, (event) => {
+      if (directionTouch?.id !== event.pointerId) return;
+      directionTouch = undefined;
+      for (const key of dpadKeys) {
+        const source = directionSource(key);
+        if (eventName === 'pointerup') padUp(source);
+        else releaseInput(source);
+      }
+    });
+  }
+
   for (const [key, button] of buttons) {
     button.addEventListener('pointerdown', (event) => {
-      if (event.button !== 0) return;
+      if (event.button !== 0 || (event.pointerType === 'touch' && dpad.contains(button))) return;
       button.setPointerCapture(event.pointerId);
       padDown(`pointer:${event.pointerId}`, [1, key]);
     });

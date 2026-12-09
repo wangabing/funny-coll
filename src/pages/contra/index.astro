@@ -42,11 +42,14 @@ const directions = [
         </div>
       </div>
       <div class="nes-controls" role="group" aria-label="一号手柄">
-        <div class="nes-dpad">
+        <div class="nes-dpad" data-dpad>
           {directions.map(([icon, code, name, shortcut]) => (
             <button type="button" class:list={['nes-key', `nes-${icon}`]} data-button={code} aria-label={name} aria-keyshortcuts={shortcut} disabled><span class="nes-cap"><Icon name={icon} /></span></button>
           ))}
           <span class="nes-pivot" aria-hidden="true"></span>
+          {['nw', 'ne', 'sw', 'se'].map(corner => (
+            <span class:list={['nes-diagonal', `nes-${corner}`]} aria-hidden="true"><Icon name="launch" /></span>
+          ))}
         </div>
         <div class="nes-system">
           <button type="button" class="nes-key" data-button="2" aria-keyshortcuts="Shift" disabled><span class="nes-cap">SELECT</span></button>

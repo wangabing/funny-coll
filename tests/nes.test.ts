@@ -3,7 +3,28 @@ import { test } from 'node:test';
 import { Controller, NES } from 'jsnes';
 import { validateRom } from '../src/nes/cartridge.ts';
 import { makeDemo } from '../src/nes/demo.ts';
+import { dpadSector, sectorKeys } from '../src/nes/dpad.ts';
 import { createInput } from '../src/nes/input.ts';
+
+test('touch D-pad resolves all eight directions without jitter near the center or a sector edge', () => {
+  const { BUTTON_UP: up, BUTTON_DOWN: down, BUTTON_LEFT: left, BUTTON_RIGHT: right } = Controller;
+  const expected = [
+    [right], [right, down], [down], [down, left],
+    [left], [left, up], [up], [up, right],
+  ];
+  for (let sector = 0; sector < 8; sector++) {
+    const angle = sector * Math.PI / 4;
+    equal(dpadSector(Math.cos(angle), Math.sin(angle)), sector);
+    deepEqual(sectorKeys[sector], expected[sector]);
+  }
+  equal(dpadSector(0.22, 0), undefined);
+  equal(dpadSector(0.22, 0, 0), 0);
+  equal(dpadSector(0.18, 0, 0), undefined);
+  equal(dpadSector(1, 0.45, 0), 0);
+  equal(dpadSector(1, 0.6, 0), 1);
+  equal(dpadSector(1, -0.45, 0), 0);
+  equal(dpadSector(1, -0.6, 0), 7);
+});
 
 test('homebrew runs at 256x240 with independent controllers and nonzero APU samples', () => {
   let frame = new Uint32Array(0);

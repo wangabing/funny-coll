@@ -171,6 +171,59 @@ test.describe('NES landscape', () => {
 
 test.describe('NES touch controller', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 320, height: 568 } });
+  test('one thumb rolls through eight ways while the other holds A and B', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'Multi-touch dispatch uses Chromium CDP');
+    await useDemo(page);
+    await page.goto('./contra/');
+    const key = (name: string) => page.getByRole('button', { name, exact: true });
+    await expect(key('右')).toBeEnabled();
+    const dpad = (await page.getByRole('group', { name: '一号手柄' }).locator('.nes-dpad').boundingBox())!;
+    const point = (id: number, x: number, y: number) => ({ id, x, y });
+    const at = (x: number, y: number) => point(1, dpad.x + dpad.width * x, dpad.y + dpad.height * y);
+    const middle = async (id: number, name: string) => {
+      const box = (await key(name).boundingBox())!;
+      return point(id, box.x + box.width / 2, box.y + box.height / 2);
+    };
+    const cdp = await page.context().newCDPSession(page);
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd' | 'touchCancel', ...touchPoints: ReturnType<typeof point>[]) =>
+      cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+    const held = async (...names: string[]) => {
+      await expect.poll(() => page.locator('[data-held]').evaluateAll(buttons =>
+        buttons.map(button => button.getAttribute('aria-label') ?? button.textContent!.trim()).sort(),
+      )).toEqual([...names].sort());
+    };
+
+    const b = await middle(2, 'B');
+    const a = await middle(3, 'A');
+    await touch('touchStart', at(.83, .17));
+    await held('上', '右');
+    await touch('touchStart', at(.83, .17), b);
+    await held('上', '右', 'B');
+    await touch('touchStart', at(.83, .17), b, a);
+    await held('上', '右', 'A', 'B');
+
+    const steps: [number, number, string[]][] = [
+      [.83, .5, ['右']], [.83, .83, ['下', '右']], [.5, .83, ['下']],
+      [.17, .83, ['下', '左']], [.17, .5, ['左']], [.17, .17, ['上', '左']],
+      [.5, .17, ['上']], [.5, .5, []],
+    ];
+    for (const [x, y, directions] of steps) {
+      await touch('touchMove', at(x, y), b, a);
+      await held(...directions, 'A', 'B');
+    }
+    await touch('touchMove', at(.83, .17), b, a);
+    await held('上', '右', 'A', 'B');
+    await touch('touchCancel');
+    await held();
+
+    await page.setViewportSize({ width: 664, height: 390 });
+    const landscape = (await page.locator('[data-dpad]').boundingBox())!;
+    await touch('touchStart', point(1, landscape.x + landscape.width * .17, landscape.y + landscape.height * .83));
+    await held('下', '左');
+    await touch('touchEnd');
+    await held();
+  });
+
   test('a quick tap survives a frame without a controller poll', async ({ page }) => {
     await useDemo(page);
     await page.clock.install({ time: 0 });
