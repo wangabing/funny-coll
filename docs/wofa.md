@@ -1,6 +1,6 @@
 # 三国志 II
 
-`/wofa/` 通过同源 FBNeo 运行 Capcom 1992 年的 CPS-1 亚洲原版（Asia 921005）。画面按街机 4:3 比例显示，原始帧为 384×224。本机试玩的首页和加载页共用实机片头的金色「三國誌 II」封面。[FBNeo 驱动](https://github.com/finalburnneo/FBNeo/blob/master/src/burn/drv/capcom/d_cps1.cpp)
+`/wofa/` 通过同源 FBNeo 运行 Capcom 1992 年的 CPS-1 亚洲原版（Asia 921005）。画面按街机 4:3 比例显示，原始帧为 384×224。首页和加载页共用实机片头的金色「三國誌 II」封面。[FBNeo 驱动](https://github.com/finalburnneo/FBNeo/blob/master/src/burn/drv/capcom/d_cps1.cpp)
 
 ## 本机试玩
 

@@ -272,18 +272,20 @@ test('KOF97 offers local files when a configured archive cannot be downloaded', 
   await expect(page.getByRole('button', { name: '启动' })).toBeEnabled();
 });
 
-for (const { slug, title, category, cover } of [{ ...kof97, cover: 'games/kof97/classic-cover.jpg' }, dino, wofa]) {
+for (const { slug, title, category } of [kof97, dino, wofa]) {
   test(`published arcade ${title} uses its cover and boots the real game from the catalog`, async ({ page, baseURL }) => {
     test.skip(!process.env[`${slug.toUpperCase()}_PUBLISH_ASSET_DIR`], 'Requires the configured release build');
     test.setTimeout(60000);
     await page.goto('./');
     const entry = page.getByRole('link', { name: `${title} ${category}` });
-    await expect(entry.locator('img')).toHaveJSProperty('src', new URL(cover, baseURL!).href);
+    const cover = new URL(`games/${slug}/classic-cover.jpg`, baseURL!).href;
+    await expect(entry.locator('img')).toHaveJSProperty('src', cover);
     await expect.poll(() => entry.locator('img').evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
     const { game, bios } = arcadeArchives[slug];
     const archives = bios ? [game, bios] : [game];
     const assetResponses = archives.map(({ name }) => page.waitForResponse(new URL(`games/${slug}/${name}`, baseURL!).href));
     await entry.click();
+    await expect(page.locator('[data-arcade-cover]')).toHaveJSProperty('src', cover);
     for (const response of await Promise.all(assetResponses)) expect(response.ok()).toBe(true);
     await expect(page.getByRole('status')).toHaveText('运行中', { timeout: 45000 });
     const player = page.frameLocator(`iframe[title="${title}游戏"]`);
