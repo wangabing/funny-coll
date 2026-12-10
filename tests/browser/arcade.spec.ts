@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { zipSync } from 'fflate';
+import { arcadeArchives } from '../../src/arcade/archives';
 
 const zip = (name: string, entries: Record<string, number> = {}) => ({
   name,
@@ -19,9 +20,9 @@ const gameZip = () => zip('kof97.zip', {
 });
 const biosZip = () => zip('neogeo.zip', { 'sm1.sm1': 1 << 17, 'sfix.sfix': 1 << 17, 'sp-s3.sp1': 1 << 17, '000-lo.lo': 1 << 17 });
 
-async function enableAutoplay(page: Page, baseURL: string) {
-  const playerPage = new URL('kof97/', baseURL);
-  const assets = new URL('games/kof97/', baseURL);
+async function enableAutoplay(page: Page, baseURL: string, game = 'kof97') {
+  const playerPage = new URL(`${game}/`, baseURL);
+  const assets = new URL(`games/${game}/`, baseURL);
   await page.route(playerPage.href, async route => {
     const response = await route.fetch();
     const html = (await response.text()).replace('data-arcade ', `data-arcade data-assets="${assets.pathname}" `);
@@ -94,14 +95,15 @@ test('KOF97 loads the site-local FBNeo core but does not mistake invalid game da
   await page.screenshot({ path: testInfo.outputPath('kof97-desktop.png') });
 });
 
-async function mockCabinet(page: Page, baseURL: string) {
-  const assets = await enableAutoplay(page, baseURL);
-  for (const archive of [gameZip(), biosZip()]) {
+async function mockCabinet(page: Page, baseURL: string, game: 'kof97' | 'dino' = 'kof97') {
+  const assets = await enableAutoplay(page, baseURL, game);
+  const archives = game === 'dino' ? [zip('dino.zip', arcadeArchives.dino.game.members)] : [gameZip(), biosZip()];
+  for (const archive of archives) {
     await page.route(new URL(archive.name, assets).href, route => route.fulfill({
       body: archive.buffer, contentType: archive.mimeType,
     }));
   }
-  await page.route(new URL('kof97/player/', baseURL).href, route => route.fulfill({ contentType: 'text/html', body: `
+  await page.route(new URL(`${game}/player/`, baseURL).href, route => route.fulfill({ contentType: 'text/html', body: `
     <body tabindex="0" style="background:#172b24"></body>
     <script>
       window.pressed = new Set();
@@ -113,14 +115,34 @@ async function mockCabinet(page: Page, baseURL: string) {
         reset() { document.body.dataset.reset = 'true'; }
       };
       addEventListener('message', ({ data, origin }) => {
+        const correctSystem = ${game === 'dino' ? "data.system === undefined" : "data.system instanceof File && data.system.name === 'neogeo.zip'"};
         if (origin === location.origin && data.type === 'arcade-load' &&
-            data.rom instanceof File && data.rom.name === 'kof97.zip' &&
-            data.system instanceof File && data.system.name === 'neogeo.zip') {
+            data.rom instanceof File && data.rom.name === '${game}.zip' && correctSystem) {
           parent.postMessage({ type: 'arcade-started' }, origin);
         }
       });
     </script>` }));
 }
+
+test('Dino starts from the catalog with a single archive and stores game-specific action keys', async ({ page, baseURL }) => {
+  await mockCabinet(page, baseURL!, 'dino');
+  await page.addInitScript(() => localStorage.setItem('funny-coll-kof97-cabinet', '{"reverse":true}'));
+  await page.goto('./');
+  await page.getByRole('link', { name: '恐龙快打 街机动作' }).click();
+  await expect(page.getByRole('status')).toHaveText('运行中');
+  await expect(page.getByLabel('BIOS neogeo.zip')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: '攻击', exact: true })).toBeEnabled();
+  await expect(page.getByRole('button', { name: '跳跃', exact: true })).toBeEnabled();
+  const settings = page.getByRole('button', { name: '控制与画面设置' });
+  const attack = page.getByRole('button', { name: '设置 攻击 键位' });
+  await settings.click();
+  await expect(page.getByRole('checkbox', { name: '摇杆放右侧' })).not.toBeChecked();
+  await attack.click();
+  await page.keyboard.press('KeyJ');
+  await page.reload();
+  await settings.click();
+  await expect(attack).toHaveText('J');
+});
 
 test('KOF97 automatically hands configured archives to the same-origin player', async ({ page, baseURL }) => {
   await mockCabinet(page, baseURL!);

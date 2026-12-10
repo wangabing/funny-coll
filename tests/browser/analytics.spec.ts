@@ -21,7 +21,7 @@ test.describe('configured analytics', () => {
       body: 'document.documentElement.dataset.trackerLoaded = "true";',
     }));
 
-    for (const path of ['./?ref=demo#preview', './tetris/?lan=en#play', './contra/', './kof97/']) {
+    for (const path of ['./?ref=demo#preview', './tetris/?lan=en#play', './contra/', './kof97/', './dino/', './wofa/']) {
       await page.goto(path);
       await expect(page.locator('html')).toHaveAttribute('data-tracker-loaded', 'true');
       const tracker = page.locator(`script[src="${trackerUrl}"]`);
@@ -32,8 +32,10 @@ test.describe('configured analytics', () => {
       await expect(tracker).toHaveAttribute('data-exclude-hash', 'true');
     }
 
-    await page.goto('./kof97/player/');
-    await expect(page.locator('[data-analytics-site]')).toHaveCount(0);
+    for (const path of ['./kof97/player/', './dino/player/', './wofa/player/']) {
+      await page.goto(path);
+      await expect(page.locator('[data-analytics-site]')).toHaveCount(0);
+    }
   });
 
   test('a delayed and blocked tracker does not stop a game from starting', async ({ page }) => {

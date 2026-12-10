@@ -151,6 +151,7 @@ playwright-report/
 test-results/
 
 # Private research and local cartridge files
+/.local-assets/
 /docs/prompt.md
 /docs/arcade-download-sources.local.md
 /replica/screens/

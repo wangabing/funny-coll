@@ -1,25 +1,4 @@
 ---
-const base = import.meta.env.BASE_URL;
+import ArcadePlayer from '../../components/ArcadePlayer.astro';
 ---
-<!doctype html>
-<html lang="zh-CN">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>拳皇97 · 街机内核</title>
-    <style is:global>
-      html, body, #arcade-player { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #101514; }
-      #arcade-player :is(.ejs_menu_bar, .ejs_menu_bar_spacer, .ejs_virtualGamepad_parent, .ejs_virtualGamepad_open, .ejs_context_menu) { display: none !important; }
-      astro-dev-toolbar { display: none !important; }
-      #arcade-player[data-video="pixel"] canvas { image-rendering: pixelated; }
-    </style>
-  </head>
-  <body>
-    <div id="arcade-player" data-engine={base + 'arcade/4.2.3/'}></div>
-    <script>
-      import { mountArcadePlayer } from '../../arcade/player';
-      const host = document.querySelector<HTMLElement>('#arcade-player');
-      if (host) mountArcadePlayer(host);
-    </script>
-  </body>
-</html>
+<ArcadePlayer id="kof97" />

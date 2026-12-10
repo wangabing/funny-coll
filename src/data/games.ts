@@ -11,8 +11,18 @@ export const kof97 = {
   slug: 'kof97', title: '拳皇97', category: '街机格斗', cover: 'games/kof97/cover.svg',
 } as const;
 
+export const dino = {
+  slug: 'dino', title: '恐龙快打', category: '街机动作', cover: 'games/dino/cover.png',
+} as const;
+
+export const wofa = {
+  slug: 'wofa', title: '三国志 II', category: '街机动作', cover: 'games/wofa/cover.png',
+} as const;
+
 export const games: ReadonlyArray<{ slug: string; title: string; category: string; cover: string }> = [
   { slug: 'tetris', title: '俄罗斯方块', category: '经典小游戏', cover: 'tetris-cover.svg' },
   contra,
   kof97,
+  dino,
+  wofa,
 ];

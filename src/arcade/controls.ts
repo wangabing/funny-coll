@@ -1,15 +1,12 @@
 import { dpadSector } from '../input/dpad';
-import { arcadeKeys, videoModes, type CabinetWindow, type VideoMode } from './cabinet';
+import { arcadeKeys, videoModes, type ArcadeGameId, type CabinetWindow, type VideoMode } from './cabinet';
 
-const storageKey = 'funny-coll-kof97-cabinet';
-const defaultKeys = (): Record<number, string> => Object.fromEntries(arcadeKeys.map(({ id, code }) => [id, code]));
-const defaultCodes = new Set<string>(arcadeKeys.map(({ code }) => code));
 const allowedKey = /^(Key[A-Z]|Digit[0-9]|Arrow(Up|Down|Left|Right)|Numpad[0-9]|Space|Enter)$/;
 const sectors = [[7], [7, 5], [5], [5, 6], [6], [6, 4], [4], [4, 7]];
 const keyLabels: Record<string, string> = { ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Space: '空格', Enter: 'Enter' };
 
-function readPreferences() {
-  const defaults = { keys: defaultKeys(), video: 'pixel' as VideoMode, volume: 55, muted: true, reverse: false };
+function readPreferences(storageKey: string, keys: Record<number, string>) {
+  const defaults = { keys, video: 'pixel' as VideoMode, volume: 55, muted: true, reverse: false };
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey) ?? 'null');
     if (!saved) return defaults;
@@ -25,7 +22,7 @@ function readPreferences() {
   return defaults;
 }
 
-export function mountCabinet(root: HTMLElement) {
+export function mountCabinet(root: HTMLElement, game: ArcadeGameId) {
   const cabinet = root.querySelector<HTMLElement>('[data-cabinet]')!;
   const deck = root.querySelector<HTMLFieldSetElement>('[data-arcade-deck]')!;
   const stick = root.querySelector<HTMLElement>('[data-arcade-stick]')!;
@@ -37,7 +34,11 @@ export function mountCabinet(root: HTMLElement) {
   const reverse = dialog.querySelector<HTMLInputElement>('[name="reverse"]')!;
   const video = [...dialog.querySelectorAll<HTMLInputElement>('[name="video"]')];
   const tool = (name: string) => root.querySelector<HTMLButtonElement>(`[data-tool="${name}"]`)!;
-  const preferences = readPreferences();
+  const storageKey = `funny-coll-${game}-cabinet`;
+  const keys = arcadeKeys(game);
+  const defaultKeys = (): Record<number, string> => Object.fromEntries(keys.map(({ id, code }) => [id, code]));
+  const defaultCodes = new Set<string>(keys.map(({ code }) => code));
+  const preferences = readPreferences(storageKey, defaultKeys());
   const sources = new Map<string, readonly number[]>();
   const heldAt = new Map<number, number>();
   const releases = new Map<number, ReturnType<typeof setTimeout>>();

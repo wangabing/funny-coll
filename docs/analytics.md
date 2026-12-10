@@ -1,6 +1,6 @@
 # 小站访问统计
 
-Umami Cloud 的站长后台提供整站或按页面筛选的指标。首页路径是 `/`，游戏页分别是 `/tetris/`、`/contra/` 和 `/kof97/`。使用共用布局的新页面会自动纳入统计。
+Umami Cloud 的站长后台提供整站或按页面筛选的指标。首页路径是 `/`，游戏页分别是 `/tetris/`、`/contra/`、`/kof97/`、`/dino/` 和 `/wofa/`。使用共用布局的新页面会自动纳入统计。
 
 | 指标 | 含义 |
 | --- | --- |
@@ -17,4 +17,4 @@ Pages 正式构建默认使用「有趣小站」的公开 Website ID。在 Umami
 
 需要更换统计站点时，在 GitHub 仓库 **Settings → Secrets and variables → Actions → Variables** 设置 `PUBLIC_UMAMI_WEBSITE_ID` 为新 ID，再运行 **Check and publish Pages**。设置为 `off` 后重新部署可停用统计。[Umami 接入说明](https://umami.is/docs/collect-data)
 
-开发环境、未配置站点 ID 的构建、其他域名以及《拳皇97》的内嵌播放器均跳过统计。
+开发环境、未配置站点 ID 的构建、其他域名以及街机游戏的内嵌播放器均跳过统计。

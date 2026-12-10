@@ -18,7 +18,8 @@ export function mountArcadePlayer(host: HTMLElement) {
   window.addEventListener('message', event => {
     if (event.source !== parent || event.origin !== location.origin || loading) return;
     const data = event.data;
-    if (data?.type !== 'arcade-load' || !(data.rom instanceof File) || !(data.system instanceof File)) return;
+    if (data?.type !== 'arcade-load' || !(data.rom instanceof File) ||
+        (host.hasAttribute('data-bios') && !(data.system instanceof File))) return;
     loading = true;
     let finished = false;
     function finish(type: 'arcade-started' | 'arcade-error') {

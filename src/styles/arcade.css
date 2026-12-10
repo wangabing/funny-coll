@@ -12,6 +12,29 @@ html:has(.arcade) astro-dev-toolbar { display: none !important; }
   padding-block: 24px 36px;
   color: var(--ink);
 }
+.arcade[data-game="dino"] {
+  --machine: #26362c;
+  --edge: #596f5e;
+  --amber: #ffca79;
+}
+html:has(.arcade[data-game="wofa"]) { background: #f1ebe4; }
+.arcade[data-game="wofa"] {
+  --machine: #392824;
+  --monitor: #1b1414;
+  --edge: #79594b;
+  --muted: #d5bfb3;
+  --amber: #f7c879;
+}
+.arcade[data-game="wofa"] .arcade-header p { color: #684b42; }
+.arcade[data-game="wofa"] .arcade-tools button,
+.arcade[data-game="wofa"] .arcade-commands [data-input="2"] {
+  background: #4f3730;
+  border-color: #8a6555;
+}
+.arcade[data-game="wofa"] .arcade-tools button:hover:enabled { background: #61453c; }
+.arcade[data-game="wofa"] .arcade-stick { background: #281e1c; border-color: #785c50; box-shadow: inset 0 4px #221817; }
+.arcade[data-game="wofa"] .arcade-stick-base { background: #231817; border-color: #806458; }
+.arcade[data-game="wofa"] .arcade-action[data-input="8"] { --key-top: #e9c497; --key-base: #986b41; }
 .arcade-header { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
 .arcade-header h1 { font-size: 25px; line-height: 1.15; }
 .arcade-header p, .arcade-system, .arcade-monitor-foot > span { font: 700 10px/1.4 var(--font-mono); }
@@ -94,6 +117,10 @@ html:has(.arcade) astro-dev-toolbar { display: none !important; }
   transform: translate(var(--stick-x, 0px), var(--stick-y, 0px));
 }
 .arcade-actions { display: grid; grid-template-columns: repeat(2, clamp(44px, 19cqw, 62px)); gap: 9px; }
+.arcade-actions[data-two-buttons] { grid-template-columns: repeat(2, clamp(50px, 24cqw, 68px)); align-items: start; gap: 5px; }
+.arcade-actions[data-two-buttons] .arcade-action { font: 800 14px/1 var(--font-sans); }
+.arcade-actions[data-two-buttons] .arcade-action:first-child { margin-top: 14px; }
+.arcade-actions[data-two-buttons] [data-input="8"] { --key-top: #a9c9a0; --key-base: #507a53; }
 .arcade-action {
   display: grid;
   place-items: center;
@@ -129,6 +156,7 @@ html:has(.arcade) astro-dev-toolbar { display: none !important; }
 .arcade-commands [data-input="3"] { background: var(--amber); color: #252721; border-color: #f7cc85; }
 .arcade-commands [data-down] { box-shadow: inset 0 0 0 2px #242f29; }
 .arcade-launch { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; gap: 12px; margin-top: 16px; }
+.arcade-launch:not(:has([name="bios"])) { grid-template-columns: minmax(0, 1fr) auto; }
 .arcade-launch label { display: grid; gap: 4px; min-width: 0; font-size: 13px; }
 .arcade-launch code { color: #486057; }
 .arcade-launch input { width: 100%; min-height: 44px; border: 1px solid #84938a; border-radius: 5px; background: var(--paper); font: inherit; }
@@ -174,6 +202,7 @@ html:has(.arcade) astro-dev-toolbar { display: none !important; }
   .arcade-deck { padding-block: 7px; }
   .arcade-controls { max-width: 400px; margin-inline: auto; padding: 7px 15px; }
   .arcade-launch { grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 9px; }
+  .arcade-launch:not(:has([name="bios"])) { grid-template-columns: minmax(0, 1fr); }
   .arcade-launch button { grid-column: 1 / -1; }
   .arcade-cabinet:is(:fullscreen, [data-expanded]) { align-content: start; }
 }
