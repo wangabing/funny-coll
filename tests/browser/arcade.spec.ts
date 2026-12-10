@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { zipSync } from 'fflate';
 import { arcadeArchives } from '../../src/arcade/archives';
+import { dino, kof97, wofa } from '../../src/data/games';
 
 const zip = (name: string, entries: Record<string, number> = {}) => ({
   name,
@@ -271,19 +272,23 @@ test('KOF97 offers local files when a configured archive cannot be downloaded', 
   await expect(page.getByRole('button', { name: '启动' })).toBeEnabled();
 });
 
-test('published KOF97 uses the classic cover and boots the real game from the catalog', async ({ page, baseURL }) => {
-  test.skip(!process.env.KOF97_PUBLISH_ASSET_DIR, 'Requires the release build with the game and BIOS');
-  test.setTimeout(60000);
-  await page.goto('./');
-  const entry = page.getByRole('link', { name: '拳皇97 街机格斗' });
-  const cover = new URL('games/kof97/classic-cover.jpg', baseURL!);
-  await expect(entry.locator('img')).toHaveJSProperty('src', cover.href);
-  await expect.poll(() => entry.locator('img').evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
-  const assetResponses = ['kof97.zip', 'neogeo.zip'].map(name => page.waitForResponse(new URL(name, cover).href));
-  await entry.click();
-  for (const response of await Promise.all(assetResponses)) expect(response.ok()).toBe(true);
-  await expect(page.getByRole('status')).toHaveText('运行中', { timeout: 45000 });
-  const player = page.frameLocator('iframe[title="拳皇97游戏"]');
-  await expect(player.locator('canvas.ejs_canvas')).toBeVisible();
-  await expect(page.getByRole('button', { name: '投币', exact: true })).toBeEnabled();
-});
+for (const { slug, title, category, cover } of [{ ...kof97, cover: 'games/kof97/classic-cover.jpg' }, dino, wofa]) {
+  test(`published arcade ${title} uses its cover and boots the real game from the catalog`, async ({ page, baseURL }) => {
+    test.skip(!process.env[`${slug.toUpperCase()}_PUBLISH_ASSET_DIR`], 'Requires the configured release build');
+    test.setTimeout(60000);
+    await page.goto('./');
+    const entry = page.getByRole('link', { name: `${title} ${category}` });
+    await expect(entry.locator('img')).toHaveJSProperty('src', new URL(cover, baseURL!).href);
+    await expect.poll(() => entry.locator('img').evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+    const { game, bios } = arcadeArchives[slug];
+    const archives = bios ? [game, bios] : [game];
+    const assetResponses = archives.map(({ name }) => page.waitForResponse(new URL(`games/${slug}/${name}`, baseURL!).href));
+    await entry.click();
+    for (const response of await Promise.all(assetResponses)) expect(response.ok()).toBe(true);
+    await expect(page.getByRole('status')).toHaveText('运行中', { timeout: 45000 });
+    const player = page.frameLocator(`iframe[title="${title}游戏"]`);
+    await expect(player.locator('canvas.ejs_canvas')).toBeVisible();
+    await expect(page.getByRole('button', { name: '投币', exact: true })).toBeEnabled();
+    await expect(page.getByRole('button', { name: '启动', exact: true })).toBeHidden();
+  });
+}
