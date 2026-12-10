@@ -1,0 +1,37 @@
+---
+const websiteId = import.meta.env.PUBLIC_UMAMI_WEBSITE_ID?.trim();
+const hostname = Astro.site?.hostname;
+---
+
+{import.meta.env.PROD && websiteId && websiteId !== 'off' && hostname && (
+  <script is:inline data-analytics-site={websiteId} data-analytics-domain={hostname}>
+    (() => {
+      const { analyticsSite, analyticsDomain } = document.currentScript.dataset;
+      if (location.hostname !== analyticsDomain || window.top !== window ||
+          navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true) return;
+
+      function loadTracker() {
+        const tracker = document.createElement('script');
+        tracker.src = 'https://cloud.umami.is/script.js';
+        tracker.async = true;
+        tracker.referrerPolicy = 'origin';
+        Object.assign(tracker.dataset, {
+          websiteId: analyticsSite,
+          domains: analyticsDomain,
+          excludeSearch: 'true',
+          excludeHash: 'true',
+          doNotTrack: 'true',
+        });
+        document.head.append(tracker);
+      }
+
+      function scheduleTracker() {
+        if (window.requestIdleCallback) window.requestIdleCallback(loadTracker, { timeout: 2000 });
+        else setTimeout(loadTracker, 0);
+      }
+
+      if (document.readyState === 'complete') scheduleTracker();
+      else window.addEventListener('load', scheduleTracker, { once: true });
+    })();
+  </script>
+)}

@@ -1,6 +1,7 @@
 ---
 import '../../replica/design/tokens.css';
 import '../styles/site.css';
+import Analytics from '../components/Analytics.astro';
 interface Props { title: string }
 const { title } = Astro.props;
 ---
@@ -11,5 +12,8 @@ const { title } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
   </head>
-  <body><slot /></body>
+  <body>
+    <slot />
+    <Analytics />
+  </body>
 </html>

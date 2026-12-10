@@ -61,6 +61,7 @@ jobs:
           SITE_ORIGIN: ${{ steps.pages.outputs.origin }}
           SITE_BASE: ${{ steps.pages.outputs.base_path }}
           KOF97_PUBLISH_ASSET_DIR: release-assets/kof97
+          PUBLIC_UMAMI_WEBSITE_ID: ${{ vars.PUBLIC_UMAMI_WEBSITE_ID || 'cec1d4cd-1427-4fd0-a45c-40e228edd792' }}
       - uses: actions/upload-pages-artifact@v5.0.0
         with:
           path: dist
