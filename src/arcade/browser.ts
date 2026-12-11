@@ -1,9 +1,20 @@
 import { arcadeArchives, checkArcadeArchive, type ArcadeArchive } from './archives';
 import { mountCabinet } from './controls';
-import { arcadeGames, type ArcadeGameId, type CabinetWindow } from './cabinet';
+import { arcadeCore, arcadeGames, type ArcadeGameId, type CabinetWindow } from './cabinet';
 import { gameAnalytics } from '../game/analytics';
 
-async function fetchArcadeArchive(directory: string, { name, maxMB }: ArcadeArchive, controller: AbortController, onProgress: (bytes: number) => void) {
+async function fetchArcadeFile(path: string, { name, maxMB }: { name: string; maxMB: number },
+  controller: AbortController, version?: string, onProgress?: (bytes: number) => void) {
+  const request = new URL(path, location.href);
+  const cacheKey = request.href;
+  const cache = version ? await openArcadeCache() : undefined;
+  const saved = await cache?.match(cacheKey).catch(() => undefined);
+  if (saved && saved.headers.get('x-arcade-version') === version) {
+    const blob = await saved.blob().catch(() => undefined);
+    if (blob) return new File([blob], name, { type: blob.type });
+  }
+  if (version) request.searchParams.set('v', version);
+
   const maxBytes = maxMB * 1024 * 1024;
   let idle: ReturnType<typeof setTimeout>;
   const resetIdle = () => {
@@ -13,7 +24,7 @@ async function fetchArcadeArchive(directory: string, { name, maxMB }: ArcadeArch
   resetIdle();
   try {
     const { signal } = controller;
-    const response = await fetch(directory + name, { signal, mode: 'same-origin', redirect: 'error' });
+    const response = await fetch(request.href, { signal, mode: 'same-origin', redirect: 'error' });
     if (!response.ok || !response.body || Number(response.headers.get('content-length')) > maxBytes) throw Error(`Could not load ${name}`);
     const reader = response.body.getReader();
     const chunks: BlobPart[] = [];
@@ -27,15 +38,29 @@ async function fetchArcadeArchive(directory: string, { name, maxMB }: ArcadeArch
         if (bytes > maxBytes) throw Error(`Download too large: ${name}`);
         chunks.push(value);
         resetIdle();
-        onProgress(bytes);
+        onProgress?.(bytes);
       }
     } finally {
       reader.releaseLock();
     }
-    return new File(chunks, name, { type: 'application/zip' });
+    const file = new File(chunks, name, { type: response.headers.get('content-type') ?? '' });
+    if (version && globalThis.crypto?.subtle) {
+      const hash = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
+      const actualVersion = Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, '0')).join('');
+      if (actualVersion !== version) throw Error(`Unexpected version of ${name}`);
+      void cache?.put(cacheKey, new Response(file, {
+        headers: { 'content-type': file.type, 'x-arcade-version': version },
+      })).catch(() => {});
+    }
+    return file;
   } finally {
     clearTimeout(idle!);
   }
+}
+
+async function openArcadeCache() {
+  try { return await globalThis.caches?.open('funny-coll-arcade-v1'); }
+  catch { return undefined; }
 }
 
 export function mountArcade(root: HTMLElement) {
@@ -51,6 +76,7 @@ export function mountArcade(root: HTMLElement) {
   const game = form.querySelector<HTMLInputElement>('[name="game"]')!;
   const bios = form.querySelector<HTMLInputElement>('[name="bios"]');
   const assets = root.dataset.assets;
+  const versions: Record<string, string> = JSON.parse(root.dataset.versions ?? '{}');
   const track = gameAnalytics(id);
   let frame: HTMLIFrameElement | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -77,6 +103,19 @@ export function mountArcade(root: HTMLElement) {
     track('game_load_error', { stage, source: failedSource });
   }
 
+  function openPlayer() {
+    frame?.remove();
+    const player = document.createElement('iframe');
+    player.title = `${arcadeGames[id].title}游戏`;
+    player.allow = 'autoplay; gamepad';
+    player.allowFullscreen = true;
+    player.src = root.dataset.player!;
+    const loaded = new Promise<void>(resolve => player.addEventListener('load', () => resolve(), { once: true }));
+    frame = player;
+    screen.append(player);
+    return { player, loaded };
+  }
+
   window.addEventListener('message', event => {
     if (!active || event.origin !== location.origin || !frame || event.source !== frame.contentWindow) return;
     if (event.data?.type === 'arcade-ready') status.textContent = '读取游戏中';
@@ -93,7 +132,7 @@ export function mountArcade(root: HTMLElement) {
     }
   });
 
-  async function launch(load: () => Promise<[File, File?]>, auto: boolean) {
+  async function launch(load: (controller: AbortController) => Promise<[File, File?]>, auto: boolean) {
     if (active) return;
     active = true;
     retry.hidden = true;
@@ -101,13 +140,25 @@ export function mountArcade(root: HTMLElement) {
     start.disabled = true;
     let stage = auto ? 'download' : 'archive';
     status.textContent = auto ? '下载游戏中' : '检查本机文件中';
+    const archiveController = new AbortController();
+    const coreController = new AbortController();
+    const corePath = auto && root.dataset.core;
+    const playerInPreparation = corePath ? openPlayer() : undefined;
+    const prepared = corePath
+      ? fetchArcadeFile(corePath, { name: arcadeCore, maxMB: 24 }, coreController, versions[arcadeCore]).catch(() => undefined)
+      : undefined;
     let archives: [File, File?];
+    let core: File | undefined;
     try {
-      archives = await load();
+      archives = await load(archiveController);
       stage = 'archive';
       if (auto) status.textContent = '检查游戏文件中';
       await checkArcadeArchive(archives[0], specs.game);
       if (specs.bios && archives[1]) await checkArcadeArchive(archives[1], specs.bios);
+      if (prepared) {
+        status.textContent = '准备街机内核中';
+        core = await prepared;
+      }
     } catch (error) {
       if (auto) fail('自动加载失败，可选择本机文件启动。', stage, 'bundled');
       else {
@@ -116,25 +167,21 @@ export function mountArcade(root: HTMLElement) {
         track('game_load_error', { stage, source: 'local' });
       }
       return;
+    } finally {
+      archiveController.abort();
+      coreController.abort();
     }
     const [rom, system] = archives;
     source = auto ? 'bundled' : 'local';
     clearTimeout(timer);
     connectCabinet(undefined, auto);
-    frame?.remove();
     cover.hidden = false;
     guide.hidden = true;
     status.textContent = '加载街机内核中';
-    const next = document.createElement('iframe');
-    next.title = `${arcadeGames[id].title}游戏`;
-    next.allow = 'autoplay; gamepad';
-    next.allowFullscreen = true;
-    next.src = root.dataset.player!;
-    frame = next;
-    next.addEventListener('load', () => {
-      if (frame === next) next.contentWindow?.postMessage({ type: 'arcade-load', rom, system }, location.origin);
-    }, { once: true });
-    screen.append(next);
+    const { player, loaded } = playerInPreparation ?? openPlayer();
+    void loaded.then(() => {
+      if (frame === player) player.contentWindow?.postMessage({ type: 'arcade-load', rom, system, core }, location.origin);
+    });
     timer = setTimeout(() => fail('启动超时，可以重试。', 'emulator_timeout'), 45000);
   }
 
@@ -146,21 +193,16 @@ export function mountArcade(root: HTMLElement) {
   });
 
   function downloadGame(directory: string) {
-    return launch(async () => {
-      const controller = new AbortController();
+    return launch(async controller => {
       const bytes = { game: 0, bios: 0 };
-      const download = (kind: keyof typeof bytes, spec: ArcadeArchive) => fetchArcadeArchive(directory, spec, controller, received => {
+      const download = (kind: keyof typeof bytes, spec: ArcadeArchive) => fetchArcadeFile(directory + spec.name, spec, controller, versions[spec.name], received => {
         if (controller.signal.aborted) return;
         bytes[kind] = received;
         const megabytes = (bytes.game + bytes.bios) / 1024 ** 2;
         const message = `下载游戏中 · ${megabytes.toFixed(1)} MB`;
         if (status.textContent !== message) status.textContent = message;
       });
-      try {
-        return await Promise.all([download('game', specs.game), specs.bios && download('bios', specs.bios)]);
-      } finally {
-        controller.abort();
-      }
+      return Promise.all([download('game', specs.game), specs.bios && download('bios', specs.bios)]);
     }, true);
   }
 

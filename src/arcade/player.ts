@@ -1,4 +1,4 @@
-import type { CabinetWindow, VideoMode } from './cabinet';
+import { arcadeCore, type CabinetWindow, type VideoMode } from './cabinet';
 
 type ArcadeFrameWindow = CabinetWindow & { EJS_emulator?: {
   gameManager?: { getFrameNum(): number; simulateInput(player: number, id: number, value: number): void; restart(): void };
@@ -34,6 +34,7 @@ export function mountArcadePlayer(host: HTMLElement) {
     observer.observe(host, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
     Object.assign(window, {
       EJS_player: '#arcade-player',
+      EJS_paths: data.core instanceof Blob ? { [arcadeCore]: URL.createObjectURL(data.core) } : undefined,
       EJS_core: 'fbneo',
       EJS_pathtodata: base,
       EJS_gameUrl: data.rom,

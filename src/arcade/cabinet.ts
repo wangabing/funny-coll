@@ -1,5 +1,8 @@
 import { dino, kof97, wofa } from '../data/games';
 
+export const arcadeEngine = 'arcade/4.2.3/';
+export const arcadeCore = 'fbneo-legacy-wasm.data';
+
 const directions = [
   { id: 4, label: '上', code: 'ArrowUp' }, { id: 5, label: '下', code: 'ArrowDown' },
   { id: 6, label: '左', code: 'ArrowLeft' }, { id: 7, label: '右', code: 'ArrowRight' },

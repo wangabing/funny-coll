@@ -322,7 +322,8 @@ for (const { slug, title, category } of [kof97, dino, wofa]) {
     await expect.poll(() => entry.locator('img').evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
     const { game, bios } = arcadeArchives[slug];
     const archives = bios ? [game, bios] : [game];
-    const assetResponses = archives.map(({ name }) => page.waitForResponse(new URL(`games/${slug}/${name}`, baseURL!).href));
+    const assetResponses = archives.map(({ name }) => page.waitForResponse(response =>
+      new URL(response.url()).pathname === new URL(`games/${slug}/${name}`, baseURL!).pathname));
     await entry.click();
     await expect(page.locator('[data-arcade-cover]')).toHaveJSProperty('src', cover);
     for (const response of await Promise.all(assetResponses)) expect(response.ok()).toBe(true);
@@ -333,3 +334,35 @@ for (const { slug, title, category } of [kof97, dino, wofa]) {
     await expect(page.getByRole('button', { name: '启动', exact: true })).toBeHidden();
   });
 }
+
+test('published arcade replaces a stale archive and reuses the shared core on later visits', async ({ page, baseURL }) => {
+  test.skip(!process.env.DINO_PUBLISH_ASSET_DIR || !process.env.WOFA_PUBLISH_ASSET_DIR, 'Requires the configured release build');
+  test.setTimeout(90000);
+  const archive = new URL('games/dino/dino.zip', baseURL!).href;
+  const cached = (url: string) => page.evaluate(async resource => {
+    const cache = await caches.open('funny-coll-arcade-v1');
+    return (await cache.match(resource))?.headers.get('x-arcade-version');
+  }, url);
+  await page.goto('./');
+  await page.evaluate(async resource => {
+    const cache = await caches.open('funny-coll-arcade-v1');
+    await cache.put(resource, new Response('old release', { headers: { 'x-arcade-version': 'older' } }));
+  }, archive);
+  const requests: string[] = [];
+  page.on('request', request => {
+    const path = new URL(request.url()).pathname;
+    if (/fbneo-legacy-wasm\.data$|\.zip$/.test(path)) requests.push(path);
+  });
+  const ready = async (path: string) => {
+    await page.goto(path);
+    await expect(page.getByRole('status')).toHaveText('运行中', { timeout: 45000 });
+  };
+  await ready('./dino/');
+  await expect.poll(() => cached(archive)).toMatch(/^[a-f0-9]{64}$/);
+  expect(requests.map(path => path.split('/').pop()).sort()).toEqual(['dino.zip', 'fbneo-legacy-wasm.data']);
+  requests.length = 0;
+  await ready('./dino/');
+  expect(requests).toEqual([]);
+  await ready('./wofa/');
+  expect(requests.map(path => path.split('/').pop())).toEqual(['wofa.zip']);
+});

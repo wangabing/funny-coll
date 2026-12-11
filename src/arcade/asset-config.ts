@@ -1,8 +1,19 @@
-import { existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { arcadeGames, type ArcadeGameId } from './cabinet';
+import { arcadeCore, arcadeEngine, arcadeGames, type ArcadeGameId } from './cabinet';
+import { arcadeArchives } from './archives';
 
 export const arcadeAssets = (id: ArcadeGameId) => `games/${id}/`;
+
+export function arcadeVersions(id: ArcadeGameId, directory: string) {
+  const { game, bios } = arcadeArchives[id];
+  const files: [string, string][] = [game.name, ...(bios ? [bios.name] : [])].map(name => [name, resolve(directory, name)]);
+  files.push([arcadeCore, resolve('public', arcadeEngine, 'cores', arcadeCore)]);
+  return Object.fromEntries(files.filter(([, path]) => existsSync(path)).map(([name, path]) => [
+    name, createHash('sha256').update(readFileSync(path)).digest('hex'),
+  ]));
+}
 
 export function arcadeAssetDir(id: ArcadeGameId) {
   const prefix = id.toUpperCase();

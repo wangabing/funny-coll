@@ -1,10 +1,12 @@
 ---
-import { arcadeGames, type ArcadeGameId } from '../arcade/cabinet';
+import { arcadeEngine, arcadeGames, type ArcadeGameId } from '../arcade/cabinet';
 import { arcadeArchives } from '../arcade/archives';
 
 interface Props { id: ArcadeGameId }
 const { id } = Astro.props;
 const base = import.meta.env.BASE_URL;
+const engine = base + arcadeEngine;
+const scripts = ['emulator.js', 'nipplejs.js', 'shaders.js', 'storage.js', 'gamepad.js', 'GameManager.js', 'socket.io.min.js', 'compression.js'];
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -12,6 +14,9 @@ const base = import.meta.env.BASE_URL;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{arcadeGames[id].title} · 街机内核</title>
+    <link rel="preload" href={engine + 'loader.js'} as="script" />
+    {scripts.map(name => <link rel="preload" href={engine + 'src/' + name} as="script" />)}
+    <link rel="preload" href={engine + 'emulator.css'} as="style" />
     <style is:global>
       html, body, #arcade-player { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #101514; }
       #arcade-player :is(.ejs_menu_bar, .ejs_menu_bar_spacer, .ejs_virtualGamepad_parent, .ejs_virtualGamepad_open, .ejs_context_menu) { display: none !important; }
@@ -20,7 +25,7 @@ const base = import.meta.env.BASE_URL;
     </style>
   </head>
   <body>
-    <div id="arcade-player" data-engine={base + 'arcade/4.2.3/'} data-bios={arcadeArchives[id].bios ? '' : undefined}></div>
+    <div id="arcade-player" data-engine={engine} data-bios={arcadeArchives[id].bios ? '' : undefined}></div>
     <script>
       import { mountArcadePlayer } from '../arcade/player';
       const host = document.querySelector<HTMLElement>('#arcade-player');

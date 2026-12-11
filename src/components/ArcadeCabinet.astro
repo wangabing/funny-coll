@@ -1,8 +1,8 @@
 ---
 import Site from '../layouts/Site.astro';
 import Icon from './Icon.astro';
-import { arcadeAssetDir, arcadeAssets, gameCover } from '../arcade/asset-config';
-import { arcadeGames, arcadeKeys, type ArcadeGameId } from '../arcade/cabinet';
+import { arcadeAssetDir, arcadeAssets, arcadeVersions, gameCover } from '../arcade/asset-config';
+import { arcadeCore, arcadeEngine, arcadeGames, arcadeKeys, type ArcadeGameId } from '../arcade/cabinet';
 import { arcadeArchives } from '../arcade/archives';
 import '../styles/arcade.css';
 
@@ -15,7 +15,8 @@ const cover = gameCover(id, game.cover);
 const archives = arcadeArchives[id];
 ---
 <Site title={game.title + " | 有趣网站合集"}>
-  <main class="arcade shell" data-arcade data-game={id} data-player={base + id + '/player/'} data-assets={directory ? base + arcadeAssets(id) : undefined}>
+  <main class="arcade shell" data-arcade data-game={id} data-player={base + id + '/player/'} data-assets={directory ? base + arcadeAssets(id) : undefined}
+    data-core={directory ? base + arcadeEngine + 'cores/' + arcadeCore : undefined} data-versions={directory ? JSON.stringify(arcadeVersions(id, directory)) : undefined}>
     <header class="arcade-header">
       <a class="arcade-back" href={base} title="返回合集" aria-label="返回合集"><Icon name="back" /></a>
       <div><h1>{game.title}</h1><p>{game.subtitle}</p></div>
