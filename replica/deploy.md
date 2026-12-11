@@ -1,5 +1,44 @@
 # GitHub Pages 部署记录
 
+## 2026-12-11 街机 ROM 下载期间初始化内核
+
+- [提交 `6fae16d`](https://github.com/wangabing/funny-coll/commit/6fae16d)已部署，[Pages 两组检查、产物构建和部署](https://github.com/wangabing/funny-coll/actions/runs/48761017269)全部成功。预检通过类型检查、9 项单测，两条路径各 34 项默认回归和各 10 项正式资源回归。[限速对照](../docs/performance-baseline.md#rom-下载期间初始化-fbneo)
+- 正式首页 HTTPS 200，`emulator.js?v=2` 与提交的 SHA-256 一致。390×844 Chromium 模拟触屏由首页进入《拳皇97》第一回合与《恐龙快打》屋顶首关。《三国志 II》自动启动。阻断《恐龙快打》ZIP 时确认内核先就绪，下载失败后同页重试成功。首页无街机资源请求，重访与跨游戏内核复用通过。[正式试玩](https://fun.xiaozhan.info/?v=6fae16d) · [性能记录](../docs/performance-baseline.md#rom-下载期间初始化-fbneo)
+
+## 2026-12-11 街机资源缓存与内核提前准备上线
+
+- [提交 `1ff4c87`](https://github.com/wangabing/funny-coll/commit/1ff4c87) 已部署，[Pages 构建及发布](https://github.com/wangabing/funny-coll/actions/runs/48749134343)成功。两条路径默认 34 项和含资源发布 9 项通过。
+- Chromium 正式站复测《拳皇97》重访时 ROM、BIOS、内核均复用，切换到两款 CPS-1 街机时各自仅请求游戏 ZIP。旧版本缓存替换已在两条部署路径验证。[性能记录](../docs/performance-baseline.md#内核提前准备和资源复用)
+
+## 2026-12-11 手机首页、开局引导与统计上线
+
+- [提交 `ff41f94`](https://github.com/wangabing/funny-coll/commit/ff41f94) 已部署。[Pages 构建、发布及验收](https://github.com/wangabing/funny-coll/actions/runs/48745510416)成功。
+- Chromium 手机视口复测新版首页、方块开局、恐龙快打自动启动与开局尝试、三国志 II 模拟下载失败和网页内重试成功。Umami 的就绪、失败、确认开局、尝试开局请求均返回 HTTP 200。
+
+## 上传前产物校验
+
+Pages 工作流会检查根路径与 `/funny-coll/` 下的正式配置。部署任务构建完成后，在上传前用同一份 `dist/` 执行发布用例。用例校验五个目录链接和封面、直接访问游戏页、正式卡带和街机 ZIP，然后加载游戏确认可用。
+
+部署成功后，从线上首页的五张卡片分别进入游戏，核对封面、启动和可操作首局，并检查新版统计事件。发现错误时记录部署提交和受影响路径。确认上一笔正常部署的提交，再撤回出错提交或重新部署该正常提交的构建。发布完成后再次核对首页封面、受影响游戏和 HTTPS。
+
+## 2026-12-10 恢复两款街机实机封面
+
+- [提交 `1a2a178`](https://github.com/wangabing/funny-coll/commit/1a2a178)补齐上次发布时留在本机的两张原图。《三国志 II》使用金色标题图，《恐龙快打》使用屋顶首关截图。线上文件与本机原图逐字节一致。
+- 两种构建路径各通过 3 项街机测试。[Pages 发布](https://github.com/wangabing/funny-coll/actions/runs/48569816314)成功。线上桌面和 390 px 手机模拟验证首页图片，手机模拟另确认两款加载页使用同一张图并自动启动。[正式站首页](https://fun.xiaozhan.info/?v=1a2a178)
+
+## 2026-12-10 恐龙快打与三国志 II 自动加载
+
+- 用户确认可公开分发两份原版 ZIP。[提交 `ffc15de`](https://github.com/wangabing/funny-coll/commit/ffc15de)将它们放入 `release-assets` 供 Pages 构建使用。正式站使用原创文字封面，下载失败时可手动选择 ZIP。
+- 类型检查、9 项单测和双路径各 3 项街机自动启动测试通过。[Pages 发布](https://github.com/wangabing/funny-coll/actions/runs/48531238485)成功。线上两份 ZIP 和发布源逐字节一致。
+- 390 px Chromium 手机模拟从首页点开两款游戏，自动加载后使用触屏投币和选人，截屏确认首关。真机触屏手感及屏幕常亮待验。[三国志 II](https://fun.xiaozhan.info/wofa/?v=ffc15de) · [恐龙快打](https://fun.xiaozhan.info/dino/?v=ffc15de)
+
+## 2026-12-10 恐龙快打与三国志 II 上线
+
+- [GitHub 提交 `8572fdf`](https://github.com/wangabing/funny-coll/commit/8572fdf)已推送到 `main`。[Actions](https://github.com/wangabing/funny-coll/actions/runs/48528286192) 两组检查、制品构建、Pages 部署均成功。
+- 类型检查零诊断，单测 9/9。站点根路径和 `/funny-coll/` 均构建成功，默认 Chromium 各 32 项通过、3 项按配置跳过。CI 另通过配置发布资源的《拳皇97》开局测试。
+- 两个页面均 HTTPS 200。390 px Chromium 手机模拟从首页进入，选取本机 ZIP 后触屏投币并进入首关，截图确认《三国志 II》关羽和《恐龙快打》Jack。浏览器无 ZIP 请求。无头 Chromium 拒绝屏幕常亮权限，真机表现待验。[三国志 II](https://fun.xiaozhan.info/wofa/?v=8572fdf) · [恐龙快打](https://fun.xiaozhan.info/dino/?v=8572fdf)
+- 公开页面采用原创文字封面。原版自动加载需确认相应 ZIP 的公开发布范围，实机封面有独立配置。[资源指南](../docs/game-resources.md)
+
 ## 2026-12-09：拳皇97正式上线
 
 - [正式试玩](https://fun.xiaozhan.info/kof97/?v=098def4)使用 SNK 经典封面，自动加载 MVS 原版与 BIOS。三项线上资源和发布源逐字节比对一致，未更改 DNS。
