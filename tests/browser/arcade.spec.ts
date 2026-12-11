@@ -143,6 +143,9 @@ test('Dino starts from the catalog with a single archive and stores game-specifi
   await page.reload();
   await settings.click();
   await expect(attack).toHaveText('J');
+  await page.getByRole('button', { name: '关闭', exact: true }).click();
+  await page.getByText('先投币，再开始。用方向选人，按攻击确认。').click();
+  await expect(page.locator('[data-guide-key="0"]')).toHaveText('J');
 });
 
 test('KOF97 automatically hands configured archives to the same-origin player', async ({ page, baseURL }) => {
@@ -270,6 +273,42 @@ test('KOF97 offers local files when a configured archive cannot be downloaded', 
   await expect(page.getByRole('status')).toHaveText('自动加载失败，可选择本机文件启动。');
   await expect(page.getByLabel('游戏 kof97.zip')).toBeVisible();
   await expect(page.getByRole('button', { name: '启动' })).toBeEnabled();
+});
+
+test('arcade retries a failed and a stalled download without opening multiple players', async ({ page, baseURL }) => {
+  await mockCabinet(page, baseURL!, 'dino');
+  await page.clock.install();
+  const archive = new URL('games/dino/dino.zip', baseURL!).href;
+  const attempts = ['failed', 'stalled'];
+  let releaseStalled!: () => void;
+  let stallStarted!: () => void;
+  const stalled = new Promise<void>(resolve => { releaseStalled = resolve; });
+  const started = new Promise<void>(resolve => { stallStarted = resolve; });
+  await page.route(archive, async route => {
+    const attempt = attempts.shift();
+    if (attempt === 'failed') await route.abort('internetdisconnected');
+    else if (attempt === 'stalled') {
+      stallStarted();
+      await stalled;
+      await route.abort().catch(() => {});
+    } else await route.fallback();
+  });
+  try {
+    await page.goto('./dino/');
+    const retry = page.getByRole('button', { name: '重试下载' });
+    const status = page.getByRole('status');
+    await expect(retry).toBeVisible();
+    await retry.click();
+    await started;
+    await expect(status).toHaveText('下载游戏中');
+    await page.clock.fastForward(31000);
+    await expect(retry).toBeVisible();
+    await retry.click();
+    await expect(status).toHaveText('运行中');
+    await expect(page.locator('iframe')).toHaveCount(1);
+  } finally {
+    releaseStalled();
+  }
 });
 
 for (const { slug, title, category } of [kof97, dino, wofa]) {

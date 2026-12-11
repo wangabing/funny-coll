@@ -1,4 +1,5 @@
 import { Session, SAVE_KEY, readSave, cellsFor, previewFor, type Direction } from './session';
+import { gameAnalytics } from './analytics';
 
 const zh = {
   title: '俄罗斯方块', back: '返回合集', board: '棋盘', next: '下一块', score: '分数', last: '上局', best: '纪录', lines: '消行', level: '级别',
@@ -26,6 +27,7 @@ function store(key: string, value: string) {
 }
 
 export function mountGame(root: HTMLElement) {
+  const track = gameAnalytics('tetris');
   const select = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
   const board = [...root.querySelectorAll<HTMLElement>('.board .cell')];
   const next = select('.next');
@@ -210,6 +212,7 @@ export function mountGame(root: HTMLElement) {
     else if (action === 'reset') session.reset();
     else if (action === 'sound') { save.sound = !save.sound; wakeSound(); }
     else if (action === 'rotate') session.rotate();
+    if (action === 'primary' && (old === 'ready' || old === 'ended') && session.phase === 'playing') track('game_start');
     if (old !== session.phase) releaseAll();
     render();
     persist();
@@ -292,4 +295,5 @@ export function mountGame(root: HTMLElement) {
   refreshClock();
   setInterval(refreshClock, 1000);
   localize();
+  track('game_ready');
 }

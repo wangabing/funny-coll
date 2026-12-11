@@ -26,7 +26,11 @@ const archives = arcadeArchives[id];
         <div class="arcade-screen" data-arcade-screen aria-label="街机画面">
           <img src={base + cover} alt="" width="416" height="234" data-arcade-cover />
         </div>
-        <div class="arcade-monitor-foot"><p class="arcade-status" role="status" data-arcade-status>{directory ? '准备游戏中' : '等待本机文件'}</p><span>{game.year} / {game.board}</span></div>
+        <div class="arcade-monitor-foot">
+          <p class="arcade-status" role="status" tabindex="-1" data-arcade-status>{directory ? '准备游戏中' : '等待本机文件'}</p>
+          <button type="button" class="arcade-retry" hidden data-arcade-retry>重试下载</button>
+          <span>{game.year} / {game.board}</span>
+        </div>
       </div>
       <fieldset class="arcade-deck" aria-label="街机控制" disabled hidden={!directory} data-arcade-deck>
         <div class="arcade-tools" aria-label="街机工具" role="group">
@@ -71,6 +75,10 @@ const archives = arcadeArchives[id];
         </section>
       </dialog>
     </div>
+    <details class="arcade-guide" hidden data-arcade-guide>
+      <summary>先投币，再开始。用方向选人，按{game.actions[0].label}确认。</summary>
+      <p>键盘投币 <kbd data-guide-key="2"></kbd>，开始 <kbd data-guide-key="3"></kbd>，选人用方向键（<kbd data-guide-key="6"></kbd> / <kbd data-guide-key="7"></kbd>），确认 <kbd data-guide-key="0"></kbd>。</p>
+    </details>
     <form class="arcade-launch" hidden={Boolean(directory)} data-arcade-form>
       <label><span>游戏 <code>{archives.game.name}</code></span><input name="game" type="file" accept=".zip" required /></label>
       {archives.bios && <label><span>BIOS <code>{archives.bios.name}</code></span><input name="bios" type="file" accept=".zip" required /></label>}

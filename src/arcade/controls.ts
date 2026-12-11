@@ -4,6 +4,7 @@ import { arcadeKeys, videoModes, type ArcadeGameId, type CabinetWindow, type Vid
 const allowedKey = /^(Key[A-Z]|Digit[0-9]|Arrow(Up|Down|Left|Right)|Numpad[0-9]|Space|Enter)$/;
 const sectors = [[7], [7, 5], [5], [5, 6], [6], [6, 4], [4], [4, 7]];
 const keyLabels: Record<string, string> = { ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Space: '空格', Enter: 'Enter' };
+const keyLabel = (code: string) => keyLabels[code] ?? code.replace(/^(Key|Digit)/, '').replace(/^Numpad/, '小键盘 ');
 
 function readPreferences(storageKey: string, keys: Record<number, string>) {
   const defaults = { keys, video: 'pixel' as VideoMode, volume: 55, muted: true, reverse: false };
@@ -22,7 +23,7 @@ function readPreferences(storageKey: string, keys: Record<number, string>) {
   return defaults;
 }
 
-export function mountCabinet(root: HTMLElement, game: ArcadeGameId) {
+export function mountCabinet(root: HTMLElement, game: ArcadeGameId, onStart: () => void) {
   const cabinet = root.querySelector<HTMLElement>('[data-cabinet]')!;
   const deck = root.querySelector<HTMLFieldSetElement>('[data-arcade-deck]')!;
   const stick = root.querySelector<HTMLElement>('[data-arcade-stick]')!;
@@ -30,6 +31,7 @@ export function mountCabinet(root: HTMLElement, game: ArcadeGameId) {
   const keyStatus = dialog.querySelector<HTMLElement>('[data-key-status]')!;
   const buttons = [...deck.querySelectorAll<HTMLButtonElement>('[data-input]')];
   const bindings = [...dialog.querySelectorAll<HTMLButtonElement>('[data-key]')];
+  const guideKeys = root.querySelectorAll<HTMLElement>('[data-guide-key]');
   const volume = dialog.querySelector<HTMLInputElement>('[name="volume"]')!;
   const reverse = dialog.querySelector<HTMLInputElement>('[name="reverse"]')!;
   const video = [...dialog.querySelectorAll<HTMLInputElement>('[name="video"]')];
@@ -61,7 +63,11 @@ export function mountCabinet(root: HTMLElement, game: ArcadeGameId) {
       if (down) {
         clearTimeout(releases.get(id));
         releases.delete(id);
-        if (!heldAt.has(id)) { heldAt.set(id, performance.now()); api()?.input(id, true); }
+        if (!heldAt.has(id)) {
+          heldAt.set(id, performance.now());
+          api()?.input(id, true);
+          if (id === 3 && frame) onStart();
+        }
       } else if (heldAt.has(id)) {
         clearTimeout(releases.get(id));
         // Keep a fast tap visible to at least one emulated input poll.
@@ -90,8 +96,12 @@ export function mountCabinet(root: HTMLElement, game: ArcadeGameId) {
     for (const button of bindings) {
       const id = Number(button.dataset.key);
       const code = preferences.keys[id];
-      button.textContent = capture === id ? '按任意键' : keyLabels[code] ?? code.replace(/^(Key|Digit)/, '').replace(/^Numpad/, '小键盘 ');
+      button.textContent = capture === id ? '按任意键' : keyLabel(code);
       button.toggleAttribute('data-capturing', capture === id);
+    }
+    for (const key of guideKeys) {
+      const code = preferences.keys[Number(key.dataset.guideKey)];
+      key.textContent = keyLabel(code);
     }
     volume.value = String(preferences.volume);
     reverse.checked = preferences.reverse;

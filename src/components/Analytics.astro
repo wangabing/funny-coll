@@ -10,6 +10,17 @@ const hostname = Astro.site?.hostname;
       if (location.hostname !== analyticsDomain || window.top !== window ||
           navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true) return;
 
+      const events = [];
+      let trackerReady = false;
+      function send({ name, data }) {
+        try { Promise.resolve(window.umami?.track(name, data)).catch(() => {}); }
+        catch { /* Statistics are optional. */ }
+      }
+      document.addEventListener('funny-coll:game-analytics', ({ detail }) => {
+        if (trackerReady) send(detail);
+        else if (events.length < 8) events.push(detail);
+      });
+
       function loadTracker() {
         const tracker = document.createElement('script');
         tracker.src = 'https://cloud.umami.is/script.js';
@@ -22,6 +33,10 @@ const hostname = Astro.site?.hostname;
           excludeHash: 'true',
           doNotTrack: 'true',
         });
+        tracker.addEventListener('load', () => {
+          trackerReady = true;
+          events.splice(0).forEach(send);
+        }, { once: true });
         document.head.append(tracker);
       }
 

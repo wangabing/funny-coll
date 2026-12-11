@@ -13,9 +13,9 @@ const base = import.meta.env.BASE_URL;
       <h2 id="games-title">小游戏</h2>
       <ul class="entries">
         {games.map(({ slug, title, category, cover }) => (
-          <li><a class="entry" href={`${base}${slug}/`}>
+          <li class:list={[{ 'entry-featured': slug === 'tetris' }]}><a class="entry" href={`${base}${slug}/`}>
             <img class="entry-cover" src={base + gameCover(slug, cover)} alt="" width="416" height="234" />
-            <div class="entry-caption"><div><h3>{title}</h3><span>{category}</span></div><Icon name="launch" /></div>
+            <div class="entry-caption"><div><h3>{title}</h3><span>{slug === 'tetris' ? '轻量推荐' : category}</span></div><Icon name="launch" /></div>
           </a></li>
         ))}
       </ul>

@@ -36,7 +36,7 @@ jobs:
           PLAYWRIGHT_DEV: '1'
       - run: |
           pnpm build
-          pnpm test:browser --grep 'published arcade' --reporter=line,github
+          pnpm test:browser --grep 'published ' --reporter=line,github
         env:
           KOF97_PUBLISH_ASSET_DIR: release-assets/kof97
           DINO_PUBLISH_ASSET_DIR: release-assets/dino
@@ -48,6 +48,10 @@ jobs:
     permissions:
       contents: read
       pages: read
+    env:
+      KOF97_PUBLISH_ASSET_DIR: release-assets/kof97
+      DINO_PUBLISH_ASSET_DIR: release-assets/dino
+      WOFA_PUBLISH_ASSET_DIR: release-assets/wofa
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -62,10 +66,11 @@ jobs:
         env:
           SITE_ORIGIN: ${{ steps.pages.outputs.origin }}
           SITE_BASE: ${{ steps.pages.outputs.base_path }}
-          KOF97_PUBLISH_ASSET_DIR: release-assets/kof97
-          DINO_PUBLISH_ASSET_DIR: release-assets/dino
-          WOFA_PUBLISH_ASSET_DIR: release-assets/wofa
           PUBLIC_UMAMI_WEBSITE_ID: ${{ vars.PUBLIC_UMAMI_WEBSITE_ID || 'cec1d4cd-1427-4fd0-a45c-40e228edd792' }}
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:browser --grep 'published ' --reporter=line,github
+        env:
+          SITE_BASE: ${{ steps.pages.outputs.base_path }}
       - uses: actions/upload-pages-artifact@v5.0.0
         with:
           path: dist

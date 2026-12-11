@@ -36,6 +36,16 @@ h1, h2, h3 { overflow-wrap: anywhere; }
 .entry-caption { display: flex; justify-content: space-between; align-items: center; gap: var(--space-16); padding: var(--space-12) var(--space-16); }
 .entry-caption span { color: var(--color-text-muted); font-size: var(--type-sm); }
 .entry-caption svg { flex-shrink: 0; color: var(--color-accent); }
+@media (max-width: 560px) {
+  .catalog { padding-block: var(--space-24); }
+  .catalog h1 { margin-bottom: var(--space-16); }
+  .entries { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-12); }
+  .entry-featured { grid-column: 1 / -1; }
+  .entry-featured .entry { border-color: var(--color-border-input); }
+  .entry-caption { gap: var(--space-8); padding: var(--space-8) var(--space-12); }
+  .entry-caption svg { width: 16px; height: 16px; }
+  .entries > :not(.entry-featured) h3 { font-size: var(--type-base); line-height: var(--line-base); }
+}
 [data-piece="T"] { background: var(--color-piece-amber); }
 [data-piece="I"] { background: var(--color-piece-blue); }
 [data-piece="O"] { background: var(--color-piece-coral); }

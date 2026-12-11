@@ -69,4 +69,49 @@ test.describe('configured analytics', () => {
     await expect(page.getByRole('status')).toHaveText('对局中');
     expect(uncaught).toEqual([]);
   });
+
+  test('sends one ready and one real Tetris start even when the tracker arrives late', async ({ page }) => {
+    let release!: () => void;
+    const hold = new Promise<void>(resolve => { release = resolve; });
+    await page.route(trackerUrl, async route => {
+      await hold;
+      await route.fulfill({
+        contentType: 'application/javascript',
+        body: 'window.umami = { track(name, data) { window.gameEvents.push({ name, data }); } };',
+      });
+    });
+    await page.addInitScript(() => { Object.assign(window, { gameEvents: [] }); });
+    const events = () => page.evaluate(() => (window as Window & { gameEvents?: unknown[] }).gameEvents);
+    try {
+      await page.goto('./tetris/');
+      await page.getByRole('button', { name: '开始', exact: true }).click();
+      await page.keyboard.press('KeyP');
+      await page.keyboard.press('KeyP');
+      await page.keyboard.press('KeyR');
+      await page.keyboard.press('Space');
+      await expect(page.getByRole('status')).toHaveText('对局中');
+    } finally {
+      release();
+    }
+    await expect.poll(events).toEqual([
+      { name: 'game_ready', data: { game: 'tetris', load_ms: expect.any(Number) } },
+      { name: 'game_start', data: { game: 'tetris' } },
+    ]);
+  });
+
+  test('reports only an attempted start for a cartridge', async ({ page }) => {
+    await page.route(trackerUrl, route => route.fulfill({
+      contentType: 'application/javascript',
+      body: 'window.umami = { track(name, data) { window.gameEvents.push({ name, data }); } };',
+    }));
+    await page.addInitScript(() => { Object.assign(window, { gameEvents: [] }); });
+    await page.goto('./contra/');
+    await expect(page.getByRole('status')).toHaveText('运行中');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Enter');
+    await expect.poll(() => page.evaluate(() => (window as Window & { gameEvents?: unknown[] }).gameEvents)).toEqual([
+      { name: 'game_ready', data: { game: 'contra', load_ms: expect.any(Number), source: 'bundled' } },
+      { name: 'game_start_attempt', data: { game: 'contra', source: 'bundled' } },
+    ]);
+  });
 });

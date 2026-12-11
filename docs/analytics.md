@@ -18,3 +18,18 @@ Pages 正式构建默认使用「有趣小站」的公开 Website ID。在 Umami
 需要更换统计站点时，在 GitHub 仓库 **Settings → Secrets and variables → Actions → Variables** 设置 `PUBLIC_UMAMI_WEBSITE_ID` 为新 ID，再运行 **Check and publish Pages**。设置为 `off` 后重新部署可停用统计。[Umami 接入说明](https://umami.is/docs/collect-data)
 
 开发环境、未配置站点 ID 的构建、其他域名以及街机游戏的内嵌播放器均跳过统计。
+
+## 加载与开局
+
+| 事件 | 口径 |
+| --- | --- |
+| `game_ready` | 方块完成初始化、NES 控制可用或街机已运行并开放控制。 |
+| `game_load_error` | 本次页面访问的首个加载失败，记录失败阶段。 |
+| `game_start` | 方块从待机或结算进入一局。 |
+| `game_start_attempt` | NES 输入 START 或街机开始键，表示尝试开局。 |
+
+事件附游戏标识。加载事件的 `load_ms` 从游戏页导航开始计时，基线测量另记录从首页点击开始的时间。模拟器事件按情况记录 `source`，其中 `bundled` 为站内资源，`local` 为浏览器本机选择，`demo` 为 NES 回退卡带。仅发送来源类别。
+
+每个事件名在一次页面访问中至多发送一次，暂停、继续或重复按键沿用该访问的记录。加载失败后重试成功可以同时出现失败和就绪。统计脚本异步到达后发送已记录事件，保留原有的域名、DNT 和 GPC 行为。
+
+按游戏路径的 PV 作为就绪率和开局率的分母，设备维度使用 Umami 的设备筛选。方块查看确认开局，模拟器查看尝试开局。需要定位就绪后的开局步骤时，可另用就绪次数作为参考分母，选择相同时间、路径和设备范围。

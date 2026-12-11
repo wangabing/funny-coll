@@ -1,5 +1,6 @@
 import { Controller, NES, type ButtonKey, type ControllerId } from 'jsnes';
 import { contra } from '../data/games';
+import { gameAnalytics } from '../game/analytics';
 import { createAudio } from './audio';
 import { MAX_ROM_BYTES, validateRom } from './cartridge';
 import { makeDemo } from './demo';
@@ -22,10 +23,14 @@ const codes: Partial<Record<string, readonly [ControllerId, ButtonKey]>> = {
 };
 
 export async function mountPlayer(root: HTMLElement) {
+  const track = gameAnalytics('contra');
   const select = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
   const canvas = select<HTMLCanvasElement>('canvas');
   const context = canvas.getContext('2d', { alpha: false });
-  if (!context) throw new Error('Canvas unavailable');
+  if (!context) {
+    track('game_load_error', { stage: 'canvas' });
+    throw new Error('Canvas unavailable');
+  }
   const pixels = context.createImageData(canvas.width, canvas.height);
   const audio = createAudio();
   const cart = select('[data-cart]');
@@ -56,6 +61,7 @@ export async function mountPlayer(root: HTMLElement) {
   let suspended = document.hidden;
   let clickedButton: HTMLButtonElement | null = null;
   let directionTouch: { id: number; sector?: number } | undefined;
+  let cartridgeSource = 'demo';
 
   const input = createInput(([player, key], down) => {
     if (down) nes?.buttonDown(player, key);
@@ -69,6 +75,7 @@ export async function mountPlayer(root: HTMLElement) {
     if (pending) { pending.release = false; return; }
     pressed.set(source, { target, frame: frameNumber, release: false });
     input.down(source, target);
+    if (target[0] === 1 && target[1] === Controller.BUTTON_START) track('game_start_attempt', { source: cartridgeSource });
   }
 
   function padUp(source: string) {
@@ -177,7 +184,7 @@ export async function mountPlayer(root: HTMLElement) {
     if (!run && !suspended && phase === 'playing') run = requestAnimationFrame(step);
   }
 
-  function load(data: Uint8Array, name: string, isDemo = false) {
+  function load(data: Uint8Array, name: string, source = 'local') {
     validateRom(data);
     const next = new NES({ onFrame: draw, onAudioSample: audio.push, sampleRate: 48000 });
     next.loadROM(data);
@@ -185,10 +192,12 @@ export async function mountPlayer(root: HTMLElement) {
     nes = next;
     cart.textContent = name;
     cart.title = name;
-    demo.hidden = isDemo;
+    demo.hidden = source === 'demo';
+    cartridgeSource = source;
     phase = 'playing';
     sync();
     schedule();
+    track('game_ready', { source });
   }
 
   open.addEventListener('click', () => file.click());
@@ -203,12 +212,14 @@ export async function mountPlayer(root: HTMLElement) {
       if (version !== fileVersion) return;
       load(data, selected.name);
     } catch (error) {
-      if (version === fileVersion) status.textContent = error instanceof Error ? error.message : '无法打开卡带。';
+      if (version !== fileVersion) return;
+      track('game_load_error', { stage: 'local_cartridge' });
+      status.textContent = error instanceof Error ? error.message : '无法打开卡带。';
     }
   });
   demo.addEventListener('click', () => {
     fileVersion++;
-    load(makeDemo(), '信号场', true);
+    load(makeDemo(), '信号场', 'demo');
   });
   pause.addEventListener('click', () => {
     if (phase === 'error') return;
@@ -327,11 +338,12 @@ export async function mountPlayer(root: HTMLElement) {
     try {
       const response = await fetch(root.dataset.startupCart, { signal: AbortSignal.timeout(8000) });
       if (response.status !== 200) throw new Error('Bundled cartridge unavailable');
-      load(new Uint8Array(await response.arrayBuffer()), contra.cartridgeTitle);
+      load(new Uint8Array(await response.arrayBuffer()), contra.cartridgeTitle, 'bundled');
       return;
     } catch {
+      track('game_load_error', { stage: 'bundled_cartridge' });
       // Keep the player usable if the bundled asset cannot be loaded.
     }
   }
-  load(makeDemo(), '信号场', true);
+  load(makeDemo(), '信号场', 'demo');
 }

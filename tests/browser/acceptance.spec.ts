@@ -138,6 +138,22 @@ test('catalog covers load with a stable aspect ratio on wide and narrow screens'
   }
 });
 
+test('the mobile catalog exposes a featured game and an arcade in the first viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const gameResources: string[] = [];
+  page.on('request', request => {
+    if (/\.(?:nes|zip|data)$|\/arcade\/|\/player\//.test(new URL(request.url()).pathname)) gameResources.push(request.url());
+  });
+  await page.goto('./');
+  const featured = page.getByRole('link', { name: '俄罗斯方块 轻量推荐' });
+  await expect(featured).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('link', { name: /拳皇97/ })).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press('Tab');
+  await expect(featured).toBeFocused();
+  await expect(featured).toHaveCSS('outline-style', 'solid');
+  expect(gameResources).toEqual([]);
+});
+
 test('F09-H1: catalog and game pass automated WCAG A/AA checks', async ({ page }) => {
   const scan = async () => {
     const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
@@ -145,7 +161,7 @@ test('F09-H1: catalog and game pass automated WCAG A/AA checks', async ({ page }
   };
   await page.goto('./');
   await scan();
-  await page.getByRole('link', { name: '俄罗斯方块 经典小游戏' }).click();
+  await page.getByRole('link', { name: '俄罗斯方块 轻量推荐' }).click();
   await expect(page.getByRole('status')).toHaveText('待机');
   await scan();
   await page.getByRole('button', { name: '开始' }).click();
