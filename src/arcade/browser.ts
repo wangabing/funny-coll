@@ -86,6 +86,7 @@ export function mountArcade(root: HTMLElement) {
 
   function report(message: string) {
     clearTimeout(timer);
+    timer = undefined;
     active = false;
     status.textContent = message;
     start.disabled = false;
@@ -113,12 +114,16 @@ export function mountArcade(root: HTMLElement) {
     const loaded = new Promise<void>(resolve => player.addEventListener('load', () => resolve(), { once: true }));
     frame = player;
     screen.append(player);
-    return { player, loaded };
+    return (message: { type: 'arcade-prepare'; core: File } | { type: 'arcade-load'; rom: File; system?: File }) => {
+      void loaded.then(() => {
+        if (frame === player) player.contentWindow?.postMessage(message, location.origin);
+      });
+    };
   }
 
   window.addEventListener('message', event => {
     if (!active || event.origin !== location.origin || !frame || event.source !== frame.contentWindow) return;
-    if (event.data?.type === 'arcade-ready') status.textContent = '读取游戏中';
+    if (event.data?.type === 'arcade-ready' && timer !== undefined) status.textContent = '读取游戏中';
     if (event.data?.type === 'arcade-started') {
       connectCabinet(frame.contentWindow as CabinetWindow);
       cover.hidden = true;
@@ -144,11 +149,11 @@ export function mountArcade(root: HTMLElement) {
     const coreController = new AbortController();
     const corePath = auto && root.dataset.core;
     const playerInPreparation = corePath ? openPlayer() : undefined;
-    const prepared = corePath
-      ? fetchArcadeFile(corePath, { name: arcadeCore, maxMB: 24 }, coreController, versions[arcadeCore]).catch(() => undefined)
+    const prepared = corePath && playerInPreparation
+      ? fetchArcadeFile(corePath, { name: arcadeCore, maxMB: 24 }, coreController, versions[arcadeCore])
+        .then(core => playerInPreparation({ type: 'arcade-prepare', core }), () => {})
       : undefined;
     let archives: [File, File?];
-    let core: File | undefined;
     try {
       archives = await load(archiveController);
       stage = 'archive';
@@ -157,7 +162,7 @@ export function mountArcade(root: HTMLElement) {
       if (specs.bios && archives[1]) await checkArcadeArchive(archives[1], specs.bios);
       if (prepared) {
         status.textContent = '准备街机内核中';
-        core = await prepared;
+        await prepared;
       }
     } catch (error) {
       if (auto) fail('自动加载失败，可选择本机文件启动。', stage, 'bundled');
@@ -178,10 +183,8 @@ export function mountArcade(root: HTMLElement) {
     cover.hidden = false;
     guide.hidden = true;
     status.textContent = '加载街机内核中';
-    const { player, loaded } = playerInPreparation ?? openPlayer();
-    void loaded.then(() => {
-      if (frame === player) player.contentWindow?.postMessage({ type: 'arcade-load', rom, system, core }, location.origin);
-    });
+    const send = playerInPreparation ?? openPlayer();
+    send({ type: 'arcade-load', rom, system });
     timer = setTimeout(() => fail('启动超时，可以重试。', 'emulator_timeout'), 45000);
   }
 

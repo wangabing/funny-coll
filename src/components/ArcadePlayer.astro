@@ -1,12 +1,13 @@
 ---
-import { arcadeEngine, arcadeGames, type ArcadeGameId } from '../arcade/cabinet';
+import { arcadeEmulatorScript, arcadeEngine, arcadeGames, type ArcadeGameId } from '../arcade/cabinet';
 import { arcadeArchives } from '../arcade/archives';
 
 interface Props { id: ArcadeGameId }
 const { id } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const engine = base + arcadeEngine;
-const scripts = ['emulator.js', 'nipplejs.js', 'shaders.js', 'storage.js', 'gamepad.js', 'GameManager.js', 'socket.io.min.js', 'compression.js'];
+const scripts = ['nipplejs.js', 'shaders.js', 'storage.js', 'gamepad.js', 'GameManager.js', 'socket.io.min.js', 'compression.js'];
+const archives = arcadeArchives[id];
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -15,6 +16,7 @@ const scripts = ['emulator.js', 'nipplejs.js', 'shaders.js', 'storage.js', 'game
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{arcadeGames[id].title} · 街机内核</title>
     <link rel="preload" href={engine + 'loader.js'} as="script" />
+    <link rel="preload" href={engine + arcadeEmulatorScript} as="script" />
     {scripts.map(name => <link rel="preload" href={engine + 'src/' + name} as="script" />)}
     <link rel="preload" href={engine + 'emulator.css'} as="style" />
     <style is:global>
@@ -25,7 +27,7 @@ const scripts = ['emulator.js', 'nipplejs.js', 'shaders.js', 'storage.js', 'game
     </style>
   </head>
   <body>
-    <div id="arcade-player" data-engine={engine} data-bios={arcadeArchives[id].bios ? '' : undefined}></div>
+    <div id="arcade-player" data-engine={engine} data-archive={archives.game.name} data-bios={archives.bios ? '' : undefined}></div>
     <script>
       import { mountArcadePlayer } from '../arcade/player';
       const host = document.querySelector<HTMLElement>('#arcade-player');

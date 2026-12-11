@@ -1,4 +1,4 @@
-import { arcadeCore, type CabinetWindow, type VideoMode } from './cabinet';
+import { arcadeCore, arcadeEmulatorScript, type CabinetWindow, type VideoMode } from './cabinet';
 
 type ArcadeFrameWindow = CabinetWindow & { EJS_emulator?: {
   gameManager?: { getFrameNum(): number; simulateInput(player: number, id: number, value: number): void; restart(): void };
@@ -14,31 +14,46 @@ const shaders: Record<VideoMode, string> = { pixel: 'disabled', smooth: '2xScale
 export function mountArcadePlayer(host: HTMLElement) {
   const base = host.dataset.engine!;
   let loading = false;
+  type GameFiles = { gameUrl: File; biosUrl?: File };
+  let provideGameFiles!: (files: GameFiles) => void;
+  const gameFiles = new Promise<GameFiles>(resolve => { provideGameFiles = resolve; });
   const notify = (type: string) => parent.postMessage({ type }, location.origin);
   window.addEventListener('message', event => {
-    if (event.source !== parent || event.origin !== location.origin || loading) return;
+    if (event.source !== parent || event.origin !== location.origin) return;
     const data = event.data;
+    if (data?.type === 'arcade-prepare' && data.core instanceof File) {
+      if (!loading) start(data.core);
+      return;
+    }
     if (data?.type !== 'arcade-load' || !(data.rom instanceof File) ||
         (host.hasAttribute('data-bios') && !(data.system instanceof File))) return;
+    provideGameFiles({ gameUrl: data.rom, biosUrl: data.system });
+    if (!loading) start();
+  });
+
+  function start(core?: File) {
     loading = true;
     let finished = false;
     function finish(type: 'arcade-started' | 'arcade-error') {
       if (finished) return;
       finished = true;
       observer.disconnect();
-      notify(type);
+      // The cabinet handles emulator results once it has handed off the validated archives.
+      void gameFiles.then(() => notify(type));
     }
     const observer = new MutationObserver(() => {
       if (host.querySelector('.ejs_error_text')) finish('arcade-error');
     });
     observer.observe(host, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+    const paths: Record<string, string> = { 'emulator.js': base + arcadeEmulatorScript };
+    if (core) paths[arcadeCore] = URL.createObjectURL(core);
     Object.assign(window, {
       EJS_player: '#arcade-player',
-      EJS_paths: data.core instanceof Blob ? { [arcadeCore]: URL.createObjectURL(data.core) } : undefined,
+      EJS_paths: paths,
       EJS_core: 'fbneo',
       EJS_pathtodata: base,
-      EJS_gameUrl: data.rom,
-      EJS_biosUrl: data.system,
+      EJS_gameUrl: host.dataset.archive,
+      EJS_prepareGameFiles: () => gameFiles,
       EJS_dontExtractBIOS: true,
       EJS_language: 'zh-CN',
       EJS_startOnLoaded: true,
@@ -82,5 +97,5 @@ export function mountArcadePlayer(host: HTMLElement) {
     loader.src = base + 'loader.js';
     loader.addEventListener('error', () => finish('arcade-error'), { once: true });
     document.head.append(loader);
-  });
+  }
 }

@@ -5,6 +5,7 @@
 - 页面在配置两份 ZIP 时从本站自动加载；未配置或失败时提供手动选择，手动选择的文件不上传。文件名和 ZIP 条目大小用于排除空包、错版和缺件；这不是内容校验或可玩保证。播放器检查内核的加载失败信号，并等待帧计数推进后才报启动成功。
 - [EmulatorJS 4.2.3](https://www.npmjs.com/package/@emulatorjs/emulatorjs/v/4.2.3) 和 [FBNeo 4.2.3](https://www.npmjs.com/package/@emulatorjs/core-fbneo/v/4.2.3) 由同源静态目录按需加载。单线程 legacy WASM 不要求 GitHub Pages 提供跨源隔离头，已有的 JSNES 和方块引擎不变。
 - EmulatorJS 的可读发行脚本、对应 [源码](https://github.com/EmulatorJS/EmulatorJS/tree/4.2.3)、[FBNeo 源码](https://github.com/EmulatorJS/FBNeo)与[打包工具](https://github.com/EmulatorJS/build)供复现。站点停止启动时的版本检查和核心 CDN 回退，并将 WASM 日志转给播放器以检测游戏加载错误。上游许可原文随文件及构建产物中的 `third-party-notices.txt` 一同提供，FBNeo 许可包含非商用等限制。
+- 自动加载时，播放器拿到已校验的内核即可初始化 WASM，由 EmulatorJS 的 `EJS_prepareGameFiles` 回调等待网页交付校验后的 ROM 和 BIOS。更新 EmulatorJS 时检查这个回调并更新脚本 URL 的版本参数。[播放器](../src/arcade/player.ts) · [EmulatorJS 脚本](../public/arcade/4.2.3/src/emulator.js)
 
 ## 自动加载
 

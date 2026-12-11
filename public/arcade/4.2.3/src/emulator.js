@@ -959,8 +959,12 @@ class EmulatorJS {
                 }
                 return ".srm";
             }
-        }).then(module => {
+        }).then(async module => {
             this.Module = module;
+            // Allow the cabinet to finish downloading and validating ROMs during core initialization.
+            if (typeof window.EJS_prepareGameFiles === "function") {
+                Object.assign(this.config, await window.EJS_prepareGameFiles());
+            }
             this.downloadFiles();
         }).catch(e => {
             console.warn(e);

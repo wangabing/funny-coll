@@ -2,6 +2,7 @@ import { dino, kof97, wofa } from '../data/games';
 
 export const arcadeEngine = 'arcade/4.2.3/';
 export const arcadeCore = 'fbneo-legacy-wasm.data';
+export const arcadeEmulatorScript = 'src/emulator.js?v=2';
 
 const directions = [
   { id: 4, label: '上', code: 'ArrowUp' }, { id: 5, label: '下', code: 'ArrowDown' },

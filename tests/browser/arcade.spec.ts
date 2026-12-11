@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import type { Page, Request } from '@playwright/test';
 import { zipSync } from 'fflate';
 import { arcadeArchives } from '../../src/arcade/archives';
 import { dino, kof97, wofa } from '../../src/data/games';
@@ -334,6 +334,49 @@ for (const { slug, title, category } of [kof97, dino, wofa]) {
     await expect(page.getByRole('button', { name: '启动', exact: true })).toBeHidden();
   });
 }
+
+test('published arcade initializes FBNeo while the game archive is still downloading', async ({ page, baseURL }) => {
+  test.skip(!process.env.DINO_PUBLISH_ASSET_DIR, 'Requires the configured release build');
+  test.setTimeout(60000);
+  const archive = new URL('games/dino/dino.zip', baseURL!).pathname;
+  let failDownload!: () => void;
+  const downloading = new Promise<void>(resolve => { failDownload = resolve; });
+  await page.route(url => url.pathname === archive, async route => {
+    await downloading;
+    await route.abort('failed').catch(() => {});
+  }, { times: 1 });
+
+  const arcadeRequests: string[] = [];
+  const recordArcadeRequest = (request: Request) => {
+    const { pathname } = new URL(request.url());
+    if (pathname.includes('/arcade/') || pathname.endsWith('.zip')) arcadeRequests.push(pathname);
+  };
+  page.on('request', recordArcadeRequest);
+  await page.goto('./');
+  page.off('request', recordArcadeRequest);
+  expect(arcadeRequests).toEqual([]);
+
+  const status = page.getByRole('status');
+  try {
+    const requested = page.waitForRequest(request => new URL(request.url()).pathname === archive);
+    await page.getByRole('link', { name: '恐龙快打 街机动作' }).click();
+    await requested;
+    const player = page.frameLocator('iframe');
+    await expect.poll(() => player.locator('body').evaluate(() => {
+      const scope = window as Window & { EJS_emulator?: { Module?: unknown } };
+      return Boolean(scope.EJS_emulator?.Module);
+    }), { timeout: 15000 }).toBe(true);
+    await expect(status).toHaveText('下载游戏中');
+  } finally {
+    failDownload();
+  }
+
+  await expect(status).toHaveText('自动加载失败，可选择本机文件启动。');
+  await expect(page.locator('iframe')).toHaveCount(0);
+  await page.getByRole('button', { name: '重试下载' }).click();
+  await expect(status).toHaveText('运行中', { timeout: 30000 });
+  await expect(page.locator('iframe')).toHaveCount(1);
+});
 
 test('published arcade replaces a stale archive and reuses the shared core on later visits', async ({ page, baseURL }) => {
   test.skip(!process.env.DINO_PUBLISH_ASSET_DIR || !process.env.WOFA_PUBLISH_ASSET_DIR, 'Requires the configured release build');
