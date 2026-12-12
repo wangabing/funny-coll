@@ -5,7 +5,8 @@ test('catalog links to a keyboard-playable round that can end and restart', asyn
   await expect(page.getByRole('heading', { name: '有趣网站合集' })).toBeVisible();
   if (process.env.CAPTURE_REPLICA) await page.screenshot({ path: 'replica/clone-screens/P01.png' });
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('link', { name: '俄罗斯方块 轻量推荐' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: '俄罗斯方块 经典小游戏' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/tetris\/$/);
   const status = page.getByRole('status');

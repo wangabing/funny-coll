@@ -115,7 +115,7 @@ test('F08-H1: sound preference can be enabled, disabled and restored', async ({ 
 
 test('catalog covers load with a stable aspect ratio on wide and narrow screens', async ({ page }) => {
   await page.goto('./');
-  const links = page.getByRole('main').getByRole('link');
+  const links = page.getByRole('list', { name: '' }).getByRole('link');
   await expect(links).not.toHaveCount(0);
   const covers = links.locator('img');
   await expect(covers).toHaveCount(await links.count());
@@ -145,7 +145,7 @@ test('the mobile catalog exposes a featured game and an arcade in the first view
     if (/\.(?:nes|zip|data)$|\/arcade\/|\/player\//.test(new URL(request.url()).pathname)) gameResources.push(request.url());
   });
   await page.goto('./');
-  const featured = page.getByRole('link', { name: '俄罗斯方块 轻量推荐' });
+  const featured = page.getByRole('link', { name: '准点进站 原创 · 45 秒' });
   await expect(featured).toBeInViewport({ ratio: 1 });
   await expect(page.getByRole('link', { name: /拳皇97/ })).toBeInViewport({ ratio: 1 });
   await page.keyboard.press('Tab');
@@ -161,7 +161,7 @@ test('F09-H1: catalog and game pass automated WCAG A/AA checks', async ({ page }
   };
   await page.goto('./');
   await scan();
-  await page.getByRole('link', { name: '俄罗斯方块 轻量推荐' }).click();
+  await page.getByRole('link', { name: '俄罗斯方块 经典小游戏' }).click();
   await expect(page.getByRole('status')).toHaveText('待机');
   await scan();
   await page.getByRole('button', { name: '开始' }).click();

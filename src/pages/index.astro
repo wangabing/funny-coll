@@ -2,6 +2,7 @@
 import Site from '../layouts/Site.astro';
 import Icon from '../components/Icon.astro';
 import { games } from '../data/games';
+import { patatap } from '../data/featured';
 import { gameCover } from '../arcade/asset-config';
 const base = import.meta.env.BASE_URL;
 ---
@@ -13,13 +14,26 @@ const base = import.meta.env.BASE_URL;
       <h2 id="games-title">小游戏</h2>
       <ul class="entries">
         {games.map(({ slug, title, category, cover }) => (
-          <li class:list={[{ 'entry-featured': slug === 'tetris' }]}><a class="entry" href={`${base}${slug}/`}>
+          <li class:list={[{ 'entry-featured': slug === 'station' }]}><a class="entry" href={`${base}${slug}/`}>
             <img class="entry-cover" src={base + gameCover(slug, cover)} alt="" width="416" height="234" />
-            <div class="entry-caption"><div><h3>{title}</h3><span>{slug === 'tetris' ? '轻量推荐' : category}</span></div><Icon name="launch" /></div>
+            <div class="entry-caption"><div><h3>{title}</h3><span>{category}</span></div><Icon name="launch" /></div>
           </a></li>
         ))}
       </ul>
-      {games.length === 0 && <p>暂无项目</p>}
+    </section>
+    <section class="curated" aria-labelledby="curated-title">
+      <h2 id="curated-title">精选互动网页</h2>
+      <article class="curated-entry">
+        <div><h3>{patatap.name}</h3><p class="curated-author">{patatap.author}</p><p>{patatap.description}</p></div>
+        <a href={patatap.url} target="_blank" rel="noopener noreferrer" data-curated-entry={patatap.slug}>打开原站 <Icon name="launch" /><span class="sr-only">（新标签页）</span></a>
+      </article>
     </section>
   </main>
 </Site>
+<script>
+  import { siteEvent } from '../game/analytics';
+  document.querySelector<HTMLElement>('[data-curated-entry]')?.addEventListener('click', event => {
+    const entry = event.currentTarget as HTMLElement;
+    siteEvent('curated_open', { entry: entry.dataset.curatedEntry! });
+  });
+</script>

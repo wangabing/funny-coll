@@ -12,14 +12,25 @@ const hostname = Astro.site?.hostname;
 
       const events = [];
       let trackerReady = false;
+      const sources = ['zhihu', 'xiaohongshu', 'douyin', 'wechat_channels'];
+      const incoming = new URLSearchParams(location.search).get('utm_source');
+      let campaign = sources.includes(incoming) ? incoming : undefined;
+      try {
+        if (campaign) sessionStorage.setItem('funny-coll-campaign', campaign);
+        else {
+          const saved = sessionStorage.getItem('funny-coll-campaign');
+          if (sources.includes(saved)) campaign = saved;
+        }
+      } catch { /* The page can still be used with storage disabled. */ }
       function send({ name, data }) {
-        try { Promise.resolve(window.umami?.track(name, data)).catch(() => {}); }
+        try { Promise.resolve(window.umami?.track(name, { ...data, ...(campaign ? { campaign } : {}) })).catch(() => {}); }
         catch { /* Statistics are optional. */ }
       }
       document.addEventListener('funny-coll:game-analytics', ({ detail }) => {
         if (trackerReady) send(detail);
         else if (events.length < 8) events.push(detail);
       });
+      if (sources.includes(incoming)) events.push({ name: 'campaign_visit', data: {} });
 
       function loadTracker() {
         const tracker = document.createElement('script');

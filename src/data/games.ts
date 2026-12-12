@@ -20,6 +20,7 @@ export const wofa = {
 } as const;
 
 export const games: ReadonlyArray<{ slug: string; title: string; category: string; cover: string }> = [
+  { slug: 'station', title: '准点进站', category: '原创 · 45 秒', cover: 'games/station/cover.png' },
   { slug: 'tetris', title: '俄罗斯方块', category: '经典小游戏', cover: 'tetris-cover.svg' },
   contra,
   kof97,

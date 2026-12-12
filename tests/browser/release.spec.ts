@@ -40,6 +40,10 @@ test.describe('published Pages artifact', () => {
         await page.getByRole('button', { name: '开始', exact: true }).click();
         await expect(page.getByRole('status')).toHaveText('对局中');
       }
+      if (game.slug === 'station') {
+        await page.getByRole('button', { name: '开始 45 秒' }).click();
+        await expect(page.getByRole('button', { name: '停车', exact: true })).toBeVisible();
+      }
       if (game.slug === contra.slug) {
         await expect(page.getByRole('status')).toHaveText('运行中');
         await expect(page.locator('[data-cart]')).toHaveText(contra.cartridgeTitle);

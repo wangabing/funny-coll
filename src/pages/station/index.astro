@@ -1,0 +1,39 @@
+---
+import Site from '../../layouts/Site.astro';
+import Icon from '../../components/Icon.astro';
+import '../../styles/station.css';
+const base = import.meta.env.BASE_URL;
+---
+<Site title="准点进站 | 有趣网站合集">
+  <main class="station shell" data-station>
+    <a class="station-back" href={base}><Icon name="back" /> 返回合集</a>
+    <header class="station-title">
+      <h1>准点进站</h1>
+      <p id="station-rule">车头到达黄色站台时点一下。每列车只有一次机会。</p>
+    </header>
+    <section class="station-machine" aria-label="准点进站游戏">
+      <dl class="station-hud">
+        <div><dt>剩余</dt><dd><span data-time>45</span> 秒</dd></div>
+        <div><dt>得分</dt><dd data-score>0</dd></div>
+        <div><dt>最佳</dt><dd data-best>0</dd></div>
+      </dl>
+      <div class="station-scene" aria-hidden="true">
+        <div class="station-sign">停车线</div>
+        <div class="station-rails"></div>
+        <div class="station-platform"></div>
+        <div class="station-train" data-train><span></span><span></span></div>
+      </div>
+      <p class="station-feedback" role="status" data-feedback></p>
+      <div class="station-controls">
+        <button type="button" data-start disabled>开始 45 秒</button>
+        <button type="button" data-stop hidden aria-describedby="station-rule">停车</button>
+      </div>
+      <noscript><p class="station-feedback">请开启 JavaScript 试玩。</p></noscript>
+    </section>
+  </main>
+</Site>
+<script>
+  import { mountStation } from '../../station/browser';
+  const station = document.querySelector<HTMLElement>('[data-station]');
+  if (station) mountStation(station);
+</script>
