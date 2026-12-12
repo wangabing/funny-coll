@@ -11,7 +11,7 @@
 
 ## 本机预览和发布
 
-开发服务器在 `.local-assets/pal/pal.zip` 存在时提供本机试玩样本。建议用 `pnpm dev --host 127.0.0.1`，打开 `/pal/` 后点「开始游戏」。本机样本路径受 Git 忽略，生产构建只带引擎、原创封面与自备资源入口。
+开发服务器在 `.local-assets/pal/pal.zip` 存在时提供本机试玩样本。建议用 `pnpm dev --host 127.0.0.1`，打开 `/pal/` 后点「开始游戏」。本机首页和试玩页优先使用 `.local-assets/pal/classic-cover.webp`，取自 DOS 版群山、飞鹤和书法标题的开场画面。两项本机资源均由 Git 忽略。生产构建使用引擎、原创封面与自备资源入口。
 
 引擎资源位于 [public/pal/v3.0.2025.0616](../public/pal/v3.0.2025.0616/)。JS、WASM 和映射文件来自原样发布包，其 SHA-256 为 `aeae550aabe13c8d6fe1386ec7b802ef1ecb3952ffaeb854690149a8e0c80814`。源码标签指向 `366bc366cbfa0b34c66b0c19171ab05d1643adfd`，上游构建使用 Emscripten 4.0.7 和固定的 SDL 源码子模块。 [发布包](https://github.com/sdlpal/sdlpal/releases/tag/v3.0.2025.0616) · [固定版本源码](https://github.com/sdlpal/sdlpal/tree/366bc366cbfa0b34c66b0c19171ab05d1643adfd) · [上游构建](https://github.com/sdlpal/sdlpal/blob/366bc366cbfa0b34c66b0c19171ab05d1643adfd/.github/workflows/emscripten.yml) · [许可证](../public/pal/v3.0.2025.0616/LICENSE)
 

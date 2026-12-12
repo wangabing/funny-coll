@@ -2,17 +2,18 @@
 import Site from '../../layouts/Site.astro';
 import PcGamePlayer from '../../components/PcGamePlayer.astro';
 import { pal } from '../../data/games';
-import { localPalZip } from '../../pal/local';
+import { localPalZip, palCover } from '../../pal/local';
 import { palBindings } from '../../pal/bindings';
 
 const base = import.meta.env.BASE_URL;
 const engine = base + 'pal/v3.0.2025.0616/';
 const preview = localPalZip() ? base + 'games/pal/preview.zip' : undefined;
+const cover = palCover(pal.cover);
 const setupCopy = preview ? 'DOS 版已备好，也可以导入自己的原作 ZIP。' : '导入 DOS 版或 98 柔情篇的原作 ZIP。';
 ---
 <Site title={`${pal.title} | 有趣网站合集`}>
   <div data-pal data-engine={engine} data-preview={preview}>
-    <PcGamePlayer title={pal.title} cover={base + pal.cover} back={base} setupCopy={setupCopy} bindings={palBindings} resolution={[320, 200]}>
+    <PcGamePlayer title={pal.title} cover={base + cover} back={base} setupCopy={setupCopy} bindings={palBindings} resolution={[320, 200]}>
       <Fragment slot="guide">
         <details>
           <summary>客栈开局提示</summary>
@@ -24,9 +25,9 @@ const setupCopy = preview ? 'DOS 版已备好，也可以导入自己的原作 Z
           <p>方向键沿地板斜向移动。门口的人想讨酒，接着找李大娘，按她的交代办完客栈里的事。她之后会叫你出门买鲜虾。</p>
         </details>
         <details>
-          <summary>资源和存档</summary>
-          <p>将同一版本的 MKF、M.MSG、WORD.DAT 等资源打包为 ZIP。先在游戏内存档，再用「下载存档」备份。恢复时把 RPG 存档放入原作资源目录重新打包，浏览器已有的同槽存档会保留。</p>
-          <p><a href="https://store.steampowered.com/app/1546570/">大宇资讯原作</a> · <a href="https://github.com/sdlpal/sdlpal/tree/366bc366cbfa0b34c66b0c19171ab05d1643adfd">SDLPAL 源码</a> · <a href={engine + 'LICENSE'}>引擎许可</a></p>
+          <summary>存档与恢复</summary>
+          <p>游戏内打开「菜单」，进入「系统」，选「储存进度」。下次从标题画面的「旧的回忆」读取。</p>
+          <p>点「下载存档」可备份。恢复备份时，把 RPG 文件放进同版本的原作资源目录，再打包成 ZIP 导入。浏览器已有的同槽存档会保留。</p>
         </details>
       </Fragment>
     </PcGamePlayer>
@@ -42,3 +43,6 @@ const setupCopy = preview ? 'DOS 版已备好，也可以导入自己的原作 Z
     gameAnalytics('pal')('game_load_error', { reason: 'engine' });
   });
 </script>
+<style is:global>
+  [data-pal] .pc-setup img[src$="/classic-cover.webp"] { object-position: right center; }
+</style>
