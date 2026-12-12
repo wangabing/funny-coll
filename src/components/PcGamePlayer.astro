@@ -1,0 +1,104 @@
+---
+import Icon from './Icon.astro';
+import type { PlayerBinding } from '../pc/controls';
+import '../styles/pc-game.css';
+
+interface Props {
+  title: string;
+  cover: string;
+  back: string;
+  setupCopy: string;
+  bindings: readonly PlayerBinding[];
+  resolution: readonly [width: number, height: number];
+}
+const { title, cover, back, setupCopy, bindings, resolution } = Astro.props;
+const directions = bindings.filter(binding => binding.direction);
+const actions = bindings.filter(binding => !binding.direction);
+---
+<main class="pc-player" data-pc-player style={`--pc-ratio: ${resolution[0]} / ${resolution[1]}`}>
+  <header class="pc-header">
+    <div class="pc-title">
+      <a href={back} class="pc-return" aria-label="返回合集" title="返回合集"><Icon name="back" /></a>
+      <h1>{title}</h1>
+    </div>
+    <div class="pc-toolbar" role="group" aria-label="播放器工具">
+      <button type="button" data-pc-options aria-label="控制与画面" title="控制与画面"><Icon name="settings" /><span>设置</span></button>
+      <button type="button" data-pc-fullscreen aria-label="全屏" title="全屏" aria-pressed="false"><Icon name="maximize" /><span>全屏</span></button>
+    </div>
+  </header>
+  <div class="pc-layout">
+    <div class="pc-stage">
+      <div class="pc-screen">
+        <section class="pc-setup" data-pc-setup aria-label="导入原作资源">
+          <img src={cover} alt="" width="720" height="405" />
+          <div class="pc-setup-panel">
+            <p id="pc-setup-help">{setupCopy}</p>
+            <button class="pc-primary" type="button" data-pc-launch disabled><Icon name="play" />开始游戏</button>
+            <label class="pc-file">
+              导入原作 ZIP
+              <input data-pc-file type="file" accept=".zip,application/zip" aria-label="原作资源 ZIP" aria-describedby="pc-setup-help" disabled />
+            </label>
+            <noscript><p>请启用 JavaScript 使用播放器。</p></noscript>
+          </div>
+        </section>
+        <canvas width={resolution[0]} height={resolution[1]} id="canvas" role="img" aria-label={title + '游戏画面'} tabindex="0" hidden></canvas>
+      </div>
+      <div class="pc-status">
+        <p role="status" data-pc-status>正在加载播放器…</p>
+        <p data-pc-storage></p>
+      </div>
+    </div>
+    <aside class="pc-console" aria-label="操作台">
+      <fieldset class="pc-controller" data-pc-controller disabled>
+        <legend>操作</legend>
+        <div class="pc-pad">
+          {directions.map(({ id, label, direction }) => (
+            <button type="button" data-pc-input={id} data-direction={direction} aria-label={label}><Icon name={direction!} /><kbd></kbd></button>
+          ))}
+        </div>
+        <div class="pc-actions">
+          {actions.map(({ id, label, primary }) => (
+            <button type="button" data-pc-input={id} aria-label={label} class:list={[{ 'pc-primary': primary }]}><span>{label}</span><kbd></kbd></button>
+          ))}
+        </div>
+      </fieldset>
+      <div class="pc-tools">
+        <button type="button" data-pc-saves disabled><Icon name="download" />下载存档</button>
+        <button type="button" data-pc-restart hidden><Icon name="reset" />返回启动页</button>
+      </div>
+      <slot name="guide" />
+    </aside>
+  </div>
+
+  <dialog class="pc-settings" data-pc-settings aria-labelledby="pc-settings-title">
+    <form method="dialog">
+      <header>
+        <h2 id="pc-settings-title">控制与画面</h2>
+        <button type="submit" aria-label="关闭设置"><Icon name="close" /></button>
+      </header>
+      <div class="pc-settings-body">
+        <fieldset>
+          <legend>键位</legend>
+          <p class="pc-setting-note">选中一项后按键。已有相同键位时会交换两项。</p>
+          <div class="pc-bindings">
+            {bindings.map(({ id, label }) => (
+              <button type="button" aria-label={'修改' + label} data-label={label} data-pc-binding={id}></button>
+            ))}
+          </div>
+          <p class="pc-setting-note" role="status" data-pc-capture-status></p>
+        </fieldset>
+        <label class="pc-display-option">画面
+          <select name="picture" aria-label="画面">
+            <option value="pixel">原始像素</option>
+            <option value="smooth">平滑</option>
+          </select>
+        </label>
+        <label class="pc-display-option">方向键放在右侧 <input type="checkbox" name="mirror" /></label>
+      </div>
+      <footer>
+        <button type="button" data-pc-defaults>恢复默认</button>
+        <button type="submit" class="pc-primary">完成</button>
+      </footer>
+    </form>
+  </dialog>
+</main>

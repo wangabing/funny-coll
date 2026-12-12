@@ -47,3 +47,36 @@ test('PAL loads the local WASM, recovers from invalid ZIP, and remembers a local
   await expect(entry).toBeVisible();
   expect(requests).toEqual([]);
 });
+
+test('PAL saves keyboard and touch layout settings and restores the defaults', async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ baseURL, viewport: { width: 390, height: 844 }, hasTouch: true });
+  try {
+    await page.goto('./pal/');
+    const settings = page.getByRole('button', { name: '控制与画面', exact: true });
+    await settings.tap();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    const confirm = dialog.getByRole('button', { name: '修改确认' });
+    await confirm.tap();
+    await page.keyboard.press('KeyJ');
+    await expect(confirm).toHaveText('J');
+    await dialog.getByLabel('方向键放在右侧').check();
+    await dialog.getByLabel('画面', { exact: true }).selectOption('smooth');
+    await dialog.getByRole('button', { name: '完成' }).tap();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByRole('button', { name: '确认', exact: true })).toHaveAttribute('aria-keyshortcuts', 'J');
+    await page.reload();
+    await settings.tap();
+    await expect(confirm).toHaveText('J');
+    await expect(dialog.getByLabel('方向键放在右侧')).toBeChecked();
+    await expect(dialog.getByLabel('画面', { exact: true })).toHaveValue('smooth');
+    await dialog.getByRole('button', { name: '恢复默认' }).tap();
+    await expect(confirm).toHaveText('Enter');
+    await expect(dialog.getByLabel('方向键放在右侧')).not.toBeChecked();
+    await expect(dialog.getByLabel('画面', { exact: true })).toHaveValue('pixel');
+    await dialog.getByRole('button', { name: '完成' }).tap();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  } finally {
+    await page.close();
+  }
+});

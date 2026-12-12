@@ -1,5 +1,7 @@
 import { zipSync } from 'fflate';
 import { gameAnalytics } from '../game/analytics';
+import { mountPcControls } from '../pc/controls';
+import { palBindings } from './bindings';
 import { maxArchiveBytes, readGameArchive } from './archive';
 import { loadPalEngine, syncPalStorage } from './engine';
 
@@ -9,22 +11,35 @@ const editions = { dos: 'DOS 版', win: 'Windows 版（98 柔情篇）' };
 
 export async function mountPal(root: HTMLElement) {
   const canvas = root.querySelector('canvas')!;
-  const status = root.querySelector<HTMLElement>('[data-pal-status]')!;
-  const storageNotice = root.querySelector<HTMLElement>('[data-pal-storage]')!;
-  const setup = root.querySelector<HTMLElement>('[data-pal-setup]')!;
-  const picker = root.querySelector<HTMLInputElement>('[data-pal-file]')!;
-  const launch = root.querySelector<HTMLButtonElement>('[data-pal-launch]')!;
-  const saves = root.querySelector<HTMLButtonElement>('[data-pal-saves]')!;
-  const restart = root.querySelector<HTMLButtonElement>('[data-pal-restart]')!;
-  const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-pal-key]')];
+  const status = root.querySelector<HTMLElement>('[data-pc-status]')!;
+  const storageNotice = root.querySelector<HTMLElement>('[data-pc-storage]')!;
+  const setup = root.querySelector<HTMLElement>('[data-pc-setup]')!;
+  const picker = root.querySelector<HTMLInputElement>('[data-pc-file]')!;
+  const launch = root.querySelector<HTMLButtonElement>('[data-pc-launch]')!;
+  const saves = root.querySelector<HTMLButtonElement>('[data-pc-saves]')!;
+  const restart = root.querySelector<HTMLButtonElement>('[data-pc-restart]')!;
   const report = gameAnalytics('pal');
   let running = false;
   let archive: Awaited<ReturnType<typeof readGameArchive>> | undefined;
   let savePath = '';
 
+  const virtualKeys: Record<string, number> = { ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, Enter: 13, Escape: 27 };
+  const setControlsEnabled = mountPcControls(root.querySelector<HTMLElement>('[data-pc-player]')!, {
+    bindings: palBindings,
+    storageKey: 'funny-coll-pal-controls',
+    aliases: { Space: 'confirm' },
+    input(id, down) {
+      const key = palBindings.find(binding => binding.id === id)!.code;
+      canvas.dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', {
+        key, code: key, keyCode: virtualKeys[key], bubbles: true, cancelable: true,
+      } as KeyboardEventInit));
+      if (down && id === 'confirm') report('game_start_attempt', { source: 'local' });
+    },
+  });
+
   function stopped(message: string) {
     running = false;
-    for (const button of buttons) button.disabled = true;
+    setControlsEnabled(false);
     status.textContent = message;
     restart.hidden = false;
   }
@@ -131,7 +146,7 @@ export async function mountPal(root: HTMLElement) {
       restart.hidden = false;
       canvas.hidden = false;
       canvas.focus({ preventScroll: true });
-      for (const button of buttons) button.disabled = false;
+      setControlsEnabled(true);
       status.textContent = `正在运行 · ${editions[edition]}`;
       report('game_ready', { source: 'local', edition });
       if (persistent) void syncPalStorage(fs, false).catch(() => { /* Saves also sync when written by SDLPAL. */ });
@@ -145,77 +160,8 @@ export async function mountPal(root: HTMLElement) {
     }
   });
 
-  const pressed = new Map<number, HTMLButtonElement>();
-  const keyDownAt = new Map<HTMLButtonElement, number>();
-  const releaseTimers = new Map<HTMLButtonElement, number>();
-  const activate = () => report('game_start_attempt', { source: 'local' });
-  const keys: Record<string, number> = { ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, Enter: 13, Escape: 27 };
-  function send(button: HTMLButtonElement, down: boolean) {
-    const key = button.dataset.palKey!;
-    button.toggleAttribute('data-pressed', down);
-    canvas.dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', {
-      key, code: key, keyCode: keys[key], bubbles: true, cancelable: true,
-    } as KeyboardEventInit));
-    if (down && key === 'Enter') activate();
-  }
-
-  function pressKey(button: HTMLButtonElement) {
-    window.clearTimeout(releaseTimers.get(button));
-    releaseTimers.delete(button);
-    keyDownAt.set(button, performance.now());
-    send(button, true);
-  }
-
-  function releaseKey(button: HTMLButtonElement, immediately = false) {
-    window.clearTimeout(releaseTimers.get(button));
-    const finish = () => {
-      releaseTimers.delete(button);
-      keyDownAt.delete(button);
-      send(button, false);
-    };
-    // The original polls SDL input. A quick tap needs to span a game frame.
-    const remaining = 110 - (performance.now() - (keyDownAt.get(button) ?? 0));
-    if (immediately || remaining <= 0) finish();
-    else releaseTimers.set(button, window.setTimeout(finish, remaining));
-  }
-
-  function release(pointer: number) {
-    const button = pressed.get(pointer);
-    if (!button) return;
-    pressed.delete(pointer);
-    if (![...pressed.values()].includes(button)) releaseKey(button);
-  }
-
-  for (const button of buttons) {
-    button.addEventListener('pointerdown', event => {
-      if (!running || event.button !== 0) return;
-      event.preventDefault();
-      button.setPointerCapture(event.pointerId);
-      const held = [...pressed.values()].includes(button);
-      pressed.set(event.pointerId, button);
-      if (!held) pressKey(button);
-    });
-    for (const event of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) {
-      button.addEventListener(event, pointer => release(pointer.pointerId));
-    }
-    button.addEventListener('click', event => {
-      if (!running || event.detail !== 0) return;
-      canvas.focus({ preventScroll: true });
-      pressKey(button);
-      releaseKey(button);
-    });
-  }
-  window.addEventListener('blur', () => {
-    pressed.clear();
-    keyDownAt.forEach((_, button) => releaseKey(button, true));
-  });
-  canvas.addEventListener('keydown', event => {
-    if (!running) return;
-    if (event.key in keys || event.code === 'Space') event.preventDefault();
-    if (event.key === 'Enter' || event.code === 'Space') activate();
-  });
-
   saves.addEventListener('click', () => {
+    if (running) canvas.focus({ preventScroll: true });
     const slots = fs.analyzePath(savePath).exists
       ? fs.readdir(savePath).filter(name => /^[1-5]\.rpg$/.test(name))
       : [];
