@@ -9,7 +9,7 @@
 
 ## 自动加载
 
-将 `kof97.zip` 和 `neogeo.zip` 放在同一个仓库外目录，保留原文件名。开发服务器仅监听本机，例如：
+本机执行 `pnpm dev --host 127.0.0.1`，默认使用 `.local-assets/kof97/` 或仓库中已确认可分发的 `release-assets/kof97/`。指定其他版本时，将保留原名的两份 ZIP 放进同一目录，用环境变量指定路径。
 
 ```sh
 KOF97_LOCAL_ASSET_DIR=/absolute/path/to/arcade pnpm dev --host 127.0.0.1

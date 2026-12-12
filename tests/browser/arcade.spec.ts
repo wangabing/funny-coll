@@ -32,6 +32,15 @@ async function enableAutoplay(page: Page, baseURL: string, game = 'kof97') {
   return assets;
 }
 
+test('KOF97 starts with the default local development configuration', async ({ page }) => {
+  test.skip(!process.env.PLAYWRIGHT_DEV, 'Uses the default development asset paths');
+  test.setTimeout(60_000);
+  await page.goto('./');
+  await page.getByRole('link', { name: /拳皇97/ }).click();
+  await expect(page.getByRole('status')).toHaveText('运行中', { timeout: 45_000 });
+  await expect(page.getByRole('button', { name: '投币', exact: true })).toBeEnabled();
+});
+
 test('KOF97 can be found and opened on a narrow touchscreen', async ({ browser, baseURL }, testInfo) => {
   const page = await browser.newPage({ baseURL, viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true });
   await page.goto('./');

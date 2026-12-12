@@ -31,7 +31,7 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:browser --reporter=line,github
       - if: matrix.base == '/'
-        run: pnpm test:browser --grep 'pointer movement'
+        run: pnpm test:browser --grep 'pointer movement|default local development configuration'
         env:
           PLAYWRIGHT_DEV: '1'
       - run: |

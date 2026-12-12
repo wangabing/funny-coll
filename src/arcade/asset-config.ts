@@ -21,10 +21,14 @@ export function arcadeAssetDir(id: ArcadeGameId) {
   if (!import.meta.env.DEV) return publish;
 
   const configured = process.env[`${prefix}_LOCAL_ASSET_DIR`] ?? publish;
-  if (configured || id === 'kof97') return configured;
+  if (configured) return configured;
 
   const local = resolve('.local-assets', id);
-  return existsSync(resolve(local, `${id}.zip`)) ? local : undefined;
+  const released = resolve('release-assets', id);
+  const { game, bios } = arcadeArchives[id];
+  return [local, released].find(directory =>
+    existsSync(resolve(directory, game.name)) && (!bios || existsSync(resolve(directory, bios.name))),
+  );
 }
 
 export function arcadeClassicCover(id: ArcadeGameId) {
