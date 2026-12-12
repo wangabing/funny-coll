@@ -1,0 +1,49 @@
+import { strToU8, zipSync } from 'fflate';
+import { expect, test } from './fixtures';
+
+const zip = (files: Record<string, Uint8Array>) => ({
+  name: 'pal.zip', mimeType: 'application/zip', buffer: Buffer.from(zipSync(files)),
+});
+
+const minimalData = () => {
+  const names = 'ABC BALL DATA F FBP FIRE GOP MAP MGO PAT RGM SSS'.split(' ');
+  const files: Record<string, Uint8Array> = {};
+  for (const name of names) files[`PAL/${name}.MKF`] = Uint8Array.of(8, 0, 0, 0, 12, 0, 0, 0, 89, 74, 95, 49);
+  files['PAL/M.MSG'] = strToU8('message');
+  files['PAL/WORD.DAT'] = strToU8('word');
+  return zip(files);
+};
+
+test('PAL loads the local WASM, recovers from invalid ZIP, and remembers a local import', async ({ page, baseURL }) => {
+  const requests: string[] = [];
+  page.on('request', request => {
+    if (/^https?:/.test(request.url()) && (request.method() !== 'GET' || !request.url().startsWith(baseURL!))) {
+      requests.push(request.url());
+    }
+  });
+  await page.goto('./');
+  const entry = page.getByRole('link', { name: /仙剑奇侠传/ });
+  await expect(entry).toBeVisible();
+  const wasm = page.waitForResponse(response => response.url().endsWith('/sdlpal.wasm'));
+  await entry.click();
+  expect((await wasm).ok()).toBe(true);
+  const upload = page.getByLabel('原作资源 ZIP');
+  const status = page.getByRole('status');
+  const play = page.getByRole('button', { name: '开始游戏' });
+  await expect(status).toHaveText('请选择原作资源 ZIP');
+  await expect(play).toBeDisabled();
+  await upload.setInputFiles({ name: 'bad.zip', mimeType: 'application/zip', buffer: Buffer.from('bad') });
+  await expect(status).toContainText('无法解压');
+  await upload.setInputFiles(zip({ 'm.msg': strToU8('partial') }));
+  await expect(status).toContainText('缺少原作文件');
+  await upload.setInputFiles(minimalData());
+  await expect(status).toHaveText('DOS 版已就绪');
+  await expect(play).toBeEnabled();
+  await page.reload();
+  await expect(status).toHaveText('DOS 版已就绪');
+  await page.getByRole('button', { name: '下载存档' }).click();
+  await expect(status).toContainText('还没有存档');
+  await page.getByRole('link', { name: '返回合集' }).click();
+  await expect(entry).toBeVisible();
+  expect(requests).toEqual([]);
+});

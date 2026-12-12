@@ -1,0 +1,122 @@
+---
+import Site from '../../layouts/Site.astro';
+import Icon from '../../components/Icon.astro';
+import { pal } from '../../data/games';
+import { localPalZip } from '../../pal/local';
+
+const base = import.meta.env.BASE_URL;
+const engine = base + 'pal/v3.0.2025.0616/';
+const preview = localPalZip() ? base + 'games/pal/preview.zip' : undefined;
+const keys = [
+  ['up', '上', 'ArrowUp'], ['left', '左', 'ArrowLeft'], ['down', '下', 'ArrowDown'], ['right', '右', 'ArrowRight'],
+] as const;
+---
+<Site title={`${pal.title} | 有趣网站合集`}>
+  <main class="shell pal" data-pal data-engine={engine} data-preview={preview}>
+    <header>
+      <a href={base} class="back" aria-label="返回合集"><Icon name="back" /></a>
+      <h1>{pal.title}</h1>
+    </header>
+    <div class="screen">
+      <section class="setup" data-pal-setup aria-label="导入原作资源">
+        <div>
+          <h2>导入原作资源</h2>
+          <p id="pal-help">{preview ? '可直接开始 DOS 版试玩，也可以选择自己的原作资源 ZIP。' : '选择 DOS 版或 98 柔情篇的资源 ZIP。文件只在当前浏览器使用。'}</p>
+        </div>
+        <div class="setup-actions">
+          <label for="pal-resources" class="sr-only">原作资源 ZIP</label>
+          <input id="pal-resources" data-pal-file type="file" accept=".zip,application/zip" aria-describedby="pal-help" disabled />
+          <button type="button" class="launch" data-pal-launch disabled>开始游戏</button>
+        </div>
+        <noscript><p>请启用 JavaScript 使用播放器。</p></noscript>
+      </section>
+      <canvas width="320" height="200" id="canvas" role="img" aria-label="仙剑奇侠传游戏画面" tabindex="0" hidden></canvas>
+    </div>
+    <div class="tools">
+      <p data-pal-status role="status">正在加载播放器…</p>
+      <button type="button" data-pal-saves disabled>下载存档</button>
+      <button type="button" data-pal-restart hidden>返回启动页</button>
+    </div>
+    <p class="notes" data-pal-storage></p>
+    <div class="controls" role="group" aria-label="游戏按键">
+      <div class="directions">
+        {keys.map(([direction, label, key]) => (
+          <button type="button" data-pal-key={key} class={direction} aria-label={label} aria-keyshortcuts={key} disabled><Icon name={direction} /></button>
+        ))}
+      </div>
+      <div class="actions">
+        <button type="button" data-pal-key="Escape" aria-keyshortcuts="Escape" disabled>菜单</button>
+        <button type="button" data-pal-key="Enter" aria-keyshortcuts="Enter Space" disabled>确认</button>
+      </div>
+    </div>
+    <p class="notes">键盘用方向键移动，Enter 确认，Esc 打开菜单。存档后可从标题画面继续。</p>
+    <details>
+      <summary>资源打包和引擎信息</summary>
+      <p>将同一版本安装目录中的 MKF、M.MSG、WORD.DAT 等数据压缩成 ZIP。恢复备份时，先把 RPG 存档放入原作资源目录，再打包导入。浏览器已有的同槽存档会保留。</p>
+      <p>原作由大宇资讯开发。播放器使用 SDLPAL v3.0.2025.0616（GPL-3.0）。</p>
+      <p><a href="https://store.steampowered.com/app/1546570/">原作发行</a> · <a href="https://github.com/sdlpal/sdlpal/tree/366bc366cbfa0b34c66b0c19171ab05d1643adfd">引擎源码与构建脚本</a> · <a href={engine + 'LICENSE'}>引擎许可</a></p>
+    </details>
+  </main>
+</Site>
+<script>
+  import { mountPal } from '../../pal/browser';
+  import { gameAnalytics } from '../../game/analytics';
+
+  const root = document.querySelector<HTMLElement>('[data-pal]');
+  if (root) void mountPal(root).catch(error => {
+    root.querySelector('[data-pal-status]')!.textContent = error instanceof Error ? error.message : '播放器加载失败，请重新载入页面。';
+    gameAnalytics('pal')('game_load_error', { reason: 'engine' });
+  });
+</script>
+<style>
+  .pal { max-width: 704px; padding-block: var(--space-16) var(--space-40); }
+  header, .tools, .setup-actions, .actions { display: flex; align-items: center; gap: var(--space-8); }
+  header { margin-bottom: var(--space-12); }
+  h1 { font-size: var(--type-xl); }
+  .back, button, input::file-selector-button {
+    min-height: var(--layout-target);
+    padding: var(--space-4) var(--space-12);
+    border: 1px solid var(--color-border-input);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    font: inherit;
+  }
+  .back { min-width: var(--layout-target); display: grid; place-items: center; padding: 0; }
+  .screen {
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    min-height: clamp(190px, 54vw, 400px);
+    border-radius: var(--radius-lg);
+    background: var(--color-screen);
+    color: var(--color-screen-text);
+  }
+  .screen :focus-visible { outline-color: var(--color-screen-focus); outline-offset: -2px; }
+  .setup { width: min(100%, 442px); padding: var(--space-24); }
+  .setup p { margin-block: var(--space-4) var(--space-16); color: var(--color-screen-muted); }
+  .setup-actions { flex-wrap: wrap; }
+  input { min-width: 0; max-width: 100%; font: inherit; font-size: var(--type-sm); }
+  input::file-selector-button { margin-inline-end: var(--space-8); cursor: pointer; color: var(--color-text); }
+  .launch { background: var(--color-piece-amber); color: var(--color-screen); border-color: transparent; font-weight: var(--weight-lg); }
+  button:disabled { opacity: .66; }
+  canvas { display: block; width: 100% !important; height: auto !important; aspect-ratio: 8 / 5; image-rendering: pixelated; }
+  .tools { flex-wrap: wrap; margin-block: var(--space-12); }
+  .tools p { flex: 1 0 100%; font-size: var(--type-sm); font-weight: var(--weight-sm); }
+  .controls { display: flex; justify-content: space-between; gap: var(--space-12); margin-block: var(--space-16); user-select: none; }
+  .directions { display: grid; grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(2, 44px); gap: var(--space-4); }
+  .up { grid-column: 2; }
+  .left { grid-area: 2 / 1; }
+  .down { grid-area: 2 / 2; }
+  .right { grid-area: 2 / 3; }
+  .controls button { padding: 0 var(--space-8); touch-action: none; }
+  .controls button[data-pressed] { background: var(--color-shell-pressed); }
+  .controls svg { vertical-align: middle; }
+  .actions { flex-wrap: wrap; justify-content: end; }
+  .actions button { min-width: 58px; }
+  .actions button:last-child { background: var(--color-accent); color: var(--color-on-accent); border-color: var(--color-accent); }
+  .actions button:last-child[data-pressed] { background: var(--color-accent-pressed); }
+  .notes, details { color: var(--color-text-muted); font-size: var(--type-sm); }
+  details { margin-top: var(--space-16); }
+  details p { margin-block: var(--space-8); }
+  details a { text-decoration: underline; }
+</style>
