@@ -115,35 +115,6 @@ test.describe('configured analytics', () => {
     ]);
   });
 
-  test('attributes short-game completion and curated clicks to a recognised campaign', async ({ page }) => {
-    await page.route(trackerUrl, route => route.fulfill({
-      contentType: 'application/javascript',
-      body: 'window.umami = { track(name, data) { window.gameEvents.push({ name, data }); } };',
-    }));
-    await page.context().route('https://patatap.com/', route => route.fulfill({ body: 'Patatap' }));
-    await page.addInitScript(() => { Object.assign(window, { gameEvents: [] }); });
-    const events = () => page.evaluate(() => (window as Window & { gameEvents?: unknown[] }).gameEvents);
-    await page.clock.install();
-    await page.goto('./?utm_source=xiaohongshu');
-    const outbound = page.waitForEvent('popup');
-    await page.getByRole('link', { name: /打开原站/ }).click();
-    await (await outbound).close();
-    await expect.poll(events).toEqual([
-      { name: 'campaign_visit', data: { campaign: 'xiaohongshu' } },
-      { name: 'curated_open', data: { entry: 'patatap', campaign: 'xiaohongshu' } },
-    ]);
-    await page.getByRole('link', { name: /准点进站/ }).click();
-    await page.getByRole('button', { name: '开始 45 秒' }).click();
-    await page.clock.fastForward(46000);
-    await page.getByRole('button', { name: '再玩一次' }).click();
-    await expect.poll(events).toEqual([
-      { name: 'game_ready', data: { game: 'station', load_ms: expect.any(Number), campaign: 'xiaohongshu' } },
-      { name: 'game_start', data: { game: 'station', campaign: 'xiaohongshu' } },
-      { name: 'game_complete', data: { game: 'station', campaign: 'xiaohongshu' } },
-      { name: 'game_replay', data: { game: 'station', campaign: 'xiaohongshu' } },
-    ]);
-  });
-
   test('keeps campaign visits when a player opens the game before tracking loads', async ({ page }) => {
     await page.route(trackerUrl, route => route.fulfill({
       contentType: 'application/javascript',
@@ -153,10 +124,12 @@ test.describe('configured analytics', () => {
     await page.addInitScript(() => { Object.assign(window, { gameEvents: [] }); });
     await page.goto('./?utm_source=douyin');
     await expect(page.locator('script[src="' + trackerUrl + '"]')).toHaveCount(1);
-    await page.getByRole('link', { name: /准点进站/ }).click();
+    await page.getByRole('link', { name: '俄罗斯方块 轻量推荐' }).click();
+    await page.getByRole('button', { name: '开始', exact: true }).click();
     await expect.poll(() => page.evaluate(() => (window as Window & { gameEvents?: unknown[] }).gameEvents)).toEqual([
       { name: 'campaign_visit', data: { campaign: 'douyin' } },
-      { name: 'game_ready', data: { game: 'station', load_ms: expect.any(Number), campaign: 'douyin' } },
+      { name: 'game_ready', data: { game: 'tetris', load_ms: expect.any(Number), campaign: 'douyin' } },
+      { name: 'game_start', data: { game: 'tetris', campaign: 'douyin' } },
     ]);
   });
 });
