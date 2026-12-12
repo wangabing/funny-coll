@@ -27,6 +27,7 @@ export function loadPalEngine(
   directory: string,
   canvas: HTMLCanvasElement,
   onStop: (message: string) => void,
+  onStoryLog: (message: string) => void,
 ) {
   const runtime = window as Window & { Module?: PalModule; FS?: PalFileSystem; IDBFS?: unknown };
   return new Promise<{ fs: PalFileSystem; idbfs: unknown; play: () => Promise<number> }>((resolve, reject) => {
@@ -59,7 +60,11 @@ export function loadPalEngine(
           play: () => runtime.Module!.cwrap!('EMSCRIPTEN_main', 'number', ['number', 'number'], { async: true })(0, 0),
         });
       },
-      print: message => console.info(message),
+      print: message => {
+        if (message.includes('[AUTOSCRIPT]')) return;
+        if (message.includes('[SCRIPT]')) onStoryLog(message);
+        else console.info(message);
+      },
       printErr: message => console.warn(message),
     };
     script.src = directory + 'sdlpal.js';

@@ -4,6 +4,7 @@ import PcGamePlayer from '../../components/PcGamePlayer.astro';
 import { pal } from '../../data/games';
 import { localPalZip, palCover } from '../../pal/local';
 import { palBindings } from '../../pal/bindings';
+import PalGuide from '../../pal/PalGuide.astro';
 
 const base = import.meta.env.BASE_URL;
 const engine = base + 'pal/v3.0.2025.0616/';
@@ -15,15 +16,7 @@ const setupCopy = preview ? 'DOS 版已备好，也可以导入自己的原作 Z
   <div data-pal data-engine={engine} data-preview={preview}>
     <PcGamePlayer title={pal.title} cover={base + cover} back={base} setupCopy={setupCopy} bindings={palBindings} resolution={[320, 200]}>
       <Fragment slot="guide">
-        <details>
-          <summary>客栈开局提示</summary>
-          <ol>
-            <li>读完醒来后的对话，从卧房下边红色屏风的缺口走上二楼走廊。</li>
-            <li>沿走廊往左走，读完李大娘和苗人客商的对话，再从拐角的木楼梯下楼。</li>
-            <li>到大堂找李大娘，走近按确认。她会让你找门口坐着的人，和他交谈即可继续。</li>
-          </ol>
-          <p>方向键沿地板斜向移动。门口的人想讨酒，接着找李大娘，按她的交代办完客栈里的事。她之后会叫你出门买鲜虾。</p>
-        </details>
+        <PalGuide />
         <details>
           <summary>存档与恢复</summary>
           <p>游戏内打开「菜单」，进入「系统」，选「储存进度」。下次从标题画面的「旧的回忆」读取。</p>

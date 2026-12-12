@@ -80,3 +80,21 @@ test('PAL saves keyboard and touch layout settings and restores the defaults', a
     await page.close();
   }
 });
+
+test('PAL guide can be searched without importing game data', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('./pal/');
+  await page.getByText('主线攻略', { exact: true }).click();
+  const search = page.getByRole('searchbox', { name: '搜索攻略' });
+  await expect(page.getByText('余杭客栈', { exact: true })).toBeVisible();
+  await expect(page.getByText('去大堂门口，走近坐在地上的醉道士并按确认。', { exact: true })).toBeHidden();
+  await search.fill('仙靈島 破天鎚');
+  await expect(page.getByText('敲碎六尊后', { exact: false })).toBeVisible();
+  await expect(page.getByText('余杭客栈', { exact: true })).toBeHidden();
+  await search.fill('不存在的地点');
+  await expect(page.getByText('没有找到章节。', { exact: false })).toBeVisible();
+  await search.clear();
+  await expect(page.getByText('余杭客栈', { exact: true })).toBeVisible();
+  await expect(page.getByText('存档与恢复', { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});

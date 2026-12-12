@@ -1,0 +1,51 @@
+---
+import { palChapters } from './guide';
+---
+<div class="story-tip" data-pal-story hidden>
+  <div aria-live="polite">
+    <strong>剧情提示</strong>
+    <p data-story-instruction></p>
+  </div>
+  <button type="button">查看本章</button>
+</div>
+<details class="guide" data-pal-guide>
+  <summary>主线攻略</summary>
+  <label for="pal-guide-search">搜索攻略</label>
+  <input id="pal-guide-search" type="search" placeholder="地点、人物或道具" autocomplete="off" />
+  <p data-guide-empty hidden>没有找到章节。可以试试地点名或道具名。</p>
+  {Object.entries(palChapters).map(([id, chapter]) => (
+    <details class="chapter" data-chapter={id} data-keywords={chapter.keywords} name="pal-guide-chapter" open={id === 'inn'}>
+      <summary>{chapter.title}</summary>
+      <ol>{chapter.steps.map(step => <li>{step}</li>)}</ol>
+    </details>
+  ))}
+</details>
+
+<style>
+  .story-tip {
+    margin-top: 12px;
+    padding: 10px;
+    border: 1px solid var(--pc-line);
+    border-radius: 8px;
+    background: var(--pc-panel);
+    font-size: 14px;
+  }
+  .story-tip strong { color: var(--pc-gold); }
+  .story-tip p { margin: 4px 0 8px; }
+  .guide label { display: block; margin-top: 4px; }
+  .guide input {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
+    margin: 4px 0 8px;
+    border: 1px solid var(--pc-line);
+    border-radius: 8px;
+    padding: 8px;
+    color: var(--pc-text);
+    background: var(--pc-panel);
+    font: inherit;
+  }
+  .chapter { margin-top: 0; border-bottom: 1px solid var(--pc-line); }
+  .chapter summary { overflow-wrap: anywhere; }
+</style>

@@ -4,10 +4,17 @@ import { mountPcControls } from '../pc/controls';
 import { palBindings } from './bindings';
 import { maxArchiveBytes, readGameArchive } from './archive';
 import { loadPalEngine, syncPalStorage } from './engine';
+import { canFollowPalStory, mountPalGuide, palStoryLogLevel } from './guide';
 
 const library = '/funny-coll-pal';
 const cachedZip = library + '/game.zip';
 const editions = { dos: 'DOS 版', win: 'Windows 版（98 柔情篇）' };
+
+async function prepareArchive(bytes: Uint8Array) {
+  const archive = await readGameArchive(bytes);
+  const story = archive.edition === 'dos' && await canFollowPalStory(archive.files.get('sss.mkf'));
+  return { ...archive, story };
+}
 
 export async function mountPal(root: HTMLElement) {
   const canvas = root.querySelector('canvas')!;
@@ -20,8 +27,10 @@ export async function mountPal(root: HTMLElement) {
   const restart = root.querySelector<HTMLButtonElement>('[data-pc-restart]')!;
   const report = gameAnalytics('pal');
   let running = false;
-  let archive: Awaited<ReturnType<typeof readGameArchive>> | undefined;
+  let followStory = false;
+  let archive: Awaited<ReturnType<typeof prepareArchive>> | undefined;
   let savePath = '';
+  const onStoryLog = mountPalGuide(root);
 
   const virtualKeys: Record<string, number> = { ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, Enter: 13, Escape: 27 };
   const setControlsEnabled = mountPcControls(root.querySelector<HTMLElement>('[data-pc-player]')!, {
@@ -44,7 +53,9 @@ export async function mountPal(root: HTMLElement) {
     restart.hidden = false;
   }
 
-  const { fs, idbfs, play } = await loadPalEngine(root.dataset.engine!, canvas, stopped);
+  const { fs, idbfs, play } = await loadPalEngine(root.dataset.engine!, canvas, stopped, message => {
+    if (followStory) onStoryLog(message);
+  });
   fs.mkdir('/data');
   fs.mkdir(library);
   let persistent = false;
@@ -81,13 +92,13 @@ export async function mountPal(root: HTMLElement) {
 
   if (fs.analyzePath(cachedZip).exists) {
     status.textContent = '正在读取已导入的资源…';
-    try { archive = await readGameArchive(fs.readFile(cachedZip)); } catch { /* Replace via the file picker. */ }
+    try { archive = await prepareArchive(fs.readFile(cachedZip)); } catch { /* Replace via the file picker. */ }
   }
   if (!archive && root.dataset.preview) {
     status.textContent = '正在载入本机试玩样本…';
     try {
       const response = await fetch(root.dataset.preview);
-      if (response.ok) archive = await readGameArchive(new Uint8Array(await response.arrayBuffer()));
+      if (response.ok) archive = await prepareArchive(new Uint8Array(await response.arrayBuffer()));
     } catch { /* The file picker remains available. */ }
   }
   showArchive();
@@ -101,7 +112,7 @@ export async function mountPal(root: HTMLElement) {
     try {
       if (file.size > maxArchiveBytes) throw new Error('请选择 192 MB 以内的原作资源 ZIP。');
       const bytes = new Uint8Array(await file.arrayBuffer());
-      archive = await readGameArchive(bytes);
+      archive = await prepareArchive(bytes);
       if (persistent) {
         try {
           fs.writeFile(cachedZip, bytes);
@@ -124,7 +135,7 @@ export async function mountPal(root: HTMLElement) {
 
   launch.addEventListener('click', () => {
     if (!archive || running) return;
-    const { edition, files } = archive;
+    const { edition, files, story } = archive;
     try {
       fs.mkdirTree(savePath);
       for (const [name, data] of files) {
@@ -139,7 +150,9 @@ export async function mountPal(root: HTMLElement) {
         }
       }
       const music = edition === 'win' && !files.has('mus.mkf') ? 'MIDI' : 'RIX';
-      fs.writeFile('/data/sdlpal.cfg', `SavePath=${savePath}/\nMusic=${music}\nEnableAviPlay=0\n`);
+      const storyLog = story ? `LogLevel=${palStoryLogLevel}\n` : '';
+      fs.writeFile('/data/sdlpal.cfg', `SavePath=${savePath}/\nMusic=${music}\nEnableAviPlay=0\n${storyLog}`);
+      followStory = story;
       archive = undefined;
       running = true;
       setup.hidden = true;

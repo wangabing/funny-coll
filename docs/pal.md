@@ -9,6 +9,14 @@
 - 最近成功导入的 ZIP 保存在当前站点的 IndexedDB。游戏内存档写入后由引擎同步至浏览器。DOS 与 Windows 版使用独立的存档目录。「下载存档」导出当前版本的 RPG 存档 ZIP。恢复时把 RPG 文件放回同版资源目录后重新打包，已有同槽存档优先。
 - 浏览器存储不可用时可以游玩，离开前可下载存档。站点或端口变化会使用相应浏览器来源自己的存储。
 
+## 主线攻略
+
+游戏页的「主线攻略」收录从余杭客栈到拜月决战的 12 章路线提示。可按地点、人物、道具搜索，多个关键词用空格隔开。攻略文本参照本机 DOS 原作脚本和对白整理，沿用已实走的客栈路线。
+
+已核对的 DOS 版用 `SSS.MKF` 的 SHA-256 识别剧情脚本。通过 SDLPAL 的 `LogLevel=1` 和 `Module.print` 读取指定剧情节点，触发后显示一条下一步提示，可点「查看本章」展开对应攻略。搜索状态由玩家控制。读档后遇到下一个已标记事件才会显示提示，其他资源版本可手动查阅。[章节与匹配表](../src/pal/guide.ts) · [SDLPAL 日志源码](https://github.com/sdlpal/sdlpal/blob/366bc366cbfa0b34c66b0c19171ab05d1643adfd/script.c)
+
+用 DOS 新档实走，提示依次更新为从卧房出去、等客商对话后下楼、找门口的醉道士。之后的节点根据原作脚本整理，待逐段实走确认。
+
 ## 本机预览和发布
 
 开发服务器在 `.local-assets/pal/pal.zip` 存在时提供本机试玩样本。建议用 `pnpm dev --host 127.0.0.1`，打开 `/pal/` 后点「开始游戏」。本机首页和试玩页优先使用 `.local-assets/pal/classic-cover.webp`，取自 DOS 版群山、飞鹤和书法标题的开场画面。两项本机资源均由 Git 忽略。生产构建使用引擎、原创封面与自备资源入口。
@@ -17,7 +25,7 @@
 
 ## 复测
 
-分别设置 `SITE_BASE=/` 和 `SITE_BASE=/funny-coll`，运行 `pnpm build` 和 `pnpm test:browser --grep 'PAL loads'`。[自动化验收](../tests/browser/pal.spec.ts)覆盖首页入口、同源 WASM、错误 ZIP、缺文件、大小写和子目录、刷新后保留导入，以及无存档提示。可检查 `dist/games/pal/` 中的封面资源，并确认构建没有 `preview.zip`。
+分别设置 `SITE_BASE=/` 和 `SITE_BASE=/funny-coll`，运行 `pnpm build` 和 `pnpm test:browser --grep 'PAL '`。[自动化验收](../tests/browser/pal.spec.ts)覆盖首页入口、同源 WASM、ZIP 导入、键位与画面设置、手机尺寸的主线攻略搜索和存档提示。可检查 `dist/games/pal/` 中的封面资源，并确认构建没有 `preview.zip`。
 
 本机 DOS 样本在 390×844 Chromium 触屏模拟下通过客栈开场、角色移动与菜单。测试写入第一槽并导出 183,488 字节的 `1.rpg`，刷新后从标题画面读档，恢复的客栈画面和角色位置与保存时逐像素一致。首战、98 柔情篇原作、音频和手机真机待验证。
 
