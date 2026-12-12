@@ -38,4 +38,4 @@ Pages 正式构建默认使用「有趣小站」的公开 Website ID。在 Umami
 
 `game_complete` 表示《准点进站》完成一局，`game_replay` 表示结算后点击再玩一次。两者各在一次页面访问中至多发送一次。完局率以开始事件数为分母，重玩率以完局事件数为分母。`curated_open` 记录精选原站入口的点击，附 `entry` 标识。
 
-推广链接可用 `utm_source=zhihu`、`xiaohongshu`、`douyin` 或 `wechat_channels`。只有列出的来源值进入 `campaign` 字段。带来源的落地页记录 `campaign_visit`，同一标签页后续访问沿用该来源。报表对比渠道时使用相同观察时段。确认实际发帖时间和计数后，与完局、重玩、评论反馈一起复盘。
+推广链接可用 `utm_source=zhihu`、`xiaohongshu`、`douyin` 或 `wechat_channels`。只有列出的来源值进入 `campaign` 字段。带来源的落地页记录 `campaign_visit`，同一标签页后续访问沿用该来源。统计脚本尚未加载时，到访事件保留到同一标签页的下一次站内导航。报表对比渠道时使用相同观察时段。确认实际发帖时间和计数后，与完局、重玩、评论反馈一起复盘。

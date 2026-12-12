@@ -15,22 +15,34 @@ const hostname = Astro.site?.hostname;
       const sources = ['zhihu', 'xiaohongshu', 'douyin', 'wechat_channels'];
       const incoming = new URLSearchParams(location.search).get('utm_source');
       let campaign = sources.includes(incoming) ? incoming : undefined;
+      const campaignKey = 'funny-coll-campaign';
+      const pendingVisitKey = 'funny-coll-campaign-pending';
+      let pendingVisit = Boolean(campaign);
       try {
-        if (campaign) sessionStorage.setItem('funny-coll-campaign', campaign);
-        else {
-          const saved = sessionStorage.getItem('funny-coll-campaign');
-          if (sources.includes(saved)) campaign = saved;
+        if (campaign) {
+          sessionStorage.setItem(campaignKey, campaign);
+          sessionStorage.setItem(pendingVisitKey, campaign);
+        } else {
+          const saved = sessionStorage.getItem(campaignKey);
+          if (sources.includes(saved)) {
+            campaign = saved;
+            pendingVisit = sessionStorage.getItem(pendingVisitKey) === campaign;
+          }
         }
       } catch { /* The page can still be used with storage disabled. */ }
       function send({ name, data }) {
-        try { Promise.resolve(window.umami?.track(name, { ...data, ...(campaign ? { campaign } : {}) })).catch(() => {}); }
+        try {
+          if (!window.umami?.track) return;
+          Promise.resolve(window.umami.track(name, { ...data, ...(campaign ? { campaign } : {}) })).catch(() => {});
+          if (name === 'campaign_visit') sessionStorage.removeItem(pendingVisitKey);
+        }
         catch { /* Statistics are optional. */ }
       }
       document.addEventListener('funny-coll:game-analytics', ({ detail }) => {
         if (trackerReady) send(detail);
         else if (events.length < 8) events.push(detail);
       });
-      if (sources.includes(incoming)) events.push({ name: 'campaign_visit', data: {} });
+      if (pendingVisit) events.push({ name: 'campaign_visit', data: {} });
 
       function loadTracker() {
         const tracker = document.createElement('script');

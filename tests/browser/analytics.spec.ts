@@ -143,4 +143,20 @@ test.describe('configured analytics', () => {
       { name: 'game_replay', data: { game: 'station', campaign: 'xiaohongshu' } },
     ]);
   });
+
+  test('keeps campaign visits when a player opens the game before tracking loads', async ({ page }) => {
+    await page.route(trackerUrl, route => route.fulfill({
+      contentType: 'application/javascript',
+      body: 'window.umami = { track(name, data) { window.gameEvents.push({ name, data }); } };',
+    }));
+    await page.route(trackerUrl, route => route.abort('blockedbyclient'), { times: 1 });
+    await page.addInitScript(() => { Object.assign(window, { gameEvents: [] }); });
+    await page.goto('./?utm_source=douyin');
+    await expect(page.locator('script[src="' + trackerUrl + '"]')).toHaveCount(1);
+    await page.getByRole('link', { name: /准点进站/ }).click();
+    await expect.poll(() => page.evaluate(() => (window as Window & { gameEvents?: unknown[] }).gameEvents)).toEqual([
+      { name: 'campaign_visit', data: { campaign: 'douyin' } },
+      { name: 'game_ready', data: { game: 'station', load_ms: expect.any(Number), campaign: 'douyin' } },
+    ]);
+  });
 });

@@ -1,5 +1,9 @@
 # GitHub Pages 部署记录
 
+## 2026-12-12 原创短局与精选网页上线
+
+- [提交 `423ae3b`](https://github.com/wangabing/funny-coll/commit/423ae3b)已通过双路径检查、正式产物构建和 Pages 部署。Chromium 模拟手机从首页进入《准点进站》，得分、结算、重玩和打开 Patatap 原站通过。Umami 收到知乎验收样本的带来源事件。[首发流水线](https://github.com/wangabing/funny-coll/actions/runs/48930483148) · [正式试玩](https://fun.xiaozhan.info/station/)
+
 ## 2026-12-11 街机 ROM 下载期间初始化内核
 
 - [提交 `6fae16d`](https://github.com/wangabing/funny-coll/commit/6fae16d)已部署，[Pages 两组检查、产物构建和部署](https://github.com/wangabing/funny-coll/actions/runs/48761017269)全部成功。预检通过类型检查、9 项单测，两条路径各 34 项默认回归和各 10 项正式资源回归。[限速对照](../docs/performance-baseline.md#rom-下载期间初始化-fbneo)
