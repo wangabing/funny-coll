@@ -1,5 +1,10 @@
 # GitHub Pages 部署记录
 
+## 2026-12-13 愤怒的小鸟与植物大战僵尸上线
+
+- `5270509` 上线两款原作。正式站从合集首访时复现模块脚本下载完成前点「开始游戏」无响应。`9b5816d` 在事件就绪后开放启动，加入 PvZ 下载进度及两款游戏共用的返回箭头。两次 Pages 发布均通过。 [首版发布](https://github.com/wangabing/funny-coll/actions/runs/49084401724) · [更新发布](https://github.com/wangabing/funny-coll/actions/runs/49086303288)
+- 更新版 390×844 Chromium 触屏模拟从正式合集进入两款游戏，分别启动至 840×480 的小鸟主菜单及 800×600 的 PvZ 标题。两页左上角均按 44×44 px 验收，点箭头返回合集成功。实际小关、音频和存档的逐步结果见接入记录。 [接入实测](../docs/angry-birds-pvz.md#站内实现) · [正式合集](https://fun.xiaozhan.info/)
+
 ## 2026-12-13 双截龙2与 NES 工具栏分组上线
 
 - `c3ff2a4` 已部署，两条路径各 15 项 NES 浏览器验收、9 项单测通过。正式站卡带 HTTP 200，SHA-256 与入库文件一致。[发布任务](https://github.com/wangabing/funny-coll/actions/runs/49076166242)

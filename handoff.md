@@ -6,6 +6,7 @@
   - 已复现正式站首访的启动点击竞态，游戏页脚本返回前按钮可被点击且未启动。现在脚本完成绑定后才启用按钮。两款游戏与《恐龙快打》共用 44 px 返回箭头。PvZ 增加原作包下载百分比和游戏内保存说明，已按原校验字节重新暂存两份 CRLF 属性文件。[播放器](src/components/FrameGamePlayer.astro) · [返回图标](src/components/GameBackLink.astro)
   - 更新版根路径 4 项浏览器回归通过，包含延迟脚本、返回合集、手机宽度适配、全屏和下载失败重试。WebKit 环境在创建浏览器页面时因 `PushAPIEnabled` 协议不匹配退出，真机 Safari 待验。接下来发布更新并验证正式站。
   - [经典 RPG 资源与方案表](docs/classic-rpg-games.md)已完成 8 款。三份 DOS ZIP 的 SHA-256 和解包 CRC 通过，建议先验证《枫之舞》的 js-dos 原程序路线，再复用于《轩辕剑贰》和《金庸群侠传》。保留《时空之轮》现有 Snes9x 路线及 Windows 原作验证。调研样本的浏览器实玩待验。
+  - `9b5816d` 已上线。390×844 Chromium 从正式合集用触屏进入两款游戏并启动，分别到小鸟主菜单与 PvZ 标题，再点 44×44 px 箭头回合集。PvZ 同版实测选择「Menu → Main Menu → Leave」后 IndexedDB 写入局内存档，刷新后读回 1-1 并显示「Continue Game?」。Safari、Android 真机及长章节待验。[部署验收](replica/deploy.md#2026-12-13-愤怒的小鸟与植物大战僵尸上线) · [发布任务](https://github.com/wangabing/funny-coll/actions/runs/49086303288)
 
 - 2026-12-13 用户确认按调研建议接入《愤怒的小鸟》Chrome 网页版及《植物大战僵尸》PC GOTY。在同源游戏页复用站内入口、触屏操作和开局提示。当前固定《愤怒的小鸟》所需资源，并查找 PvZ-Portable 可用的原版 GOTY 数据，随后验证双路径开局、音画和存档。[调研选版](docs/angry-birds-pvz.md)
   - Chrome 快照已提取游戏资源及 GWT 引擎。PvZ 已取得 `main.pak` 和 `properties/`，Windows 原程序版本元数据为英文 GOTY `1.2.0.1073`，与 PvZ-Portable 推荐版匹配。站内播放器将直接加载这套资源。
