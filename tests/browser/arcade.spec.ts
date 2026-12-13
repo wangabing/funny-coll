@@ -418,3 +418,17 @@ test('published arcade replaces a stale archive and reuses the shared core on la
   await ready('./wofa/');
   expect(requests.map(path => path.split('/').pop())).toEqual(['wofa.zip']);
 });
+
+for (const [slug, core, action] of [['dkc', 'snes9x', '按键 B'], ['mslug', 'fbneo', '射击']] as const) {
+  test(`${slug} boots the original content with its own core and controls`, async ({ page }) => {
+    test.setTimeout(45000);
+    await page.goto(`./${slug}/`);
+    await expect(page.getByRole('status')).toHaveText('运行中', { timeout: 35000 });
+    const frame = page.frameLocator('iframe');
+    await expect(frame.locator('#arcade-player')).toHaveAttribute('data-core', core);
+    await expect(frame.locator('canvas.ejs_canvas')).toBeVisible();
+    await expect(page.getByRole('button', { name: action })).toBeEnabled();
+    await expect(page.getByRole('button', { name: slug === 'mslug' ? '投币' : '选择', exact: true })).toBeEnabled();
+    await expect(page.getByRole('button', { name: '开始游戏' })).toBeEnabled();
+  });
+}

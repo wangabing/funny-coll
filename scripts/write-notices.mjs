@@ -7,6 +7,7 @@ const files = [
   ['Lucide icons', '../replica/design/lucide-license.txt'],
   ['EmulatorJS 4.2.3 (https://github.com/EmulatorJS/EmulatorJS/tree/4.2.3)', '../public/arcade/4.2.3/LICENSE'],
   ['FinalBurn Neo (https://github.com/EmulatorJS/FBNeo)', '../public/arcade/4.2.3/cores/LICENSE-FBNeo.txt'],
+  ['Snes9x (https://github.com/EmulatorJS/snes9x)', '../public/arcade/4.2.3/cores/LICENSE-Snes9x.txt'],
   ['SDLPAL v3.0.2025.0616 (https://github.com/sdlpal/sdlpal/tree/366bc366cbfa0b34c66b0c19171ab05d1643adfd)', '../public/pal/v3.0.2025.0616/LICENSE'],
 ];
 const notices = await Promise.all(files.map(async ([name, path]) =>

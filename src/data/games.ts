@@ -16,6 +16,26 @@ export const mario = {
   cartridgeTitle: '超级马里奥（初代）',
 } as const;
 
+export const tank = {
+  slug: 'tank', title: '坦克大战', category: '红白机动作', cover: 'games/tank/cover.webp',
+  cartridge: 'games/tank/battle-city.nes', cartridgeTitle: '坦克大战（日版）',
+} as const;
+
+export const island = {
+  slug: 'island', title: '冒险岛', category: '平台跳跃', cover: 'games/island/cover.webp',
+  cartridge: 'games/island/adventure-island.nes', cartridgeTitle: '冒险岛（日版）',
+} as const;
+
+export const nesGames = { contra, mario, tank, island } as const;
+
+export const dkc = {
+  slug: 'dkc', title: '超级大金刚', category: '超任平台跳跃', cover: 'games/dkc/cover.webp',
+} as const;
+
+export const mslug = {
+  slug: 'mslug', title: '合金弹头', category: '街机动作', cover: 'games/mslug/cover.webp',
+} as const;
+
 export const kof97 = {
   slug: 'kof97', title: '拳皇97', category: '街机格斗', cover: 'games/kof97/cover.svg',
 } as const;
@@ -40,4 +60,8 @@ export const games: ReadonlyArray<{ slug: string; title: string; category: strin
   dino,
   wofa,
   pal,
+  tank,
+  island,
+  dkc,
+  mslug,
 ];

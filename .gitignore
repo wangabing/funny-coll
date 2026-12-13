@@ -162,6 +162,8 @@ test-results/
 *.nes
 !/public/games/contra/contra-usa.nes
 !/public/games/mario/super-mario-bros.nes
+!/public/games/tank/battle-city.nes
+!/public/games/island/adventure-island.nes
 
 # Turbo Repo (https://turborepo.dev/)
 .turbo

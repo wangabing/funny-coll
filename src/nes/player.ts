@@ -1,4 +1,5 @@
 import { Controller, NES, type ButtonKey, type ControllerId } from 'jsnes';
+import type { nesGames } from '../data/games';
 import { gameAnalytics } from '../game/analytics';
 import { createAudio, sampleRate } from './audio';
 import { MAX_ROM_BYTES, validateRom } from './cartridge';
@@ -12,7 +13,7 @@ const pictureSizeKey = 'funny-coll:nes:picture-size';
 const littleEndian = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1;
 
 export async function mountPlayer(root: HTMLElement) {
-  const track = gameAnalytics(root.dataset.game === 'mario' ? 'mario' : 'contra');
+  const track = gameAnalytics(root.dataset.game as keyof typeof nesGames);
   const select = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
   const canvas = select<HTMLCanvasElement>('canvas');
   const context = canvas.getContext('2d', { alpha: false });

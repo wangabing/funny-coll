@@ -18,7 +18,9 @@ pnpm dev
 
 《魂斗罗》和《超级马里奥》从合集进入后自动读取原版卡带。标题出现后用 Enter 或 START 开局。默认方向键移动，Z 对应 A，X 对应 B，Shift 对应 SELECT。手机直接用虚拟手柄，桌面可在「按键设置」配置两组键位。音符图标打开原作声音。[NES 原作与复测](docs/nes.md)
 
-三款街机游戏使用 FBNeo，默认开发服务和正式站均有已入库的 ROM。下载失败时可以选择兼容的本机 ZIP。[拳皇97](docs/kof97.md) · [恐龙快打](docs/dino.md) · [三国志 II](docs/wofa.md)
+合集也提供《坦克大战》《冒险岛》《超级大金刚》和《合金弹头》的原作入口，覆盖 FC、SFC 和 Neo Geo。各游戏的版本与开局复测见[四款经典游戏接入记录](docs/classic-console.md)。
+
+街机游戏使用 FBNeo，默认开发服务和正式站均有已入库的 ROM。下载失败时可以选择兼容的本机 ZIP。[拳皇97](docs/kof97.md) · [恐龙快打](docs/dino.md) · [三国志 II](docs/wofa.md)
 
 《仙剑奇侠传》自动准备 DOS 原版，进入后点「开始游戏」即可。仍可导入 DOS 或 98 柔情篇的自备 ZIP。[仙剑接入说明](docs/pal.md)
 

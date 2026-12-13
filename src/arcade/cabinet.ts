@@ -1,4 +1,4 @@
-import { dino, kof97, wofa } from '../data/games';
+import { dino, dkc, kof97, mslug, wofa } from '../data/games';
 
 export const arcadeEngine = 'arcade/4.2.3/';
 export const arcadeCore = 'fbneo-legacy-wasm.data';
@@ -11,6 +11,10 @@ const directions = [
 
 export const arcadeCommands = [
   { id: 2, label: '投币', code: 'KeyV' }, { id: 3, label: '开始', code: 'Enter' },
+] as const;
+
+const consoleCommands = [
+  { id: 2, label: '选择', code: 'KeyV' }, { id: 3, label: '开始', code: 'Enter' },
 ] as const;
 
 const attackAndJump = [
@@ -34,10 +38,32 @@ export const arcadeGames = {
     ...wofa, subtitle: 'SANGOKUSHI II', platform: 'CAPCOM', board: 'CPS-1', year: 1992,
     actions: attackAndJump,
   },
+  mslug: {
+    ...mslug, subtitle: 'METAL SLUG', platform: 'NEO GEO', board: 'MVS', year: 1996,
+    actions: [
+      { id: 0, label: '射击', name: '射击', code: 'KeyX' },
+      { id: 8, label: '跳跃', name: '跳跃', code: 'KeyZ' },
+      { id: 1, label: '手雷', name: '手雷', code: 'KeyC' },
+    ],
+  },
+  dkc: {
+    ...dkc, subtitle: 'SUPER DONKEY KONG', platform: 'SUPER FAMICOM', board: 'SFC', year: 1994,
+    actions: [
+      { id: 10, label: 'L', name: '按键 L', code: 'KeyQ' },
+      { id: 11, label: 'R', name: '按键 R', code: 'KeyW' },
+      { id: 9, label: 'X', name: '按键 X', code: 'KeyS' },
+      { id: 1, label: 'Y', name: '按键 Y', code: 'KeyX' },
+      { id: 8, label: 'A', name: '按键 A', code: 'KeyA' },
+      { id: 0, label: 'B', name: '按键 B', code: 'KeyZ' },
+    ],
+  },
 } as const;
 
 export type ArcadeGameId = keyof typeof arcadeGames;
-export const arcadeKeys = (id: ArcadeGameId) => [...directions, ...arcadeGames[id].actions, ...arcadeCommands];
+export const cabinetCoreName = (id: ArcadeGameId) => id === 'dkc' ? 'snes9x' : 'fbneo';
+export const cabinetCommands = (id: ArcadeGameId) => cabinetCoreName(id) === 'fbneo' ? arcadeCommands : consoleCommands;
+export const arcadeKeys = (id: ArcadeGameId) => [...directions, ...arcadeGames[id].actions, ...cabinetCommands(id)];
+export const cabinetCore = (id: ArcadeGameId) => cabinetCoreName(id) + '-legacy-wasm.data';
 
 export const videoModes = ['pixel', 'smooth', 'crt'] as const;
 export type VideoMode = typeof videoModes[number];

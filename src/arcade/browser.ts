@@ -1,6 +1,6 @@
 import { arcadeArchives, checkArcadeArchive, type ArcadeArchive } from './archives';
 import { mountCabinet } from './controls';
-import { arcadeCore, arcadeGames, type ArcadeGameId, type CabinetWindow } from './cabinet';
+import { arcadeGames, cabinetCore, cabinetCoreName, type ArcadeGameId, type CabinetWindow } from './cabinet';
 import { gameAnalytics } from '../game/analytics';
 
 async function fetchArcadeFile(path: string, { name, maxMB }: { name: string; maxMB: number },
@@ -65,6 +65,7 @@ async function openArcadeCache() {
 
 export function mountArcade(root: HTMLElement) {
   const id = root.dataset.game as ArcadeGameId;
+  const coreName = cabinetCore(id);
   const specs = arcadeArchives[id];
   const form = root.querySelector<HTMLFormElement>('[data-arcade-form]')!;
   const screen = root.querySelector<HTMLElement>('[data-arcade-screen]')!;
@@ -133,7 +134,8 @@ export function mountArcade(root: HTMLElement) {
     }
     if (event.data?.type === 'arcade-error') {
       const names = specs.bios ? 'ROM 和 BIOS' : specs.game.name;
-      fail(`启动失败，请核对 ${names} 是否与 FBNeo 兼容。`, 'emulator');
+      const coreLabels = { snes9x: 'Snes9x', fbneo: 'FBNeo' };
+      fail(`启动失败，请核对 ${names} 是否与 ${coreLabels[cabinetCoreName(id)]} 兼容。`, 'emulator');
     }
   });
 
@@ -150,7 +152,7 @@ export function mountArcade(root: HTMLElement) {
     const corePath = auto && root.dataset.core;
     const playerInPreparation = corePath ? openPlayer() : undefined;
     const prepared = corePath && playerInPreparation
-      ? fetchArcadeFile(corePath, { name: arcadeCore, maxMB: 24 }, coreController, versions[arcadeCore])
+      ? fetchArcadeFile(corePath, { name: coreName, maxMB: 24 }, coreController, versions[coreName])
         .then(core => playerInPreparation({ type: 'arcade-prepare', core }), () => {})
       : undefined;
     let archives: [File, File?];
@@ -161,7 +163,7 @@ export function mountArcade(root: HTMLElement) {
       await checkArcadeArchive(archives[0], specs.game);
       if (specs.bios && archives[1]) await checkArcadeArchive(archives[1], specs.bios);
       if (prepared) {
-        status.textContent = '准备街机内核中';
+        status.textContent = '准备模拟器内核中';
         await prepared;
       }
     } catch (error) {
@@ -182,7 +184,7 @@ export function mountArcade(root: HTMLElement) {
     connectCabinet(undefined, auto);
     cover.hidden = false;
     guide.hidden = true;
-    status.textContent = '加载街机内核中';
+    status.textContent = '加载模拟器内核中';
     const send = playerInPreparation ?? openPlayer();
     send({ type: 'arcade-load', rom, system });
     timer = setTimeout(() => fail('启动超时，可以重试。', 'emulator_timeout'), 45000);

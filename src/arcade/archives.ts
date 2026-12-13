@@ -10,6 +10,13 @@ const program = {
   '232-v3.v3': 0x400000,
 };
 const neoGeoBios = { 'sp-s3.sp1': 0x20000, 'sm1.sm1': 0x20000, 'sfix.sfix': 0x20000, '000-lo.lo': 0x20000 };
+const neoGeoArchive = { name: 'neogeo.zip', label: 'BIOS', maxMB: 16, members: neoGeoBios, missing: '兼容的 Neo Geo MVS BIOS 文件' } as const;
+
+const metalSlug = {
+  '201-p1.p1': 0x200000, '201-s1.s1': 0x20000, '201-m1.m1': 0x20000,
+  '201-c1.c1': 0x400000, '201-c2.c2': 0x400000, '201-c3.c3': 0x400000, '201-c4.c4': 0x400000,
+  '201-v1.v1': 0x400000, '201-v2.v2': 0x400000,
+};
 
 // Capcom CPS-1 parent set (World 930201), from FBNeo's d_cps1.cpp.
 const dinoProgram = {
@@ -40,13 +47,20 @@ export type ArcadeArchive = {
 export const arcadeArchives: Record<ArcadeGameId, { game: ArcadeArchive; bios?: ArcadeArchive }> = {
   kof97: {
     game: { name: 'kof97.zip', label: '游戏', maxMB: 64, members: program, missing: '原版 MVS（NGM-2320）所需的游戏文件' },
-    bios: { name: 'neogeo.zip', label: 'BIOS', maxMB: 16, members: neoGeoBios, missing: '兼容的 Neo Geo MVS BIOS 文件' },
+    bios: neoGeoArchive,
   },
   dino: {
     game: { name: 'dino.zip', label: '游戏', maxMB: 16, members: dinoProgram, missing: '街机原版（World 930201）所需的游戏文件' },
   },
   wofa: {
     game: { name: 'wofa.zip', label: '游戏', maxMB: 16, members: wofaProgram, missing: '街机亚洲版（Asia 921005）所需的游戏文件' },
+  },
+  mslug: {
+    game: { name: 'mslug.zip', label: '游戏', maxMB: 24, members: metalSlug, missing: '初代原版（NGM-2010）所需的游戏文件' },
+    bios: neoGeoArchive,
+  },
+  dkc: {
+    game: { name: 'dkc.zip', label: '游戏', maxMB: 8, members: { 'super donkey kong (japan).sfc': 0x400000 }, missing: '超级大金刚日版卡带' },
   },
 };
 

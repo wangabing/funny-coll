@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { arcadeArchives } from '../../src/arcade/archives';
-import { contra, games, mario, pal } from '../../src/data/games';
+import { arcadeGames, type ArcadeGameId } from '../../src/arcade/cabinet';
+import { games, nesGames, pal } from '../../src/data/games';
 
 const arcadeAssets = [
   ['kof97', 'KOF97_PUBLISH_ASSET_DIR'],
@@ -15,14 +16,14 @@ test.describe('published Pages artifact', () => {
     test(`published route and resources for ${game.title}`, async ({ page, request, baseURL }) => {
       const url = (path: string) => new URL(path, baseURL!).href;
       const arcade = arcadeAssets.find(([slug]) => slug === game.slug);
-      const archives = arcade && arcadeArchives[arcade[0]];
+      const archives = Object.hasOwn(arcadeGames, game.slug) ? arcadeArchives[game.slug as ArcadeGameId] : undefined;
       const cover = arcade ? `games/${game.slug}/classic-cover.jpg` : game.cover;
       const resources = [cover];
-      if (arcade && archives) {
+      if (archives) {
         resources.push(`games/${game.slug}/${archives.game.name}`);
         if (archives.bios) resources.push(`games/${game.slug}/${archives.bios.name}`);
       }
-      const nes = [contra, mario].find(entry => entry.slug === game.slug);
+      const nes = Object.values(nesGames).find(entry => entry.slug === game.slug);
       if (nes) resources.push(nes.cartridge);
       if (game.slug === pal.slug) resources.push('games/pal/dos.zip');
 

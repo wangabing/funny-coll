@@ -2,7 +2,7 @@
 import Site from '../layouts/Site.astro';
 import Icon from './Icon.astro';
 import { arcadeAssetDir, arcadeAssets, arcadeVersions, gameCover } from '../arcade/asset-config';
-import { arcadeCore, arcadeEngine, arcadeGames, arcadeKeys, type ArcadeGameId } from '../arcade/cabinet';
+import { cabinetCore, cabinetCoreName, arcadeEngine, arcadeGames, arcadeKeys, type ArcadeGameId } from '../arcade/cabinet';
 import { arcadeArchives } from '../arcade/archives';
 import '../styles/arcade.css';
 
@@ -13,10 +13,11 @@ const game = arcadeGames[id];
 const directory = arcadeAssetDir(id);
 const cover = gameCover(id, game.cover);
 const archives = arcadeArchives[id];
+const consoleGame = cabinetCoreName(id) !== 'fbneo';
 ---
 <Site title={game.title + " | 有趣网站合集"}>
   <main class="arcade shell" data-arcade data-game={id} data-player={base + id + '/player/'} data-assets={directory ? base + arcadeAssets(id) : undefined}
-    data-core={directory ? base + arcadeEngine + 'cores/' + arcadeCore : undefined} data-versions={directory ? JSON.stringify(arcadeVersions(id, directory)) : undefined}>
+    data-core={directory ? base + arcadeEngine + 'cores/' + cabinetCore(id) : undefined} data-versions={directory ? JSON.stringify(arcadeVersions(id, directory)) : undefined}>
     <header class="arcade-header">
       <a class="arcade-back" href={base} title="返回合集" aria-label="返回合集"><Icon name="back" /></a>
       <div><h1>{game.title}</h1><p>{game.subtitle}</p></div>
@@ -24,7 +25,7 @@ const archives = arcadeArchives[id];
     </header>
     <div class="arcade-cabinet" data-cabinet>
       <div class="arcade-monitor">
-        <div class="arcade-screen" data-arcade-screen aria-label="街机画面">
+        <div class="arcade-screen" data-arcade-screen aria-label={consoleGame ? '主机画面' : '街机画面'}>
           <img src={base + cover} alt="" width="416" height="234" data-arcade-cover />
         </div>
         <div class="arcade-monitor-foot">
@@ -33,8 +34,8 @@ const archives = arcadeArchives[id];
           <span>{game.year} / {game.board}</span>
         </div>
       </div>
-      <fieldset class="arcade-deck" aria-label="街机控制" disabled hidden={!directory} data-arcade-deck>
-        <div class="arcade-tools" aria-label="街机工具" role="group">
+      <fieldset class="arcade-deck" aria-label={consoleGame ? '主机手柄' : '街机控制'} disabled hidden={!directory} data-arcade-deck>
+        <div class="arcade-tools" aria-label="模拟器工具" role="group">
           <button type="button" data-tool="pause" title="暂停" aria-label="暂停"><Icon name="pause" /><Icon name="play" hidden={true} /></button>
           <button type="button" data-tool="sound" title="声音" aria-label="声音" aria-pressed="false"><Icon name="sound" hidden={true} /><Icon name="muted" /></button>
           <button type="button" data-tool="reset" title="重新启动游戏" aria-label="重新启动游戏"><Icon name="reset" /></button>
@@ -53,7 +54,7 @@ const archives = arcadeArchives[id];
           </div>
         </div>
         <div class="arcade-commands">
-          <button type="button" data-input="2"><Icon name="coin" />投币</button>
+          <button type="button" data-input="2">{consoleGame ? '选择' : <><Icon name="coin" />投币</>}</button>
           <button type="button" data-input="3"><Icon name="play" />开始游戏</button>
         </div>
       </fieldset>
@@ -77,8 +78,10 @@ const archives = arcadeArchives[id];
       </dialog>
     </div>
     <details class="arcade-guide" hidden data-arcade-guide>
-      <summary>先投币，再开始。用方向选人，按{game.actions[0].label}确认。</summary>
-      <p>键盘投币 <kbd data-guide-key="2"></kbd>，开始 <kbd data-guide-key="3"></kbd>，选人用方向键（<kbd data-guide-key="6"></kbd> / <kbd data-guide-key="7"></kbd>），确认 <kbd data-guide-key="0"></kbd>。</p>
+      {consoleGame || id === 'mslug' ? <><summary>开局提示</summary><p><slot /></p></> : <>
+        <summary>先投币，再开始。用方向选人，按{game.actions[0].label}确认。</summary>
+        <p>键盘投币 <kbd data-guide-key="2"></kbd>，开始 <kbd data-guide-key="3"></kbd>，选人用方向键（<kbd data-guide-key="6"></kbd> / <kbd data-guide-key="7"></kbd>），确认 <kbd data-guide-key="0"></kbd>。</p>
+      </>}
     </details>
     <form class="arcade-launch" hidden={Boolean(directory)} data-arcade-form>
       <label><span>游戏 <code>{archives.game.name}</code></span><input name="game" type="file" accept=".zip" required /></label>

@@ -363,3 +363,56 @@ test('Mario opens the original cartridge and runs and jumps in World 1-1', async
   expect(jumping.x).toBeGreaterThan(running.x + 12);
   expect(jumping.y).toBeLessThan(running.y - 25);
 });
+
+test('NES keeps display controls next to the screen and key settings next to the controller', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('./mario/');
+  await expect(page.getByRole('status')).toHaveText('运行中');
+  const display = page.getByRole('group', { name: '画面控制' });
+  await expect(display.getByRole('group', { name: '游戏画面大小' })).toBeVisible();
+  await expect(display.getByRole('button', { name: '全屏', exact: true })).toBeVisible();
+  const start = await page.getByRole('img', { name: '红白机游戏画面' }).boundingBox();
+  const view = await display.boundingBox();
+  const settings = await page.getByRole('button', { name: '按键设置' }).boundingBox();
+  const controller = await page.getByRole('group', { name: '一号手柄' }).boundingBox();
+  expect(start!.y + start!.height).toBeLessThan(view!.y);
+  expect(view!.y + view!.height).toBeLessThan(settings!.y);
+  expect(controller!.y - settings!.y - settings!.height).toBeLessThanOrEqual(12);
+  await expect(page.getByRole('group', { name: '一号手柄' })).toBeInViewport({ ratio: 1 });
+});
+
+for (const [slug, title, cartridge, action, playTime] of [
+  ['tank', '坦克大战 红白机动作', 'battle-city.nes', 'B', 4500],
+  ['island', '冒险岛 平台跳跃', 'adventure-island.nes', 'A', 4500],
+] as const) {
+  test(`${slug} enters the original first stage and receives movement and action input`, async ({ page }) => {
+    await page.clock.install({ time: 0 });
+    await page.clock.pauseAt(1000);
+    await page.goto('./');
+    const ready = page.waitForResponse(response => response.url().endsWith('/' + cartridge));
+    await page.getByRole('link', { name: title }).click();
+    expect((await ready).ok()).toBe(true);
+    await expect(page.getByRole('status')).toHaveText('运行中');
+    await page.clock.runFor(6000);
+    const canvas = page.locator('canvas');
+    const titlePixels = await pixels(canvas);
+    expect([titlePixels.width, titlePixels.height]).toEqual([256, 240]);
+    await page.getByRole('button', { name: 'START', exact: true }).click();
+    if (slug === 'tank') {
+      await page.clock.runFor(2500);
+      await page.getByRole('button', { name: 'START', exact: true }).click();
+    }
+    await page.clock.runFor(playTime);
+    const stage = await pixels(canvas);
+    expect(stage.colors).toBeGreaterThan(slug === 'tank' ? 9 : 12);
+    expect(stage.hash).not.toBe(titlePixels.hash);
+    await page.keyboard.down('ArrowRight');
+    const code = action === 'B' ? 'KeyX' : 'KeyZ';
+    await page.keyboard.down(code);
+    await expect(page.getByRole('button', { name: action, exact: true })).toHaveAttribute('data-held', '');
+    await page.clock.runFor(400);
+    expect((await pixels(canvas)).hash).not.toBe(stage.hash);
+    await page.keyboard.up(code);
+    await page.keyboard.up('ArrowRight');
+  });
+}
