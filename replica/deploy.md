@@ -1,5 +1,9 @@
 # GitHub Pages 部署记录
 
+## 2026-12-13 NES 设置按钮改为同排
+
+- `fdb9ad6` 已部署。9 项单测通过，两条路径各 14 项 NES 浏览器测试通过。正式站 320×568 触屏模拟验证四款 NES 游戏的六键同排和大画面，魂斗罗、马里奥还通过全屏、静音和按键设置操作。[发布任务](https://github.com/wangabing/funny-coll/actions/runs/49070408640)
+
 ## 2026-12-13 四款经典游戏与 NES 工具布局上线
 
 - `9ba27a0` 通过 Pages 双路径检查、正式构建和部署。预检 9 项单测、双路径各 46 项浏览器回归及 16 项发布资源检查通过。[发布任务](https://github.com/wangabing/funny-coll/actions/runs/49065965835)
