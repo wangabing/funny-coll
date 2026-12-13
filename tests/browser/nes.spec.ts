@@ -364,7 +364,7 @@ test('Mario opens the original cartridge and runs and jumps in World 1-1', async
   expect(jumping.y).toBeLessThan(running.y - 25);
 });
 
-test('NES keeps all nine simulator buttons in one row', async ({ page }) => {
+test('NES adapts the toolbar to the available space without shrinking buttons', async ({ page }) => {
   await page.goto('./mario/');
   await expect(page.getByRole('status')).toHaveText('运行中');
   const toolbar = page.getByRole('group', { name: '模拟器设置' });
@@ -372,7 +372,12 @@ test('NES keeps all nine simulator buttons in one row', async ({ page }) => {
   await expect(toolbar.getByRole('button')).toHaveCount(names.length);
   const controller = page.getByRole('group', { name: '一号手柄' });
   const screen = page.getByRole('img', { name: '红白机游戏画面' });
-  for (const viewport of [{ width: 1366, height: 900 }, { width: 320, height: 568 }, { width: 664, height: 390 }]) {
+  for (const { viewport, compact } of [
+    { viewport: { width: 1366, height: 900 }, compact: false },
+    { viewport: { width: 320, height: 568 }, compact: true },
+    { viewport: { width: 390, height: 844 }, compact: true },
+    { viewport: { width: 664, height: 390 }, compact: true },
+  ]) {
     await page.setViewportSize(viewport);
     await toolbar.getByRole('button', { name: '大画面' }).click();
     const row = (await toolbar.boundingBox())!;
@@ -389,12 +394,13 @@ test('NES keeps all nine simulator buttons in one row', async ({ page }) => {
       await expect(button).toBeInViewport({ ratio: 1 });
       return (await button.boundingBox())!;
     }));
+    if (compact) expect(boxes[3].y).toBeGreaterThan(boxes[0].y + boxes[0].height);
     for (const [index, box] of boxes.entries()) {
-      expect(box.y).toBe(boxes[0].y);
-      expect(box.height).toBeGreaterThanOrEqual(44);
-      expect(box.width).toBeGreaterThanOrEqual(viewport.width >= 1000 ? 44 : 28);
-      expect(box.width).toBeCloseTo(boxes[0].width, 1);
-      if (index) expect(box.x).toBeGreaterThanOrEqual(boxes[index - 1].x + boxes[index - 1].width);
+      expect(box.y).toBe(boxes[compact && index >= 3 ? 3 : 0].y);
+      expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+      if (index && !(compact && index === 3)) {
+        expect(box.x).toBeGreaterThanOrEqual(boxes[index - 1].x + boxes[index - 1].width);
+      }
     }
     await expect(controller).toBeInViewport({ ratio: 1 });
   }

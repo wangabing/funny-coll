@@ -98,12 +98,12 @@ body:has(.nes-console[data-expanded]) { overflow: hidden; }
 .nes-notice p { flex-basis: 100%; }
 .nes-notice button { color: var(--nes-ink); padding-inline: 9px; }
 .nes-cartridge {
+  grid-area: cartridge;
   display: flex;
   align-items: center;
   gap: 7px;
   min-height: 24px;
   min-width: 0;
-  margin-top: 8px;
   font-size: var(--type-sm);
 }
 [data-cart] { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 650; }
@@ -117,21 +117,21 @@ body:has(.nes-console[data-expanded]) { overflow: hidden; }
   box-shadow: 0 0 0 2px #aaa7a0;
 }
 [data-phase="playing"] .nes-light { background: #bf1536; box-shadow: 0 0 0 2px #aaa7a0, 0 0 7px #db355d; }
-.nes-toolbar {
+.nes-toolbar { container-type: inline-size; margin-top: 8px; }
+.nes-tools {
   display: grid;
-  grid-template-columns: repeat(9, minmax(0, var(--layout-target)));
-  justify-content: end;
-  gap: 3px;
-  margin-top: 5px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "cartridge cartridge" "cartridge-tools player-tools";
+  align-items: center;
+  gap: 5px 6px;
 }
-.nes-toolbar .nes-tool { width: 100%; min-width: 0; }
-.nes-sizes {
-  grid-column: span 3;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: inherit;
-}
+.nes-cartridge-tools { grid-area: cartridge-tools; }
+.nes-player-tools { grid-area: player-tools; justify-self: end; }
+.nes-cartridge-tools, .nes-player-tools, .nes-sizes { display: flex; gap: 3px; }
 .nes-sizes button { font-size: var(--type-sm); }
+@container (width < 423px) {
+  .nes-tools { grid-template-areas: "cartridge cartridge-tools" "player-tools player-tools"; }
+}
 .nes-controls {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -248,17 +248,16 @@ body:has(.nes-console[data-expanded]) { overflow: hidden; }
     --nes-height-budget: 103px;
     display: grid;
     grid-template-columns: minmax(0, 1fr) 310px;
-    grid-template-rows: auto min-content min-content min-content min-content;
+    grid-template-rows: auto min-content min-content min-content;
     align-items: start;
     gap: 8px 12px;
     max-width: 900px;
   }
   .nes-header { grid-column: 1 / -1; margin: 0; }
-  .nes-display { grid-area: 2 / 1 / span 4; }
-  .nes-cartridge { grid-area: 2 / 2; margin: 0; }
-  .nes-toolbar { grid-area: 3 / 2; margin: 0; }
-  .nes-controls { grid-area: 4 / 2; margin: 0; }
-  .nes-guide { grid-area: 5 / 2; margin: 0; }
+  .nes-display { grid-area: 2 / 1 / span 3; }
+  .nes-toolbar { grid-area: 2 / 2; margin: 0; }
+  .nes-controls { grid-area: 3 / 2; margin: 0; }
+  .nes-guide { grid-area: 4 / 2; margin: 0; }
   .nes-system { grid-template-columns: auto; }
   .nes-actions .nes-key { min-width: var(--layout-target); }
 }
