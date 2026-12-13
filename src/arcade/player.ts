@@ -1,7 +1,19 @@
 import { arcadeEmulatorScript, type CabinetWindow, type VideoMode } from './cabinet';
 
+type SaveFileSystem = {
+  writeFile(path: string, bytes: Uint8Array): void;
+  syncfs(populate: boolean, callback: (error: unknown) => void): void;
+};
 type ArcadeFrameWindow = CabinetWindow & { EJS_emulator?: {
-  gameManager?: { getFrameNum(): number; simulateInput(player: number, id: number, value: number): void; restart(): void };
+  gameManager?: {
+    getFrameNum(): number;
+    simulateInput(player: number, id: number, value: number): void;
+    restart(): void;
+    getSaveFile(): Uint8Array<ArrayBuffer> | null;
+    getSaveFilePath(): string;
+    loadSaveFiles(): void;
+    FS: SaveFileSystem;
+  };
   play(): void;
   pause(): void;
   setVolume(volume: number): void;
@@ -77,6 +89,9 @@ export function mountArcadePlayer(host: HTMLElement) {
         for (let i = 0; i < 20 && !finished; i++) {
           await new Promise(resolve => setTimeout(resolve, 250));
           if (!finished && engine && manager && manager.getFrameNum() > initial) {
+            const syncSaves = () => new Promise<void>((resolve, reject) => {
+              manager.FS.syncfs(false, error => error ? reject(error) : resolve());
+            });
             scope.arcadeCabinet = {
               input: (id, down) => manager.simulateInput(0, id, Number(down)),
               pause: paused => paused ? engine.pause() : engine.play(),
@@ -87,6 +102,24 @@ export function mountArcadePlayer(host: HTMLElement) {
               video: mode => { host.dataset.video = mode; engine.enableShader(shaders[mode]); },
               reset: () => { manager.restart(); engine.play(); },
             };
+            if (host.hasAttribute('data-saves')) {
+              scope.arcadeCabinet.save = async () => {
+                const bytes = manager.getSaveFile();
+                if (!bytes?.length) throw Error('没有可下载的存档。请先在游戏内保存。');
+                await syncSaves();
+                return bytes;
+              };
+              scope.arcadeCabinet.restore = async bytes => {
+                const current = manager.getSaveFile();
+                if (!current?.length || bytes.length !== current.length) throw Error('存档大小与这张卡带不符。');
+                manager.FS.writeFile(manager.getSaveFilePath(), bytes);
+                manager.loadSaveFiles();
+                await syncSaves();
+              };
+              document.addEventListener('visibilitychange', () => {
+                if (document.hidden) manager.getSaveFile();
+              });
+            }
             return finish('arcade-started');
           }
         }

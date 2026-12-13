@@ -1,0 +1,44 @@
+import { expect, test } from '@playwright/test';
+import { chronoTrigger, finalFantasy6, jinyong } from '../../src/data/games';
+
+test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+test('the original DOS RPG recovers from a failed download and draws the game', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('link', { name: new RegExp(jinyong.title) }).tap();
+  const start = page.getByRole('button', { name: '开始游戏' });
+  const archive = '**/games/jinyong/dos.zip';
+  await page.route(archive, route => route.abort(), { times: 1 });
+  await start.tap();
+  await expect(page.getByRole('status').first()).toHaveText('加载失败，请重试。');
+  await start.tap();
+  await expect(page.getByRole('status').first()).toHaveText('运行中', { timeout: 25000 });
+
+  await expect.poll(() => page.locator('canvas').evaluate(canvas => {
+    const context = canvas.getContext('2d')!;
+    const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+    return pixels.some((byte, index) => index % 4 < 3 && byte > 30);
+  })).toBe(true);
+  await expect(page.getByRole('button', { name: '确认', exact: true })).toBeEnabled();
+  await page.getByText('注音键盘与属性', { exact: true }).tap();
+  await expect(page.getByRole('button', { name: 'ㄒ', exact: true })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Y 接受', exact: true })).toBeEnabled();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
+for (const game of [chronoTrigger, finalFantasy6]) {
+  test(`SFC RPG ${game.title} boots the original cartridge and offers a separate save export`, async ({ page }) => {
+    await page.goto('./');
+    await page.getByRole('link', { name: new RegExp(game.title) }).tap();
+    await expect(page.getByRole('status')).toHaveText('运行中', { timeout: 25000 });
+    await expect(page.frameLocator('iframe').locator('canvas')).toBeVisible();
+    await expect(page.getByRole('button', { name: '按键 A', exact: true })).toBeEnabled();
+    await page.getByText('存档与恢复', { exact: true }).tap();
+    const download = page.waitForEvent('download');
+    await page.getByRole('button', { name: '下载存档' }).tap();
+    expect((await download).suggestedFilename()).toBe(`${game.slug}-jp.srm`);
+    await expect(page.locator('[data-save-status]')).toHaveText('存档已保存在浏览器。');
+    await page.getByRole('link', { name: '返回合集' }).tap();
+    await expect(page.getByRole('heading', { name: '有趣网站合集' })).toBeVisible();
+  });
+}

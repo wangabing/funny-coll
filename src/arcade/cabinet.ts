@@ -1,4 +1,4 @@
-import { dino, dkc, kof97, mslug, wofa } from '../data/games';
+import { chronoTrigger, dino, dkc, finalFantasy6, kof97, mslug, wofa } from '../data/games';
 
 export const arcadeEngine = 'arcade/4.2.3/';
 export const arcadeCore = 'fbneo-legacy-wasm.data';
@@ -20,6 +20,15 @@ const consoleCommands = [
 const attackAndJump = [
   { id: 0, label: '攻击', name: '攻击', code: 'KeyX' },
   { id: 8, label: '跳跃', name: '跳跃', code: 'KeyZ' },
+] as const;
+
+const snesActions = [
+  { id: 10, label: 'L', name: '按键 L', code: 'KeyQ' },
+  { id: 11, label: 'R', name: '按键 R', code: 'KeyW' },
+  { id: 9, label: 'X', name: '按键 X', code: 'KeyS' },
+  { id: 1, label: 'Y', name: '按键 Y', code: 'KeyX' },
+  { id: 8, label: 'A', name: '按键 A', code: 'KeyA' },
+  { id: 0, label: 'B', name: '按键 B', code: 'KeyZ' },
 ] as const;
 
 export const arcadeGames = {
@@ -48,19 +57,21 @@ export const arcadeGames = {
   },
   dkc: {
     ...dkc, subtitle: 'SUPER DONKEY KONG', platform: 'SUPER FAMICOM', board: 'SFC', year: 1994,
-    actions: [
-      { id: 10, label: 'L', name: '按键 L', code: 'KeyQ' },
-      { id: 11, label: 'R', name: '按键 R', code: 'KeyW' },
-      { id: 9, label: 'X', name: '按键 X', code: 'KeyS' },
-      { id: 1, label: 'Y', name: '按键 Y', code: 'KeyX' },
-      { id: 8, label: 'A', name: '按键 A', code: 'KeyA' },
-      { id: 0, label: 'B', name: '按键 B', code: 'KeyZ' },
-    ],
+    actions: snesActions,
+  },
+  'chrono-trigger': {
+    ...chronoTrigger, subtitle: 'CHRONO TRIGGER · 日版', platform: 'SUPER FAMICOM', board: 'SFC', year: 1995,
+    actions: snesActions,
+  },
+  'final-fantasy-6': {
+    ...finalFantasy6, subtitle: 'FINAL FANTASY VI · 日版', platform: 'SUPER FAMICOM', board: 'SFC', year: 1994,
+    actions: snesActions,
   },
 } as const;
 
 export type ArcadeGameId = keyof typeof arcadeGames;
-export const cabinetCoreName = (id: ArcadeGameId) => id === 'dkc' ? 'snes9x' : 'fbneo';
+export const cabinetHasSaves = (id: ArcadeGameId) => id === 'chrono-trigger' || id === 'final-fantasy-6';
+export const cabinetCoreName = (id: ArcadeGameId) => arcadeGames[id].board === 'SFC' ? 'snes9x' : 'fbneo';
 export const cabinetCommands = (id: ArcadeGameId) => cabinetCoreName(id) === 'fbneo' ? arcadeCommands : consoleCommands;
 export const arcadeKeys = (id: ArcadeGameId) => [...directions, ...arcadeGames[id].actions, ...cabinetCommands(id)];
 export const cabinetCore = (id: ArcadeGameId) => cabinetCoreName(id) + '-legacy-wasm.data';
@@ -73,6 +84,8 @@ export type Cabinet = {
   sound(volume: number, unlock?: boolean): void;
   video(mode: VideoMode): void;
   reset(): void;
+  save?(): Promise<Uint8Array<ArrayBuffer>>;
+  restore?(bytes: Uint8Array<ArrayBuffer>): Promise<void>;
 };
 
 export type CabinetWindow = Window & { arcadeCabinet?: Cabinet };

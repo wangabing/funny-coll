@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { cabinetCore, arcadeEngine, arcadeGames, type ArcadeGameId } from './cabinet';
+import { cabinetCore, cabinetCoreName, arcadeEngine, arcadeGames, type ArcadeGameId } from './cabinet';
 import { arcadeArchives } from './archives';
 
 export const arcadeAssets = (id: ArcadeGameId) => `games/${id}/`;
@@ -20,7 +20,7 @@ export function arcadeAssetDir(id: ArcadeGameId) {
   const prefix = id.toUpperCase();
   const publish = process.env[`${prefix}_PUBLISH_ASSET_DIR`];
   const released = resolve('release-assets', id);
-  if (id === 'dkc' || id === 'mslug') return publish ?? released;
+  if (cabinetCoreName(id) === 'snes9x' || id === 'mslug') return publish ?? released;
   if (!import.meta.env.DEV) return publish;
 
   const configured = process.env[`${prefix}_LOCAL_ASSET_DIR`] ?? publish;

@@ -10,8 +10,9 @@ interface Props {
   setupCopy: string;
   bindings: readonly PlayerBinding[];
   resolution: readonly [width: number, height: number];
+  bundledOnly?: boolean;
 }
-const { title, cover, back, setupCopy, bindings, resolution } = Astro.props;
+const { title, cover, back, setupCopy, bindings, resolution, bundledOnly = false } = Astro.props;
 const directions = bindings.filter(binding => binding.direction);
 const actions = bindings.filter(binding => !binding.direction);
 ---
@@ -34,10 +35,10 @@ const actions = bindings.filter(binding => !binding.direction);
           <div class="pc-setup-panel">
             <p id="pc-setup-help">{setupCopy}</p>
             <button class="pc-primary" type="button" data-pc-launch disabled><Icon name="play" />开始游戏</button>
-            <label class="pc-file">
+            {!bundledOnly && <label class="pc-file">
               导入原作 ZIP
               <input data-pc-file type="file" accept=".zip,application/zip" aria-label="原作资源 ZIP" aria-describedby="pc-setup-help" disabled />
-            </label>
+            </label>}
             <noscript><p>请启用 JavaScript 使用播放器。</p></noscript>
           </div>
         </section>
@@ -63,6 +64,7 @@ const actions = bindings.filter(binding => !binding.direction);
         </div>
       </fieldset>
       <div class="pc-tools">
+        <slot name="tools" />
         <button type="button" data-pc-saves disabled><Icon name="download" />下载存档</button>
         <button type="button" data-pc-restart hidden><Icon name="reset" />返回启动页</button>
       </div>

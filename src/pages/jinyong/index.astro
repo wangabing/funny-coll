@@ -1,0 +1,57 @@
+---
+import Site from '../../layouts/Site.astro';
+import PcGamePlayer from '../../components/PcGamePlayer.astro';
+import { jinyong } from '../../data/games';
+import { jinyongBindings, zhuyinKeys } from '../../dos/jinyong';
+
+const base = import.meta.env.BASE_URL;
+---
+<Site title={jinyong.title + ' | 有趣网站合集'}>
+  <div data-jinyong data-engine={base + 'dos/8.5.4/'} data-archive={base + 'games/jinyong/dos.zip'}>
+    <PcGamePlayer title={jinyong.title} cover={base + jinyong.cover} back={base} setupCopy="1996 年繁体中文 DOS 版"
+      bindings={jinyongBindings} resolution={[320, 200]} bundledOnly>
+      <button type="button" slot="tools" data-dos-mute aria-pressed="false" disabled>静音</button>
+      <Fragment slot="guide">
+        <details>
+          <summary>开局提示</summary>
+          <ol>
+            <li>片头按确认跳过。看到原作标题后，选「重新開始」。</li>
+            <li>看到「請輸入姓名」时，展开下方的注音键盘。输入 ㄒ、ㄧ、ㄠ、ˇ，再选候选 1，即可输入「小」。按确认提交姓名。</li>
+            <li>出现属性时按 Y 接受，按 N 重掷。进竹屋后，用确认接着看主角对白，等头像和对话框收起再移动。桌子右侧红布台上的物件可以调查。</li>
+          </ol>
+        </details>
+        <details>
+          <summary>注音键盘与属性</summary>
+          <fieldset class="dos-keys" aria-label="原作注音和候选键" data-dos-keys disabled>
+            <div>{zhuyinKeys.map(([label, key]) => <button type="button" data-dos-key={key}>{label}</button>)}</div>
+            <div>{Array.from({ length: 9 }, (_, index) => <button type="button" data-dos-key={49 + index}>{index + 1}</button>)}</div>
+            <div>
+              <button type="button" data-dos-key="32">一声 / 空格</button>
+              <button type="button" data-dos-key="259">退格</button>
+              <button type="button" data-dos-key="257">提交姓名</button>
+              <button type="button" data-dos-key="89">Y 接受</button>
+              <button type="button" data-dos-key="78">N 重掷</button>
+            </div>
+          </fieldset>
+        </details>
+        <details>
+          <summary>存档与恢复</summary>
+          <p>先在原作菜单里保存，等页面提示进度已写入浏览器，再离开游戏。下次从原作标题选「載入進度」。</p>
+          <p>可点「下载存档」备份。启动前可导入本站下载的存档 ZIP。</p>
+          <label class="pc-file">导入存档 <input type="file" accept=".zip,application/zip" data-dos-import disabled /></label>
+        </details>
+      </Fragment>
+    </PcGamePlayer>
+  </div>
+</Site>
+<script>
+  import { mountJinyong } from '../../dos/browser';
+  const root = document.querySelector<HTMLElement>('[data-jinyong]');
+  if (root) mountJinyong(root);
+</script>
+<style is:global>
+  [data-jinyong] canvas { touch-action: none; }
+  .dos-keys { margin: 8px 0 0; border: 0; padding: 0; min-width: 0; }
+  .dos-keys div { display: flex; flex-wrap: wrap; gap: 4px; margin-block: 6px; }
+  .dos-keys button { min-width: 44px; }
+</style>

@@ -1,5 +1,5 @@
 ---
-import { arcadeEmulatorScript, arcadeEngine, arcadeGames, cabinetCoreName, type ArcadeGameId } from '../arcade/cabinet';
+import { arcadeEmulatorScript, arcadeEngine, arcadeGames, cabinetCoreName, cabinetHasSaves, type ArcadeGameId } from '../arcade/cabinet';
 import { arcadeArchives } from '../arcade/archives';
 
 interface Props { id: ArcadeGameId }
@@ -27,7 +27,8 @@ const archives = arcadeArchives[id];
     </style>
   </head>
   <body>
-    <div id="arcade-player" data-engine={engine} data-core={cabinetCoreName(id)} data-archive={archives.game.name} data-bios={archives.bios ? '' : undefined}></div>
+    <div id="arcade-player" data-engine={engine} data-core={cabinetCoreName(id)} data-archive={archives.game.name} data-bios={archives.bios ? '' : undefined}
+      data-saves={cabinetHasSaves(id) ? '' : undefined}></div>
     <script>
       import { mountArcadePlayer } from '../arcade/player';
       const host = document.querySelector<HTMLElement>('#arcade-player');

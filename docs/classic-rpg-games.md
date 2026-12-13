@@ -41,3 +41,20 @@
 先接入《枫之舞》后，在同一次迭代用《轩辕剑贰》验证播放器和存档分界是否通用。为每款选定的原版记录地区、语言、修订、文件摘要和启动命令，用同一套入库资源覆盖开发、验收与上线。根路径与 `/funny-coll/` 子路径分别验证资源、重试、可操作时间、首次下载量、音频和刷新续玩，按实际开局地标写站内提示。手机在 320 px 竖屏、390 px 竖屏、横屏及 iPhone Safari、Android Chrome 真机检查控制和存档。第三方来源保留在本档。[Astro 配置](../astro.config.mjs) · [Pages 工作流](../.github/workflows/pages.yml) · [小站游戏体验技能](../.codex/skills/funny-coll-game-ux/SKILL.md)
 
 本轮验证到商店、编目与模拟器源码，以及三份 DOS ZIP 的实际下载、校验和启动配置。原作购买、目标流程实玩、安装文件比对与真机兼容性待后续验证。
+
+## 第 20 项接入与验收
+
+| 顺序 | 进度 | 实机结果与剩余条件 |
+| --- | --- | --- |
+| 1 | 枫之舞 DOS 样本待补验证图 | 用 js-dos 运行至原版着色验证。按 DOSBox 键码重测并检查鼠标，仍停在验证画面。发行商的 52 页合订说明书已取得，未找到匹配的着色图。后续需要对应光盘的验证卡，或核对可独立开局的再发行安装文件。[发行商手册](https://store.steampowered.com/manual/1508750) |
+| 2 | 轩辕剑贰 DOS 样本待补验证图 | 自动批处理进入原版着色验证。需要匹配的原版验证卡或可独立启动的发行版本。 |
+| 3 | 金庸群侠传 DOS 版已接入 | 实际运行繁体中文原程序。390×844 Chromium 用触屏进入标题、输入注音姓名、接受初始属性、进入竹屋并触发开场对白。画面、音频、触控和改键复用站内控件。原作存档写入和导入提供浏览器支持，连续存读流程待复验。[页面](../src/pages/jinyong/index.astro) · [浏览器实现](../src/dos/browser.ts) |
+| 4 | 时空之轮日版 SFC 已接入 | 日版原卡的 SHA-1 与 No-Intro 一致。实走原版战斗模式、命名和千年祭序章。原机语言为日文，站内提供中文提示。[站内页面](../src/pages/chrono-trigger/index.astro) · [卡带目录](https://yikm.cc/fcgame/24815/) |
+| 5 | 最终幻想 VI 日版 SFC 已接入 | 日版原卡的 SHA-1 与 No-Intro 一致。实走原版标题、新游戏和魔大戦序章，已显示纳尔谢实机画面。日文原机和中文开局提示。[站内页面](../src/pages/final-fantasy-6/index.astro) · [卡带目录](https://yikm.cc/fcgame/25053/) |
+| 6 | 天之痕 Windows 版待原作安装资源 | 已定位四碟编目及 Steam 发行。Boxedwine 26R1.0 Web 发行大小为 122,244,710 字节，两次下载后仅取得约 25 MiB。原作安装件与可完成首段的 Windows 网页环境仍待取得。 |
+| 7 | 轩辕剑叁 Windows 版待原作安装资源 | Steam 路线需要本体与 1999 DVD DLC。仍需可启动的安装目录或安装包，并在 Windows 网页环境验证威尼斯开局。 |
+| 8 | 秦殇 Windows 版待原作安装资源 | 中文试玩的原下载已关闭。仍需可启动的简中游戏目录或安装包，及支持目标图形接口的 Windows 网页环境。 |
+
+《金庸群侠传》直接使用调研时校验的 DOS ZIP。本机与发布包使用 js-dos v8.5.4 发行所带 emulators v8.5.3 DOSBox worker。发行 ZIP 的 SHA-256 为 `6cd8a379556ada7da8a6a49d3ba2fde1783ce3e481c1cd645e13ebc83419a5b8`。游戏 ZIP 约 24.9 MiB。《时空之轮》《最终幻想 VI》的英文卡带建议本轮改为已核实的 SFC 日版，卡带字节保留原样并打包为 ZIP。两款均使用已有 EmulatorJS 4.2.3 / Snes9x，回归分别导出 8,192 字节 SRAM。[js-dos 发行](https://github.com/caiiiycuk/js-dos/releases/tag/v8.5.4) · [DOS 内核固定源码](https://github.com/caiiiycuk/emulators/tree/e6f4e5449a5b17ae3ea0fdccfd453c8d299e9ea5) · [开源许可证](../public/dos/8.5.4/LICENSE)
+
+`pnpm exec playwright test tests/browser/classic-rpg.spec.ts` 复测三款游戏的触屏启动、DOS 下载重试及超任 SRAM 导出。用 `node scripts/verify-classic-rpg.mjs https://fun.xiaozhan.info/` 检查三款正式包摘要并从合集打开实机。原作后续剧情、首战、iOS 和 Android 真机待验。[浏览器回归](../tests/browser/classic-rpg.spec.ts) · [复测脚本](../scripts/verify-classic-rpg.mjs)

@@ -3,7 +3,7 @@ import Site from '../layouts/Site.astro';
 import Icon from './Icon.astro';
 import GameBackLink from './GameBackLink.astro';
 import { arcadeAssetDir, arcadeAssets, arcadeVersions, gameCover } from '../arcade/asset-config';
-import { cabinetCore, cabinetCoreName, arcadeEngine, arcadeGames, arcadeKeys, type ArcadeGameId } from '../arcade/cabinet';
+import { cabinetCore, cabinetCoreName, cabinetHasSaves, arcadeEngine, arcadeGames, arcadeKeys, type ArcadeGameId } from '../arcade/cabinet';
 import { arcadeArchives } from '../arcade/archives';
 import '../styles/arcade.css';
 
@@ -84,6 +84,13 @@ const consoleGame = cabinetCoreName(id) !== 'fbneo';
         <p>键盘投币 <kbd data-guide-key="2"></kbd>，开始 <kbd data-guide-key="3"></kbd>，选人用方向键（<kbd data-guide-key="6"></kbd> / <kbd data-guide-key="7"></kbd>），确认 <kbd data-guide-key="0"></kbd>。</p>
       </>}
     </details>
+    {cabinetHasSaves(id) && <details class="arcade-guide" data-arcade-saves hidden>
+      <summary>存档与恢复</summary>
+      <p>先在游戏里保存进度。离开前可点「下载存档」，同时把进度写入浏览器。恢复后，从标题菜单读取进度。</p>
+      <button type="button" data-save-download>下载存档</button>
+      <label>恢复存档 <input type="file" accept=".srm" data-save-import /></label>
+      <p aria-live="polite" data-save-status></p>
+    </details>}
     <form class="arcade-launch" hidden={Boolean(directory)} data-arcade-form>
       <label><span>游戏 <code>{archives.game.name}</code></span><input name="game" type="file" accept=".zip" required /></label>
       {archives.bios && <label><span>BIOS <code>{archives.bios.name}</code></span><input name="bios" type="file" accept=".zip" required /></label>}

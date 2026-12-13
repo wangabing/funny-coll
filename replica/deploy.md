@@ -1,5 +1,9 @@
 # GitHub Pages 部署记录
 
+## 2026-12-13 三款经典 RPG
+
+- 本轮发布《金庸群侠传》繁中 DOS 版、《时空之轮》和《最终幻想 VI》SFC 日版。子路径 54 项 Chromium 回归通过，根路径已有 51 项浏览器回归与新增 3 项专项回归通过，类型检查无诊断、单测 9 项通过。继续跟进发布和正式站启动。[接入验收](../docs/classic-rpg-games.md#第-20-项接入与验收) · [线上复测脚本](../scripts/verify-classic-rpg.mjs)
+
 ## 2026-12-13 愤怒的小鸟与植物大战僵尸上线
 
 - `5270509` 上线两款原作。正式站从合集首访时复现模块脚本下载完成前点「开始游戏」无响应。`9b5816d` 在事件就绪后开放启动，加入 PvZ 下载进度及两款游戏共用的返回箭头。两次 Pages 发布均通过。 [首版发布](https://github.com/wangabing/funny-coll/actions/runs/49084401724) · [更新发布](https://github.com/wangabing/funny-coll/actions/runs/49086303288)

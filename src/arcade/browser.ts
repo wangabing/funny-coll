@@ -73,6 +73,7 @@ export function mountArcade(root: HTMLElement) {
   const status = root.querySelector<HTMLElement>('[data-arcade-status]')!;
   const retry = root.querySelector<HTMLButtonElement>('[data-arcade-retry]')!;
   const guide = root.querySelector<HTMLDetailsElement>('[data-arcade-guide]')!;
+  const saveTools = root.querySelector<HTMLDetailsElement>('[data-arcade-saves]');
   const start = root.querySelector<HTMLButtonElement>('[data-arcade-start]')!;
   const game = form.querySelector<HTMLInputElement>('[name="game"]')!;
   const bios = form.querySelector<HTMLInputElement>('[name="bios"]');
@@ -99,6 +100,7 @@ export function mountArcade(root: HTMLElement) {
     frame = undefined;
     cover.hidden = false;
     guide.hidden = true;
+    if (saveTools) saveTools.hidden = true;
     form.hidden = false;
     retry.hidden = !assets;
     report(message);
@@ -129,6 +131,7 @@ export function mountArcade(root: HTMLElement) {
       connectCabinet(frame.contentWindow as CabinetWindow);
       cover.hidden = true;
       guide.hidden = false;
+      if (saveTools) saveTools.hidden = false;
       report('运行中');
       track('game_ready', { source });
     }
@@ -138,6 +141,40 @@ export function mountArcade(root: HTMLElement) {
       fail(`启动失败，请核对 ${names} 是否与 ${coreLabels[cabinetCoreName(id)]} 兼容。`, 'emulator');
     }
   });
+
+  if (saveTools) {
+    const download = saveTools.querySelector<HTMLButtonElement>('[data-save-download]')!;
+    const picker = saveTools.querySelector<HTMLInputElement>('[data-save-import]')!;
+    const notice = saveTools.querySelector<HTMLElement>('[data-save-status]')!;
+    async function withSave(action: () => Promise<void>) {
+      download.disabled = picker.disabled = true;
+      try { await action(); }
+      catch (error) { notice.textContent = error instanceof Error ? error.message : '无法使用浏览器存档。'; }
+      finally { download.disabled = picker.disabled = false; }
+    }
+    const cabinet = () => (frame?.contentWindow as CabinetWindow | undefined)?.arcadeCabinet;
+    download.addEventListener('click', () => void withSave(async () => {
+      const bytes = await cabinet()?.save?.();
+      if (!bytes) return;
+      const url = URL.createObjectURL(new Blob([bytes]));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${id}-jp.srm`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      notice.textContent = '存档已保存在浏览器。';
+    }));
+    picker.addEventListener('change', () => {
+      const file = picker.files?.[0];
+      picker.value = '';
+      if (!file) return;
+      void withSave(async () => {
+        if (file.name !== `${id}-jp.srm` || file.size > 128 * 1024) throw Error('请选择这款游戏导出的存档。');
+        await cabinet()?.restore?.(new Uint8Array(await file.arrayBuffer()));
+        notice.textContent = '已恢复。请在原作标题菜单读取进度。';
+      });
+    });
+  }
 
   async function launch(load: (controller: AbortController) => Promise<[File, File?]>, auto: boolean) {
     if (active) return;

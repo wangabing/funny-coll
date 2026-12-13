@@ -65,7 +65,19 @@ export const pvz = {
   slug: 'pvz', title: '植物大战僵尸', category: '经典塔防', cover: 'games/pvz/cover.webp',
 } as const;
 
-export const games: ReadonlyArray<{ slug: string; title: string; category: string; cover: string }> = [
+export const jinyong = {
+  slug: 'jinyong', title: '金庸群侠传', category: '经典角色扮演', cover: 'games/jinyong/cover.webp',
+} as const;
+
+export const chronoTrigger = {
+  slug: 'chrono-trigger', title: '时空之轮', category: '经典角色扮演', cover: 'games/chrono-trigger/cover.webp',
+} as const;
+
+export const finalFantasy6 = {
+  slug: 'final-fantasy-6', title: '最终幻想 VI', category: '经典角色扮演', cover: 'games/final-fantasy-6/cover.webp',
+} as const;
+
+export const games = [
   { slug: 'tetris', title: '俄罗斯方块', category: '经典小游戏', cover: 'tetris-cover.svg' },
   contra,
   mario,
@@ -80,4 +92,7 @@ export const games: ReadonlyArray<{ slug: string; title: string; category: strin
   dd2,
   angryBirds,
   pvz,
-];
+  jinyong,
+  chronoTrigger,
+  finalFantasy6,
+] as const;
