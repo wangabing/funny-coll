@@ -1,5 +1,11 @@
 # GitHub Pages 部署记录
 
+## 2026-12-13 超级马里奥、魂斗罗与仙剑 DOS 上线
+
+- `abed564` 通过两种路径检查、正式产物构建和 Pages 部署。部署预检中根路径和 `/funny-coll/` 各 41 项浏览器回归通过，子路径配置正式资源后 12 项发布检查通过。[发布任务](https://github.com/wangabing/funny-coll/actions/runs/49059200976)
+- 390×844 Chromium 从合集进入马里奥 1-1，用双指组合右移与跳跃，经 START 进入魂斗罗丛林并检查按键设置，进入仙剑的 DOS 开场。两个 NES 卡带及仙剑 DOS ZIP 均返回 HTTP 200，内容与入库文件一致。[正式合集](https://fun.xiaozhan.info/)
+- 马里奥 1-1 在 Chromium 151 采样 8 秒，提交 481 帧，60.12 帧/秒，P95 帧间隔 18.7 毫秒。375 段 PCM 的绝对峰值为 0.2693，采样中没有大于 2 毫秒的排程间隙。[复测脚本](../scripts/measure-nes.mjs)
+
 ## 2026-12-12 原创短局与精选网页上线
 
 - [提交 `423ae3b`](https://github.com/wangabing/funny-coll/commit/423ae3b)已通过双路径检查、正式产物构建和 Pages 部署。Chromium 模拟手机从首页进入《准点进站》，得分、结算、重玩和打开 Patatap 原站通过。Umami 收到知乎验收样本的带来源事件。[首发流水线](https://github.com/wangabing/funny-coll/actions/runs/48930483148)
