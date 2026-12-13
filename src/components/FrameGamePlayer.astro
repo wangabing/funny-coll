@@ -1,0 +1,196 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  slug: 'angry-birds' | 'pvz';
+  title: string;
+  version: string;
+  cover: string;
+  frame: string;
+  resolution: readonly [number, number];
+}
+const { slug, title, version, cover, frame, resolution: [width, height] } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+<main class="shell frame-game" data-frame-game={slug}>
+  <header class="frame-header">
+    <a href={base} class="frame-back"><Icon name="back" />合集</a>
+    <div><h1>{title}</h1><p>{version}</p></div>
+  </header>
+  <section class="frame-console" data-frame-console aria-label={title} style={`--game-width: ${width}; --game-height: ${height};`}>
+    <div class="frame-screen" data-frame-screen>
+      <iframe
+        hidden
+        title={title}
+        width={width}
+        height={height}
+        allow="autoplay"
+        sandbox="allow-scripts allow-same-origin"
+        data-game-src={base + frame}
+      ></iframe>
+      <div class="frame-launch" data-frame-launch>
+        <img src={base + cover} alt="" />
+        <button type="button" class="frame-start" data-frame-start><Icon name="play" />开始游戏</button>
+      </div>
+    </div>
+    <div class="frame-toolbar">
+      <button type="button" data-frame-mute aria-pressed="false"><Icon name="sound" /><Icon name="muted" hidden /><span>静音</span></button>
+      <p data-frame-status role="status"></p>
+      <button type="button" data-frame-fullscreen aria-pressed="false"><Icon name="maximize" /><span>全屏</span></button>
+    </div>
+  </section>
+  <details class="frame-guide">
+    <summary>开局提示</summary>
+    <slot />
+  </details>
+</main>
+<script>
+  import { gameAnalytics } from '../game/analytics';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-frame-game]')) {
+    const slug = root.dataset.frameGame as 'angry-birds' | 'pvz';
+    const track = gameAnalytics(slug);
+    const cabinet = root.querySelector<HTMLElement>('[data-frame-console]')!;
+    const screen = root.querySelector<HTMLElement>('[data-frame-screen]')!;
+    const frame = root.querySelector('iframe')!;
+    const launch = root.querySelector<HTMLElement>('[data-frame-launch]')!;
+    const start = root.querySelector<HTMLButtonElement>('[data-frame-start]')!;
+    const status = root.querySelector<HTMLElement>('[data-frame-status]')!;
+    const mute = root.querySelector<HTMLButtonElement>('[data-frame-mute]')!;
+    const fullscreen = root.querySelector<HTMLButtonElement>('[data-frame-fullscreen]')!;
+    let timer: number | undefined;
+
+    const fit = () => {
+      frame.style.transform = `scale(${screen.clientWidth / Number(frame.width)})`;
+    };
+    new ResizeObserver(fit).observe(screen);
+
+    const sendMute = () => frame.contentWindow?.postMessage({
+      type: 'game-audio',
+      muted: mute.getAttribute('aria-pressed') === 'true',
+    }, location.origin);
+
+    const showLauncher = (message: string, label: string) => {
+      clearTimeout(timer);
+      launch.hidden = false;
+      frame.hidden = true;
+      frame.removeAttribute('src');
+      status.textContent = message;
+      start.disabled = false;
+      start.lastChild!.textContent = label;
+    };
+    const loadError = () => {
+      showLauncher('游戏加载失败，请重试。', '重试');
+      track('game_load_error', { source: 'bundled', reason: 'engine' });
+    };
+    const resetTimer = () => {
+      clearTimeout(timer);
+      timer = window.setTimeout(loadError, 120000);
+    };
+
+    start.addEventListener('click', () => {
+      start.disabled = true;
+      start.lastChild!.textContent = '正在加载';
+      status.textContent = '正在启动游戏…';
+      track('game_start_attempt', { source: 'bundled' });
+      frame.src = frame.dataset.gameSrc!;
+      frame.hidden = false;
+      resetTimer();
+    });
+    frame.addEventListener('load', sendMute);
+    window.addEventListener('message', ({ origin, source, data }) => {
+      if (origin !== location.origin || source !== frame.contentWindow || data?.type !== 'game-frame') return;
+      switch (data.status) {
+        case 'ready':
+          clearTimeout(timer);
+          sendMute();
+          launch.hidden = true;
+          status.textContent = '';
+          track('game_ready', { source: 'bundled' });
+          break;
+        case 'loading':
+          status.textContent = data.message;
+          resetTimer();
+          break;
+        case 'error':
+          loadError();
+          break;
+        case 'ended':
+          showLauncher('游戏已退出。', '重新开始');
+          break;
+        case 'save-error':
+          status.textContent = '浏览器存档暂不可用。';
+          break;
+      }
+    });
+    mute.addEventListener('click', () => {
+      const muted = mute.getAttribute('aria-pressed') === 'false';
+      mute.setAttribute('aria-pressed', String(muted));
+      mute.querySelector('span')!.textContent = muted ? '恢复声音' : '静音';
+      mute.querySelector('[data-icon="sound"]')!.toggleAttribute('data-hidden', muted);
+      mute.querySelector('[data-icon="muted"]')!.toggleAttribute('data-hidden', !muted);
+      sendMute();
+    });
+
+    const syncFullscreen = () => {
+      const expanded = document.fullscreenElement === cabinet || cabinet.hasAttribute('data-expanded');
+      fullscreen.setAttribute('aria-pressed', String(expanded));
+      fullscreen.querySelector('span')!.textContent = expanded ? '退出全屏' : '全屏';
+    };
+    fullscreen.addEventListener('click', async () => {
+      if (document.fullscreenElement === cabinet) {
+        await document.exitFullscreen();
+        return;
+      }
+      if (!cabinet.hasAttribute('data-expanded') && cabinet.requestFullscreen) {
+        try {
+          await cabinet.requestFullscreen();
+          return;
+        } catch { /* Use the browser-sized layout on iOS. */ }
+      }
+      cabinet.toggleAttribute('data-expanded');
+      syncFullscreen();
+    });
+    document.addEventListener('fullscreenchange', syncFullscreen);
+  }
+</script>
+<style>
+  .frame-game { max-width: 59rem; padding-block: var(--space-24); }
+  .frame-header { display: flex; align-items: center; gap: var(--space-16); margin-block-end: var(--space-16); }
+  .frame-header h1 { font-size: var(--type-display); line-height: var(--line-display); }
+  .frame-header p { color: var(--color-text-muted); font-size: var(--type-sm); }
+  .frame-back { display: inline-flex; align-items: center; gap: var(--space-8); min-height: 44px; }
+  .frame-console { padding: var(--space-12); background: var(--color-screen); border-radius: var(--radius-md); color: white; }
+  .frame-screen {
+    position: relative;
+    overflow: hidden;
+    margin-inline: auto;
+    width: 100%;
+    max-width: calc(var(--game-width) * 1px);
+    aspect-ratio: var(--game-width) / var(--game-height);
+    background: #111820;
+    border-radius: var(--radius-sm);
+  }
+  .frame-screen iframe { display: block; border: 0; transform-origin: top left; }
+  .frame-launch { position: absolute; inset: 0; display: grid; place-items: center; }
+  .frame-launch img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.55); }
+  .frame-start, .frame-toolbar button { display: inline-flex; align-items: center; gap: var(--space-8); min-height: 44px; border-radius: var(--radius-sm); font-weight: var(--weight-lg); }
+  .frame-start { position: relative; border: 0; padding: 0 var(--space-16); background: var(--color-piece-amber); color: #17202b; }
+  .frame-toolbar { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--space-8); margin-block-start: var(--space-8); }
+  .frame-toolbar button { justify-content: center; background: transparent; border: 1px solid #8595a8; padding: 0 var(--space-8); }
+  .frame-toolbar p { text-align: center; font-size: var(--type-sm); }
+  .frame-guide { margin-block-start: var(--space-16); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 0 var(--space-16) var(--space-12); }
+  .frame-guide summary { width: fit-content; padding-block: var(--space-12); cursor: pointer; font-weight: var(--weight-lg); }
+  .frame-guide:not([open]) { padding-block-end: 0; }
+  .frame-console:fullscreen, .frame-console[data-expanded] { display: grid; grid-template-rows: minmax(0, 1fr) auto; align-items: center; border-radius: 0; }
+  .frame-console[data-expanded] { position: fixed; inset: 0; z-index: 20; }
+  :global(html:has(.frame-console[data-expanded])) { overflow: hidden; }
+  .frame-console:fullscreen .frame-screen, .frame-console[data-expanded] .frame-screen {
+    max-width: calc((100dvh - 84px) * var(--game-width) / var(--game-height));
+  }
+  @media (max-width: 560px) {
+    .frame-game { padding-inline: var(--space-8); padding-block: var(--space-16); }
+    .frame-console { padding: var(--space-8); }
+    .frame-toolbar button { font-size: var(--type-sm); }
+  }
+</style>

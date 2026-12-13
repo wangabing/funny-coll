@@ -1,0 +1,4 @@
+# Preserve the original game files and signed PopCap properties byte for byte.
+/public/games/angry-birds/chrome/cors/** -text -whitespace
+/public/games/pvz/goty/** -text whitespace=cr-at-eol
+/public/games/pvz/portable/COPYING -whitespace

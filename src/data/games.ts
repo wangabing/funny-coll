@@ -57,6 +57,14 @@ export const pal = {
   slug: 'pal', title: '仙剑奇侠传', category: '经典角色扮演', cover: 'games/pal/classic-cover.webp',
 } as const;
 
+export const angryBirds = {
+  slug: 'angry-birds', title: '愤怒的小鸟', category: '弹弓闯关', cover: 'games/angry-birds/cover.webp',
+} as const;
+
+export const pvz = {
+  slug: 'pvz', title: '植物大战僵尸', category: '经典塔防', cover: 'games/pvz/cover.webp',
+} as const;
+
 export const games: ReadonlyArray<{ slug: string; title: string; category: string; cover: string }> = [
   { slug: 'tetris', title: '俄罗斯方块', category: '经典小游戏', cover: 'tetris-cover.svg' },
   contra,
@@ -70,4 +78,6 @@ export const games: ReadonlyArray<{ slug: string; title: string; category: strin
   dkc,
   mslug,
   dd2,
+  angryBirds,
+  pvz,
 ];

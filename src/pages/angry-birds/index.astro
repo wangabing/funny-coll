@@ -1,0 +1,10 @@
+---
+import Site from '../../layouts/Site.astro';
+import FrameGamePlayer from '../../components/FrameGamePlayer.astro';
+import { angryBirds } from '../../data/games';
+---
+<Site title={`${angryBirds.title} | 有趣网站合集`}>
+  <FrameGamePlayer {...angryBirds} version="经典 Chrome 网页版" frame="games/angry-birds/chrome/index.html" resolution={[840, 480]}>
+    <p>点「PLAY」，选择「Poached Eggs」，再点数字「1」。片头可点「SKIP」，看到弹弓示意图时点右下角的勾。把左边弹弓上的红鸟向左下拉，松手发射，打倒右边的绿猪。</p>
+  </FrameGamePlayer>
+</Site>

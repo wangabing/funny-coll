@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; object-src 'none'">
+  <title>Plants vs. Zombies GOTY</title>
+  <style>
+    html, body { margin: 0; background: #09130b; overflow: hidden; }
+    canvas { display: block; width: 800px; height: 600px; touch-action: none; outline: none; }
+    #pvz-soft-keyboard { position: fixed; inset: 0 auto auto 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; font-size: 16px; }
+  </style>
+  <script src="../../frame-audio.js"></script>
+</head>
+<body>
+  <canvas id="canvas" width="800" height="600" tabindex="0"></canvas>
+  <textarea id="pvz-soft-keyboard" aria-label="玩家名字" tabindex="-1" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"></textarea>
+  <script src="browser.js"></script>
+  <script src="pvz-portable.js" defer></script>
+</body>
+</html>

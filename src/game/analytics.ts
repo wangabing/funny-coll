@@ -1,4 +1,4 @@
-type Game = 'tetris' | 'contra' | 'mario' | 'tank' | 'island' | 'dkc' | 'mslug' | 'kof97' | 'dino' | 'wofa' | 'pal' | 'dd2';
+type Game = 'tetris' | 'contra' | 'mario' | 'tank' | 'island' | 'dkc' | 'mslug' | 'kof97' | 'dino' | 'wofa' | 'pal' | 'dd2' | 'angry-birds' | 'pvz';
 type GameEvent = 'game_ready' | 'game_load_error' | 'game_start' | 'game_start_attempt';
 
 export function gameAnalytics(game: Game) {

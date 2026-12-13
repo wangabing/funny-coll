@@ -9,6 +9,7 @@ const files = [
   ['FinalBurn Neo (https://github.com/EmulatorJS/FBNeo)', '../public/arcade/4.2.3/cores/LICENSE-FBNeo.txt'],
   ['Snes9x (https://github.com/EmulatorJS/snes9x)', '../public/arcade/4.2.3/cores/LICENSE-Snes9x.txt'],
   ['SDLPAL v3.0.2025.0616 (https://github.com/sdlpal/sdlpal/tree/366bc366cbfa0b34c66b0c19171ab05d1643adfd)', '../public/pal/v3.0.2025.0616/LICENSE'],
+  ['PvZ-Portable 0.3.2 (https://github.com/wszqkzqk/PvZ-Portable/tree/0.3.2)', '../public/games/pvz/portable/LICENSE'],
 ];
 const notices = await Promise.all(files.map(async ([name, path]) =>
   name + '\n\n' + await readFile(new URL(path, import.meta.url), 'utf8')));
