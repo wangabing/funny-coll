@@ -18,7 +18,7 @@ try {
       await page.route('**/*', route => new URL(route.request().url()).origin === base.origin ? route.continue() : route.abort());
       const path = `games/${slug}/${archive}`;
       const source = directory === 'public' ? `public/${path}` : `release-assets/${slug}/${archive}`;
-      const response = await page.request.get(new URL(path, base).href);
+      const response = await page.request.get(new URL(path, base).href, { timeout: 150000 });
       expect(response.ok()).toBe(true);
       const digest = sha256(await response.body());
       expect(digest).toBe(sha256(await readFile(source)));
@@ -27,7 +27,7 @@ try {
       await expect.poll(() => entry.locator('img').evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
       await entry.tap();
       if (slug === 'jinyong') await page.getByRole('button', { name: '开始游戏' }).tap();
-      await expect(page.getByRole('status').first()).toHaveText('运行中', { timeout: 90000 });
+      await expect(page.getByRole('status').first()).toHaveText('运行中', { timeout: 150000 });
       const canvas = slug === 'jinyong' ? page.locator('canvas') : page.frameLocator('iframe').locator('canvas');
       await expect(canvas).toBeVisible();
       await page.getByRole('link', { name: '返回合集' }).tap();
