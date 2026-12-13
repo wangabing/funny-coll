@@ -1,5 +1,11 @@
 # GitHub Pages 部署记录
 
+## 2026-12-13 四款经典游戏与 NES 工具布局上线
+
+- `9ba27a0` 通过 Pages 双路径检查、正式构建和部署。预检 9 项单测、双路径各 46 项浏览器回归及 16 项发布资源检查通过。[发布任务](https://github.com/wangabing/funny-coll/actions/runs/49065965835)
+- 正式合集四个新增入口和封面通过。320×568 触屏视口验证魂斗罗、超级马里奥的画面档位、手柄完整可见和改键弹窗。四份游戏、Neo Geo BIOS 及 Snes9x WASM 与入库文件逐字节一致。[正式合集](https://fun.xiaozhan.info/)
+- 正式站 390×844 Chromium 在开局采样约 8–9 秒，坦克大战 60.05、冒险岛 60.01、超级大金刚 59.98、合金弹头 60.00 帧/秒，四款 Web Audio 均有非零波形。[接入与复测](../docs/classic-console.md)
+
 ## 2026-12-13 超级马里奥、魂斗罗与仙剑 DOS 上线
 
 - `abed564` 通过两种路径检查、正式产物构建和 Pages 部署。部署预检中根路径和 `/funny-coll/` 各 41 项浏览器回归通过，子路径配置正式资源后 12 项发布检查通过。[发布任务](https://github.com/wangabing/funny-coll/actions/runs/49059200976)
