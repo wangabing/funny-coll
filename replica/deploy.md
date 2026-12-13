@@ -1,5 +1,10 @@
 # GitHub Pages 部署记录
 
+## 2026-12-13 双截龙2与 NES 工具栏分组上线
+
+- `c3ff2a4` 已部署，两条路径各 15 项 NES 浏览器验收、9 项单测通过。正式站卡带 HTTP 200，SHA-256 与入库文件一致。[发布任务](https://github.com/wangabing/funny-coll/actions/runs/49076166242)
+- 从正式合集进入双截龙2，320×568 Chromium 触屏模拟进入首关，并复测 A+B 和释放。256×240 画布通过，桌面及窄屏工具栏验证左侧操作、右侧画面。390×844 在线采样 8.41 秒为 60.14 帧/秒，Web Audio 峰值 0.244。[开局与复测](../docs/nes.md#双截龙2)
+
 ## 2026-12-13 NES 工具栏适配可用宽度
 
 - `cbc8ccf` 已部署。桌面九键同排，窄屏按两行分组并保持 44×44 px。两条路径各 14 项 NES 浏览器回归和 9 项单测通过。[发布任务](https://github.com/wangabing/funny-coll/actions/runs/49073048883)
