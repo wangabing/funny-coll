@@ -164,6 +164,7 @@ test-results/
 !/public/games/mario/super-mario-bros.nes
 !/public/games/tank/battle-city.nes
 !/public/games/island/adventure-island.nes
+!/public/games/dd2/double-dragon-ii.nes
 
 # Turbo Repo (https://turborepo.dev/)
 .turbo

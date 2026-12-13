@@ -26,7 +26,12 @@ export const island = {
   cartridge: 'games/island/adventure-island.nes', cartridgeTitle: '冒险岛（日版）',
 } as const;
 
-export const nesGames = { contra, mario, tank, island } as const;
+export const dd2 = {
+  slug: 'dd2', title: '双截龙2', category: '红白机动作', cover: 'games/dd2/cover.webp',
+  cartridge: 'games/dd2/double-dragon-ii.nes', cartridgeTitle: '双截龙2：复仇（日版）',
+} as const;
+
+export const nesGames = { contra, mario, tank, island, dd2 } as const;
 
 export const dkc = {
   slug: 'dkc', title: '超级大金刚', category: '超任平台跳跃', cover: 'games/dkc/cover.webp',
@@ -64,4 +69,5 @@ export const games: ReadonlyArray<{ slug: string; title: string; category: strin
   island,
   dkc,
   mslug,
+  dd2,
 ];

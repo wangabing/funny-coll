@@ -37,21 +37,21 @@ const button = (id: number) => padButtons.find(({ button }) => button === id)!;
             <span data-cart data-stock-title={game.cartridgeTitle}>{game.cartridgeTitle}</span>
             <span class="nes-cart-state" role="status" data-status>加载中</span>
           </div>
-          <div class="nes-cartridge-tools" role="group" aria-label="卡带操作">
+          <div class="nes-game-tools" role="group" aria-label="游戏操作">
             <button type="button" class="nes-tool" data-open title="打开本机卡带" aria-label="打开本机卡带" disabled><Icon name="folder" /></button>
             <input type="file" accept=".nes" aria-label="选择本机卡带" data-file hidden />
             <button type="button" class="nes-tool" data-pause title="暂停" aria-label="暂停" disabled><Icon name="pause" /><Icon name="play" hidden /></button>
             <button type="button" class="nes-tool" data-reset title="重置" aria-label="重置" disabled><Icon name="reset" /></button>
+            <button type="button" class="nes-tool" data-sound title="声音" aria-label="声音" aria-pressed="false" disabled><Icon name="muted" /><Icon name="sound" hidden /></button>
+            <button type="button" class="nes-tool" data-options title="按键设置" aria-label="按键设置" aria-haspopup="dialog" disabled><Icon name="settings" /></button>
           </div>
-          <div class="nes-player-tools" role="group" aria-label="画面和操作设置">
+          <div class="nes-display-tools" role="group" aria-label="画面设置">
             <div class="nes-sizes" role="group" aria-label="游戏画面大小">
               <button type="button" class="nes-tool" data-size-option="small" aria-label="小画面" aria-pressed="false" disabled>小</button>
               <button type="button" class="nes-tool" data-size-option="standard" aria-label="标准画面" aria-pressed="true" disabled>中</button>
               <button type="button" class="nes-tool" data-size-option="large" aria-label="大画面" aria-pressed="false" disabled>大</button>
             </div>
             <button type="button" class="nes-tool" data-fullscreen title="全屏" aria-label="全屏" aria-pressed="false" disabled><Icon name="maximize" /></button>
-            <button type="button" class="nes-tool" data-sound title="声音" aria-label="声音" aria-pressed="false" disabled><Icon name="muted" /><Icon name="sound" hidden /></button>
-            <button type="button" class="nes-tool" data-options title="按键设置" aria-label="按键设置" aria-haspopup="dialog" disabled><Icon name="settings" /></button>
           </div>
         </div>
       </div>

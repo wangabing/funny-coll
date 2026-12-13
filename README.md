@@ -20,6 +20,8 @@ pnpm dev
 
 合集也提供《坦克大战》《冒险岛》《超级大金刚》和《合金弹头》的原作入口，覆盖 FC、SFC 和 Neo Geo。各游戏的版本与开局复测见[四款经典游戏接入记录](docs/classic-console.md)。
 
+《双截龙2》采用 FC 日版，标题页选择人数后用 START 确认，A 和 B 分别朝右、朝左出招。 [版本与开局复测](docs/nes.md#双截龙2)
+
 街机游戏使用 FBNeo，默认开发服务和正式站均有已入库的 ROM。下载失败时可以选择兼容的本机 ZIP。[拳皇97](docs/kof97.md) · [恐龙快打](docs/dino.md) · [三国志 II](docs/wofa.md)
 
 《仙剑奇侠传》自动准备 DOS 原版，进入后点「开始游戏」即可。仍可导入 DOS 或 98 柔情篇的自备 ZIP。[仙剑接入说明](docs/pal.md)

@@ -4,6 +4,7 @@ const base = new URL(process.argv[2] ?? 'https://fun.xiaozhan.info/');
 const games = process.argv.slice(3);
 const browser = await chromium.launch();
 const viewport = { width: 390, height: 844 };
+const actionButtons = { tank: 'B', island: 'A', dd2: 'A', dkc: '按键 B', mslug: '射击' };
 
 async function measure(game) {
   const page = await browser.newPage({ viewport, hasTouch: true, isMobile: true });
@@ -43,7 +44,7 @@ async function measure(game) {
     await page.goto(new URL(game + '/', base).href);
     await expect(page.getByRole('status')).toHaveText('运行中', { timeout: 45000 });
     const readyMs = Date.now() - from;
-    const nes = game === 'tank' || game === 'island';
+    const nes = game === 'tank' || game === 'island' || game === 'dd2';
     const canvas = nes ? page.locator('canvas') : page.frameLocator('iframe').locator('canvas.ejs_canvas');
     const sample = () => canvas.evaluate(() => window.sampleGame());
     const advance = async frames => {
@@ -57,6 +58,12 @@ async function measure(game) {
       await tap('START');
       if (game === 'tank') {
         await advance(120);
+        await tap('START');
+      }
+      if (game === 'dd2') {
+        await advance(30);
+        await tap('START');
+        await advance(150);
         await tap('START');
       }
       await advance(265);
@@ -83,7 +90,7 @@ async function measure(game) {
     await page.keyboard.down('ArrowRight');
     let last;
     for (let poll = 0; poll < 70; poll++) {
-      if (poll % 12 === 0) await tap(game === 'tank' ? 'B' : game === 'island' ? 'A' : game === 'dkc' ? '按键 B' : '射击');
+      if (poll % 12 === 0) await tap(actionButtons[game]);
       await page.waitForTimeout(100);
       last = await sample();
       peak = Math.max(peak, last.audio);

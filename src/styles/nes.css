@@ -15,7 +15,7 @@
 .nes-console {
   --nes-picture-max: 512px;
   --nes-picture-scale: .92;
-  --nes-height-budget: 355px;
+  --nes-height-budget: 384px;
   --nes-picture-fit: max(144px, calc((100dvh - var(--nes-height-budget)) * 256 / 240));
   max-width: calc(var(--nes-picture-max) + 132px);
   margin-inline: auto;
@@ -121,16 +121,16 @@ body:has(.nes-console[data-expanded]) { overflow: hidden; }
 .nes-tools {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "cartridge cartridge" "cartridge-tools player-tools";
+  grid-template-areas: "cartridge cartridge" "game-tools display-tools";
   align-items: center;
   gap: 5px 6px;
 }
-.nes-cartridge-tools { grid-area: cartridge-tools; }
-.nes-player-tools { grid-area: player-tools; justify-self: end; }
-.nes-cartridge-tools, .nes-player-tools, .nes-sizes { display: flex; gap: 3px; }
+.nes-game-tools { grid-area: game-tools; justify-self: start; }
+.nes-display-tools { grid-area: display-tools; justify-self: end; }
+.nes-game-tools, .nes-display-tools, .nes-sizes { display: flex; gap: 3px; }
 .nes-sizes button { font-size: var(--type-sm); }
 @container (width < 423px) {
-  .nes-tools { grid-template-areas: "cartridge cartridge-tools" "player-tools player-tools"; }
+  .nes-tools { grid-template-areas: "cartridge cartridge" "game-tools game-tools" "display-tools display-tools"; }
 }
 .nes-controls {
   display: grid;

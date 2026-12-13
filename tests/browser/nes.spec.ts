@@ -368,8 +368,14 @@ test('NES adapts the toolbar to the available space without shrinking buttons', 
   await page.goto('./mario/');
   await expect(page.getByRole('status')).toHaveText('运行中');
   const toolbar = page.getByRole('group', { name: '模拟器设置' });
-  const names = ['打开本机卡带', '暂停', '重置', '小画面', '标准画面', '大画面', '全屏', '声音', '按键设置'];
+  const gameNames = ['打开本机卡带', '暂停', '重置', '声音', '按键设置'];
+  const displayNames = ['小画面', '标准画面', '大画面', '全屏'];
+  const names = [...gameNames, ...displayNames];
+  const gameTools = toolbar.getByRole('group', { name: '游戏操作' });
+  const displayTools = toolbar.getByRole('group', { name: '画面设置' });
   await expect(toolbar.getByRole('button')).toHaveCount(names.length);
+  await expect(gameTools.getByRole('button')).toHaveCount(gameNames.length);
+  await expect(displayTools.getByRole('button')).toHaveCount(displayNames.length);
   const controller = page.getByRole('group', { name: '一号手柄' });
   const screen = page.getByRole('img', { name: '红白机游戏画面' });
   for (const { viewport, compact } of [
@@ -394,16 +400,65 @@ test('NES adapts the toolbar to the available space without shrinking buttons', 
       await expect(button).toBeInViewport({ ratio: 1 });
       return (await button.boundingBox())!;
     }));
-    if (compact) expect(boxes[3].y).toBeGreaterThan(boxes[0].y + boxes[0].height);
+    const displayStart = gameNames.length;
+    if (compact) expect(boxes[displayStart].y).toBeGreaterThan(boxes[0].y + boxes[0].height);
     for (const [index, box] of boxes.entries()) {
-      expect(box.y).toBe(boxes[compact && index >= 3 ? 3 : 0].y);
+      expect(box.y).toBe(boxes[compact && index >= displayStart ? displayStart : 0].y);
       expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
-      if (index && !(compact && index === 3)) {
+      if (index && !(compact && index === displayStart)) {
         expect(box.x).toBeGreaterThanOrEqual(boxes[index - 1].x + boxes[index - 1].width);
       }
     }
+    expect(boxes[0].x).toBeCloseTo(row.x);
+    expect(boxes.at(-1)!.x + boxes.at(-1)!.width).toBeCloseTo(row.x + row.width);
     await expect(controller).toBeInViewport({ ratio: 1 });
   }
+});
+
+test('Double Dragon II opens the original first mission and accepts both attack buttons together', async ({ page }) => {
+  const enabled = page.waitForResponse(response => response.url().endsWith('/games/dd2/double-dragon-ii.nes'));
+  await page.clock.install({ time: 0 });
+  await page.clock.pauseAt(1000);
+  await page.goto('./');
+  const entry = page.getByRole('link', { name: '双截龙2 红白机动作' });
+  await expect(entry.locator('img')).toHaveJSProperty('naturalWidth', 768);
+  await entry.click();
+  expect((await enabled).ok()).toBe(true);
+  await expect(page.locator('[data-cart]')).toHaveText('双截龙2：复仇（日版）');
+  await expect(page.getByRole('status')).toHaveText('运行中');
+  const canvas = page.getByRole('img', { name: '红白机游戏画面' });
+  await page.clock.runFor(6000);
+  const title = await pixels(canvas);
+  expect([title.width, title.height]).toEqual([256, 240]);
+  expect(title.colors).toBe(11);
+  const start = page.getByRole('button', { name: 'START', exact: true });
+  await start.click();
+  await page.clock.runFor(500);
+  await start.click();
+  await page.clock.runFor(2500);
+  await start.click();
+  await page.clock.runFor(1700);
+  const mission = await pixels(canvas);
+  expect(mission.colors).toBe(17);
+  const actorRegion = () => canvas.evaluate(node => {
+    const pixels = (node as HTMLCanvasElement).getContext('2d')!.getImageData(32, 122, 64, 50).data;
+    return pixels.reduce((hash, value) => (Math.imul(hash, 33) ^ value) >>> 0, 0);
+  });
+  const standing = await actorRegion();
+  await page.keyboard.down('ArrowRight');
+  await page.clock.runFor(400);
+  await page.keyboard.up('ArrowRight');
+  const moved = await actorRegion();
+  expect(moved).not.toBe(standing);
+  await page.keyboard.down('KeyZ');
+  await page.keyboard.down('KeyX');
+  for (const name of ['A', 'B']) await expect(page.getByRole('button', { name, exact: true })).toHaveAttribute('data-held', '');
+  await page.clock.runFor(200);
+  expect(await actorRegion()).not.toBe(moved);
+  await page.keyboard.up('KeyX');
+  await page.keyboard.up('KeyZ');
+  await page.clock.runFor(100);
+  await expect(page.locator('[data-held]')).toHaveCount(0);
 });
 
 for (const [slug, title, cartridge, action, playTime] of [
