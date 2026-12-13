@@ -364,21 +364,37 @@ test('Mario opens the original cartridge and runs and jumps in World 1-1', async
   expect(jumping.y).toBeLessThan(running.y - 25);
 });
 
-test('NES keeps display controls next to the screen and key settings next to the controller', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 568 });
+test('NES keeps the six display, sound and key settings buttons in one row', async ({ page }) => {
   await page.goto('./mario/');
   await expect(page.getByRole('status')).toHaveText('运行中');
-  const display = page.getByRole('group', { name: '画面控制' });
-  await expect(display.getByRole('group', { name: '游戏画面大小' })).toBeVisible();
-  await expect(display.getByRole('button', { name: '全屏', exact: true })).toBeVisible();
-  const start = await page.getByRole('img', { name: '红白机游戏画面' }).boundingBox();
-  const view = await display.boundingBox();
-  const settings = await page.getByRole('button', { name: '按键设置' }).boundingBox();
-  const controller = await page.getByRole('group', { name: '一号手柄' }).boundingBox();
-  expect(start!.y + start!.height).toBeLessThan(view!.y);
-  expect(view!.y + view!.height).toBeLessThan(settings!.y);
-  expect(controller!.y - settings!.y - settings!.height).toBeLessThanOrEqual(12);
-  await expect(page.getByRole('group', { name: '一号手柄' })).toBeInViewport({ ratio: 1 });
+  const toolbar = page.getByRole('group', { name: '模拟器设置' });
+  const names = ['小画面', '标准画面', '大画面', '全屏', '声音', '按键设置'];
+  const controller = page.getByRole('group', { name: '一号手柄' });
+  const screen = page.getByRole('img', { name: '红白机游戏画面' });
+  for (const viewport of [{ width: 1366, height: 900 }, { width: 320, height: 568 }, { width: 664, height: 390 }]) {
+    await page.setViewportSize(viewport);
+    await toolbar.getByRole('button', { name: '大画面' }).click();
+    const row = (await toolbar.boundingBox())!;
+    const gamepad = (await controller.boundingBox())!;
+    const picture = (await screen.boundingBox())!;
+    expect(row.y + row.height).toBeLessThan(gamepad.y);
+    if (viewport.width > viewport.height && viewport.height < 510) {
+      expect(row.x).toBeGreaterThan(picture.x + picture.width);
+    } else {
+      expect(row.y).toBeGreaterThan(picture.y + picture.height);
+    }
+    const boxes = await Promise.all(names.map(async name => {
+      const button = toolbar.getByRole('button', { name, exact: true });
+      await expect(button).toBeInViewport({ ratio: 1 });
+      return (await button.boundingBox())!;
+    }));
+    for (const [index, box] of boxes.entries()) {
+      expect(box.y).toBe(boxes[0].y);
+      expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+      if (index) expect(box.x).toBeGreaterThanOrEqual(boxes[index - 1].x + boxes[index - 1].width);
+    }
+    await expect(controller).toBeInViewport({ ratio: 1 });
+  }
 });
 
 for (const [slug, title, cartridge, action, playTime] of [

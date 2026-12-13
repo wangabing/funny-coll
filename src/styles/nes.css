@@ -31,8 +31,7 @@
 .nes-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
 .nes-title { min-width: 0; }
 .nes-header h1 { font-size: clamp(1.25rem, 4.5vw, 1.65rem); line-height: 1.15; }
-.nes-toolbar .nes-options { display: flex; justify-content: center; gap: 6px; width: auto; padding-inline: 10px; font-size: var(--type-sm); }
-.nes-tool, .nes-sizes button, .nes-settings button, .nes-notice button {
+.nes-tool, .nes-settings button, .nes-notice button {
   min-height: var(--layout-target);
   border: 1px solid var(--nes-edge);
   border-radius: 4px;
@@ -49,12 +48,12 @@
 }
 .nes-tool svg { width: 18px; height: 18px; }
 .nes-tool:disabled { opacity: .5; }
-.nes-tool[aria-pressed="true"], .nes-sizes button[aria-pressed="true"] {
+.nes-tool[aria-pressed="true"] {
   background: var(--nes-black);
   color: var(--nes-paper);
 }
 @media (hover: hover) {
-  .nes-tool:not(:disabled):hover, .nes-sizes button:hover, .nes-settings button:hover { border-color: var(--nes-ink); }
+  .nes-tool:not(:disabled):hover, .nes-settings button:hover { border-color: var(--nes-ink); }
 }
 .nes-display {
   display: grid;
@@ -108,7 +107,7 @@ body:has(.nes-console[data-expanded]) { overflow: hidden; }
   font-size: var(--type-sm);
 }
 [data-cart] { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 650; }
-.nes-cart-state { flex: none; color: var(--nes-muted); font-size: var(--type-xs); }
+.nes-cart-state { min-width: min-content; color: var(--nes-muted); font-size: var(--type-xs); overflow-wrap: anywhere; }
 .nes-light {
   flex: none;
   width: 8px;
@@ -118,11 +117,10 @@ body:has(.nes-console[data-expanded]) { overflow: hidden; }
   box-shadow: 0 0 0 2px #aaa7a0;
 }
 [data-phase="playing"] .nes-light { background: #bf1536; box-shadow: 0 0 0 2px #aaa7a0, 0 0 7px #db355d; }
-.nes-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 5px; margin-top: 5px; }
-.nes-tools, .nes-view, .nes-sizes { display: flex; align-items: center; gap: 2px; }
-.nes-view { flex: none; gap: 5px; }
-.nes-sizes > span { margin-inline-end: 4px; color: var(--nes-muted); font-size: var(--type-xs); }
-.nes-sizes button { min-width: var(--layout-target); padding: 0; font-size: var(--type-sm); }
+.nes-toolbar { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 5px; }
+.nes-tools, .nes-sizes { display: flex; flex: none; gap: 4px; }
+.nes-sizes button { font-size: var(--type-sm); }
+.nes-options { display: flex; justify-content: center; gap: 6px; width: auto; padding-inline: 10px; font-size: var(--type-sm); }
 .nes-controls {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -253,6 +251,7 @@ body:has(.nes-console[data-expanded]) { overflow: hidden; }
   .nes-system { grid-template-columns: auto; }
   .nes-actions .nes-key { min-width: var(--layout-target); }
 }
-@media (max-width: 390px), (orientation: landscape) and (max-height: 510px) {
-  .nes-sizes button { width: 34px; min-width: 34px; }
+@media (max-width: 370px), (orientation: landscape) and (min-width: 600px) and (max-height: 510px) {
+  .nes-options { width: var(--layout-target); padding: 0; }
+  .nes-options span { display: none; }
 }
