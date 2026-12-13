@@ -1,6 +1,7 @@
 ---
 import Site from '../layouts/Site.astro';
 import Icon from './Icon.astro';
+import GameBackLink from './GameBackLink.astro';
 import { arcadeAssetDir, arcadeAssets, arcadeVersions, gameCover } from '../arcade/asset-config';
 import { cabinetCore, cabinetCoreName, arcadeEngine, arcadeGames, arcadeKeys, type ArcadeGameId } from '../arcade/cabinet';
 import { arcadeArchives } from '../arcade/archives';
@@ -19,7 +20,7 @@ const consoleGame = cabinetCoreName(id) !== 'fbneo';
   <main class="arcade shell" data-arcade data-game={id} data-player={base + id + '/player/'} data-assets={directory ? base + arcadeAssets(id) : undefined}
     data-core={directory ? base + arcadeEngine + 'cores/' + cabinetCore(id) : undefined} data-versions={directory ? JSON.stringify(arcadeVersions(id, directory)) : undefined}>
     <header class="arcade-header">
-      <a class="arcade-back" href={base} title="返回合集" aria-label="返回合集"><Icon name="back" /></a>
+      <GameBackLink />
       <div><h1>{game.title}</h1><p>{game.subtitle}</p></div>
       <span class="arcade-system">{game.platform} <b>{game.board}</b></span>
     </header>

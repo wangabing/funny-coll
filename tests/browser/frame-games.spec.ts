@@ -1,5 +1,21 @@
 import { expect, test } from '@playwright/test';
 
+test('the start button waits for the player script on a cold visit', async ({ page }) => {
+  const script = Promise.withResolvers<void>();
+  await page.route(/\/FrameGamePlayer[^/]*\.js$/, async route => {
+    await script.promise;
+    await route.continue();
+  });
+  await page.goto('./angry-birds/', { waitUntil: 'commit' });
+  const start = page.getByRole('button', { name: '开始游戏' });
+  try {
+    await expect(start).toBeDisabled();
+  } finally {
+    script.resolve();
+  }
+  await expect(start).toBeEnabled();
+});
+
 for (const game of [
   { slug: 'angry-birds', title: '愤怒的小鸟', width: 840, height: 480, runtime: 'fowl/fowl.nocache.js' },
   { slug: 'pvz', title: '植物大战僵尸', width: 800, height: 600, runtime: 'pvz-portable.wasm' },
@@ -12,6 +28,12 @@ for (const game of [
       if (request.url().endsWith(game.runtime)) requestedRuntime.push(request.url());
     });
     await page.goto('./');
+    await page.getByRole('link', { name: new RegExp(game.title) }).click();
+    const back = page.getByRole('link', { name: '返回合集' });
+    await expect(back.locator('[data-icon="back"]')).toBeVisible();
+    await expect(back).toHaveText('');
+    await back.click();
+    await expect(page).toHaveURL(baseURL!);
     await page.getByRole('link', { name: new RegExp(game.title) }).click();
     const iframe = page.getByTitle(game.title, { exact: true });
     await expect(iframe).not.toHaveAttribute('src');

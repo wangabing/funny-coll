@@ -1,0 +1,17 @@
+---
+import Icon from './Icon.astro';
+const base = import.meta.env.BASE_URL;
+---
+<a href={base} title="返回合集" aria-label="返回合集"><Icon name="back" /></a>
+<style>
+  a {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid #84938a;
+    border-radius: 5px;
+    background: var(--paper, #f7f7ef);
+    flex: none;
+  }
+</style>

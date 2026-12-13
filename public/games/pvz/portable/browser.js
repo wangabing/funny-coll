@@ -2,6 +2,7 @@ const canvas = document.getElementById('canvas');
 const keyboard = document.getElementById('pvz-soft-keyboard');
 const properties = ['partner.xml', 'partner.xml.sig', 'partner.xml.sig2', 'partner_logo.jpg'];
 const paths = ['main.pak', ...properties.map((file) => 'properties/' + file)];
+const pakSize = 44925610;
 
 var Module = {
   canvas,
@@ -43,7 +44,24 @@ function saveProgress() {
 async function getResource(path) {
   const response = await fetch('../goty/' + path);
   if (!response.ok) throw new Error(path + ' HTTP ' + response.status);
-  return new Uint8Array(await response.arrayBuffer());
+  if (path !== 'main.pak' || !response.body) return new Uint8Array(await response.arrayBuffer());
+
+  const bytes = new Uint8Array(pakSize);
+  const reader = response.body.getReader();
+  let offset = 0;
+  let nextUpdate = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    bytes.set(value, offset);
+    offset += value.byteLength;
+    if (performance.now() >= nextUpdate) {
+      gameFrameStatus('loading', `下载原版资源 ${Math.floor(offset * 100 / pakSize)}%`);
+      nextUpdate = performance.now() + 300;
+    }
+  }
+  if (offset !== pakSize) throw new Error('Incomplete main.pak');
+  return bytes;
 }
 
 gameFrameStatus('loading', '正在下载原版游戏资源…');

@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import GameBackLink from './GameBackLink.astro';
 
 interface Props {
   slug: 'angry-birds' | 'pvz';
@@ -14,7 +15,7 @@ const base = import.meta.env.BASE_URL;
 ---
 <main class="shell frame-game" data-frame-game={slug}>
   <header class="frame-header">
-    <a href={base} class="frame-back"><Icon name="back" />合集</a>
+    <GameBackLink />
     <div><h1>{title}</h1><p>{version}</p></div>
   </header>
   <section class="frame-console" data-frame-console aria-label={title} style={`--game-width: ${width}; --game-height: ${height};`}>
@@ -30,7 +31,7 @@ const base = import.meta.env.BASE_URL;
       ></iframe>
       <div class="frame-launch" data-frame-launch>
         <img src={base + cover} alt="" />
-        <button type="button" class="frame-start" data-frame-start><Icon name="play" />开始游戏</button>
+        <button type="button" class="frame-start" data-frame-start disabled><Icon name="play" />开始游戏</button>
       </div>
     </div>
     <div class="frame-toolbar">
@@ -152,6 +153,7 @@ const base = import.meta.env.BASE_URL;
       syncFullscreen();
     });
     document.addEventListener('fullscreenchange', syncFullscreen);
+    start.disabled = false;
   }
 </script>
 <style>
@@ -159,7 +161,6 @@ const base = import.meta.env.BASE_URL;
   .frame-header { display: flex; align-items: center; gap: var(--space-16); margin-block-end: var(--space-16); }
   .frame-header h1 { font-size: var(--type-display); line-height: var(--line-display); }
   .frame-header p { color: var(--color-text-muted); font-size: var(--type-sm); }
-  .frame-back { display: inline-flex; align-items: center; gap: var(--space-8); min-height: 44px; }
   .frame-console { padding: var(--space-12); background: var(--color-screen); border-radius: var(--radius-md); color: white; }
   .frame-screen {
     position: relative;

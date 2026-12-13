@@ -41,7 +41,7 @@ html:has(.arcade[data-game="wofa"]) { background: #f1ebe4; }
 .arcade-header p { margin-top: 4px; color: #486057; }
 .arcade-system { margin-inline-start: auto; white-space: nowrap; }
 .arcade-system b { margin-left: 3px; color: #7a4c19; }
-.arcade-back, .arcade-tools button, .arcade-settings header button {
+.arcade-tools button, .arcade-settings header button {
   display: grid;
   place-items: center;
   width: 44px;
