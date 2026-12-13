@@ -364,11 +364,12 @@ test('Mario opens the original cartridge and runs and jumps in World 1-1', async
   expect(jumping.y).toBeLessThan(running.y - 25);
 });
 
-test('NES keeps the six display, sound and key settings buttons in one row', async ({ page }) => {
+test('NES keeps all nine simulator buttons in one row', async ({ page }) => {
   await page.goto('./mario/');
   await expect(page.getByRole('status')).toHaveText('运行中');
   const toolbar = page.getByRole('group', { name: '模拟器设置' });
-  const names = ['小画面', '标准画面', '大画面', '全屏', '声音', '按键设置'];
+  const names = ['打开本机卡带', '暂停', '重置', '小画面', '标准画面', '大画面', '全屏', '声音', '按键设置'];
+  await expect(toolbar.getByRole('button')).toHaveCount(names.length);
   const controller = page.getByRole('group', { name: '一号手柄' });
   const screen = page.getByRole('img', { name: '红白机游戏画面' });
   for (const viewport of [{ width: 1366, height: 900 }, { width: 320, height: 568 }, { width: 664, height: 390 }]) {
@@ -390,7 +391,9 @@ test('NES keeps the six display, sound and key settings buttons in one row', asy
     }));
     for (const [index, box] of boxes.entries()) {
       expect(box.y).toBe(boxes[0].y);
-      expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(box.width).toBeGreaterThanOrEqual(viewport.width >= 1000 ? 44 : 28);
+      expect(box.width).toBeCloseTo(boxes[0].width, 1);
       if (index) expect(box.x).toBeGreaterThanOrEqual(boxes[index - 1].x + boxes[index - 1].width);
     }
     await expect(controller).toBeInViewport({ ratio: 1 });

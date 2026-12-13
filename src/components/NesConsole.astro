@@ -30,20 +30,16 @@ const button = (id: number) => padButtons.find(({ button }) => button === id)!;
           </div>
         </div>
       </div>
-      <div class="nes-deck">
-        <div class="nes-cartridge">
-          <span class="nes-light" aria-hidden="true"></span>
-          <span data-cart data-stock-title={game.cartridgeTitle}>{game.cartridgeTitle}</span>
-          <span class="nes-cart-state" role="status" data-status>加载中</span>
-        </div>
-        <div class="nes-tools" role="group" aria-label="卡带操作">
-          <button type="button" class="nes-tool" data-open title="打开本机卡带" aria-label="打开本机卡带" disabled><Icon name="folder" /></button>
-          <input type="file" accept=".nes" aria-label="选择本机卡带" data-file hidden />
-          <button type="button" class="nes-tool" data-pause title="暂停" aria-label="暂停" disabled><Icon name="pause" /><Icon name="play" hidden /></button>
-          <button type="button" class="nes-tool" data-reset title="重置" aria-label="重置" disabled><Icon name="reset" /></button>
-        </div>
+      <div class="nes-cartridge">
+        <span class="nes-light" aria-hidden="true"></span>
+        <span data-cart data-stock-title={game.cartridgeTitle}>{game.cartridgeTitle}</span>
+        <span class="nes-cart-state" role="status" data-status>加载中</span>
       </div>
       <div class="nes-toolbar" role="group" aria-label="模拟器设置">
+        <button type="button" class="nes-tool" data-open title="打开本机卡带" aria-label="打开本机卡带" disabled><Icon name="folder" /></button>
+        <input type="file" accept=".nes" aria-label="选择本机卡带" data-file hidden />
+        <button type="button" class="nes-tool" data-pause title="暂停" aria-label="暂停" disabled><Icon name="pause" /><Icon name="play" hidden /></button>
+        <button type="button" class="nes-tool" data-reset title="重置" aria-label="重置" disabled><Icon name="reset" /></button>
         <div class="nes-sizes" role="group" aria-label="游戏画面大小">
           <button type="button" class="nes-tool" data-size-option="small" aria-label="小画面" aria-pressed="false" disabled>小</button>
           <button type="button" class="nes-tool" data-size-option="standard" aria-label="标准画面" aria-pressed="true" disabled>中</button>
@@ -51,7 +47,7 @@ const button = (id: number) => padButtons.find(({ button }) => button === id)!;
         </div>
         <button type="button" class="nes-tool" data-fullscreen title="全屏" aria-label="全屏" aria-pressed="false" disabled><Icon name="maximize" /></button>
         <button type="button" class="nes-tool" data-sound title="声音" aria-label="声音" aria-pressed="false" disabled><Icon name="muted" /><Icon name="sound" hidden /></button>
-        <button type="button" class="nes-tool nes-options" data-options title="按键设置" aria-label="按键设置" aria-haspopup="dialog" disabled><Icon name="settings" /><span>按键设置</span></button>
+        <button type="button" class="nes-tool" data-options title="按键设置" aria-label="按键设置" aria-haspopup="dialog" disabled><Icon name="settings" /></button>
       </div>
       <div class="nes-controls" role="group" aria-label="一号手柄">
         <div class="nes-dpad" data-dpad>
