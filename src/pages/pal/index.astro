@@ -2,19 +2,17 @@
 import Site from '../../layouts/Site.astro';
 import PcGamePlayer from '../../components/PcGamePlayer.astro';
 import { pal } from '../../data/games';
-import { localPalZip, palCover } from '../../pal/local';
 import { palBindings } from '../../pal/bindings';
 import PalGuide from '../../pal/PalGuide.astro';
 
 const base = import.meta.env.BASE_URL;
 const engine = base + 'pal/v3.0.2025.0616/';
-const preview = localPalZip() ? base + 'games/pal/preview.zip' : undefined;
-const cover = palCover(pal.cover);
-const setupCopy = preview ? 'DOS 版已备好，也可以导入自己的原作 ZIP。' : '导入 DOS 版或 98 柔情篇的原作 ZIP。';
+const preview = base + 'games/pal/dos.zip';
+const setupCopy = '可直接开始 DOS 版，也可以导入自己的原作 ZIP。';
 ---
 <Site title={`${pal.title} | 有趣网站合集`}>
   <div data-pal data-engine={engine} data-preview={preview}>
-    <PcGamePlayer title={pal.title} cover={base + cover} back={base} setupCopy={setupCopy} bindings={palBindings} resolution={[320, 200]}>
+    <PcGamePlayer title={pal.title} cover={base + pal.cover} back={base} setupCopy={setupCopy} bindings={palBindings} resolution={[320, 200]}>
       <Fragment slot="guide">
         <PalGuide />
         <details>

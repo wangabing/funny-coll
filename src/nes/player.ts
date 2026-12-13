@@ -1,29 +1,18 @@
 import { Controller, NES, type ButtonKey, type ControllerId } from 'jsnes';
-import { contra } from '../data/games';
 import { gameAnalytics } from '../game/analytics';
-import { createAudio } from './audio';
+import { createAudio, sampleRate } from './audio';
 import { MAX_ROM_BYTES, validateRom } from './cartridge';
-import { makeDemo } from './demo';
 import { dpadKeys, dpadSector, sectorKeys } from './dpad';
 import { createInput } from './input';
+import { mountSettings } from './settings';
 
 const frameMs = 1000 / 60.0988;
 const minPressFrames = 2;
 const pictureSizeKey = 'funny-coll:nes:picture-size';
-const codes: Partial<Record<string, readonly [ControllerId, ButtonKey]>> = {
-  ArrowUp: [1, Controller.BUTTON_UP], ArrowDown: [1, Controller.BUTTON_DOWN],
-  ArrowLeft: [1, Controller.BUTTON_LEFT], ArrowRight: [1, Controller.BUTTON_RIGHT],
-  KeyZ: [1, Controller.BUTTON_A], KeyX: [1, Controller.BUTTON_B],
-  Enter: [1, Controller.BUTTON_START], ShiftRight: [1, Controller.BUTTON_SELECT],
-  ShiftLeft: [1, Controller.BUTTON_SELECT],
-  KeyW: [2, Controller.BUTTON_UP], KeyS: [2, Controller.BUTTON_DOWN],
-  KeyA: [2, Controller.BUTTON_LEFT], KeyD: [2, Controller.BUTTON_RIGHT],
-  KeyF: [2, Controller.BUTTON_A], KeyG: [2, Controller.BUTTON_B],
-  KeyQ: [2, Controller.BUTTON_SELECT], KeyE: [2, Controller.BUTTON_START],
-};
+const littleEndian = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1;
 
 export async function mountPlayer(root: HTMLElement) {
-  const track = gameAnalytics('contra');
+  const track = gameAnalytics(root.dataset.game === 'mario' ? 'mario' : 'contra');
   const select = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
   const canvas = select<HTMLCanvasElement>('canvas');
   const context = canvas.getContext('2d', { alpha: false });
@@ -32,17 +21,20 @@ export async function mountPlayer(root: HTMLElement) {
     throw new Error('Canvas unavailable');
   }
   const pixels = context.createImageData(canvas.width, canvas.height);
+  const packedPixels = new Uint32Array(pixels.data.buffer);
   const audio = createAudio();
   const cart = select('[data-cart]');
   const status = select('[data-status]');
   const notice = select('[data-notice]');
+  const noticePanel = select('[data-notice-panel]');
   const open = select<HTMLButtonElement>('[data-open]');
+  const openPrimary = select<HTMLButtonElement>('[data-open-primary]');
+  const retry = select<HTMLButtonElement>('[data-retry]');
   const file = select<HTMLInputElement>('[data-file]');
   const pause = select<HTMLButtonElement>('[data-pause]');
   const reset = select<HTMLButtonElement>('[data-reset]');
   const sound = select<HTMLButtonElement>('[data-sound]');
   const fullscreen = select<HTMLButtonElement>('[data-fullscreen]');
-  const demo = select<HTMLButtonElement>('[data-demo]');
   const dpad = select('[data-dpad]');
   const sizes = [...root.querySelectorAll<HTMLButtonElement>('[data-size-option]')];
   const buttons = new Map([...root.querySelectorAll<HTMLButtonElement>('[data-button]')].map(button =>
@@ -50,18 +42,27 @@ export async function mountPlayer(root: HTMLElement) {
   const nativeFullscreen = typeof root.requestFullscreen === 'function' && document.fullscreenEnabled;
   const pressed = new Map<string, { target: readonly [ControllerId, ButtonKey]; frame: number; release: boolean }>();
   let nes: NES | undefined;
-  let phase: 'playing' | 'paused' | 'error' = 'paused';
+  let phase: 'loading' | 'unavailable' | 'playing' | 'paused' | 'error' = 'loading';
   let run = 0;
   let previous: number | undefined;
   let elapsed = 0;
   let frameNumber = 0;
   let fileVersion = 0;
+  let startupVersion = 0;
   let audioVersion = 0;
   let muted = true;
   let suspended = document.hidden;
   let clickedButton: HTMLButtonElement | null = null;
   let directionTouch: { id: number; sector?: number } | undefined;
-  let cartridgeSource = 'demo';
+  let cartridgeSource = 'local';
+  let settingsPaused = false;
+  const settings = mountSettings(root, buttons, () => {
+    settingsPaused = phase === 'playing';
+    if (settingsPaused) changePause();
+  }, () => {
+    if (settingsPaused && phase === 'paused') changePause();
+    if (nes) canvas.focus({ preventScroll: true });
+  });
 
   const input = createInput(([player, key], down) => {
     if (down) nes?.buttonDown(player, key);
@@ -116,13 +117,17 @@ export async function mountPlayer(root: HTMLElement) {
   }
 
   function draw(frame: Uint32Array) {
-    const rgba = pixels.data;
-    for (let i = 0; i < frame.length; i++) {
-      const rgb = frame[i];
-      rgba[i * 4] = rgb & 255;
-      rgba[i * 4 + 1] = (rgb >> 8) & 255;
-      rgba[i * 4 + 2] = (rgb >> 16) & 255;
-      rgba[i * 4 + 3] = 255;
+    if (littleEndian) {
+      for (let i = 0; i < frame.length; i++) packedPixels[i] = frame[i] | 0xff000000;
+    } else {
+      const rgba = pixels.data;
+      for (let i = 0; i < frame.length; i++) {
+        const rgb = frame[i];
+        rgba[i * 4] = rgb & 255;
+        rgba[i * 4 + 1] = (rgb >> 8) & 255;
+        rgba[i * 4 + 2] = (rgb >> 16) & 255;
+        rgba[i * 4 + 3] = 255;
+      }
     }
     context!.putImageData(pixels, 0, 0);
   }
@@ -133,19 +138,24 @@ export async function mountPlayer(root: HTMLElement) {
 
   function sync() {
     root.dataset.phase = phase;
-    status.textContent = { playing: '运行中', paused: '已暂停', error: '运行失败' }[phase];
-    notice.hidden = phase === 'playing';
-    notice.textContent = phase === 'paused' ? '已暂停' : '卡带无法运行';
+    status.textContent = { loading: '加载中', unavailable: '载入失败', playing: '运行中', paused: '已暂停', error: '运行失败' }[phase];
+    noticePanel.hidden = phase === 'playing';
+    notice.textContent = {
+      loading: '正在读取卡带', unavailable: '卡带载入失败',
+      playing: '', paused: '已暂停', error: '卡带无法运行',
+    }[phase];
+    openPrimary.hidden = phase !== 'unavailable' && phase !== 'error';
+    retry.hidden = phase !== 'unavailable';
     const pauseLabel = phase === 'paused' ? '继续' : '暂停';
     pause.setAttribute('aria-label', pauseLabel);
     pause.title = pauseLabel;
-    pause.disabled = phase === 'error';
+    pause.disabled = phase !== 'playing' && phase !== 'paused';
     setIcon(pause, phase === 'paused' ? 'play' : 'pause');
     reset.disabled = !nes;
     sound.disabled = !nes;
     sound.setAttribute('aria-pressed', String(!muted));
     setIcon(sound, muted ? 'muted' : 'sound');
-    fullscreen.disabled = !nativeFullscreen;
+    fullscreen.disabled = false;
     open.disabled = false;
     for (const button of buttons.values()) button.disabled = phase !== 'playing';
   }
@@ -175,6 +185,7 @@ export async function mountPlayer(root: HTMLElement) {
       stop();
       phase = 'error';
       sync();
+      track('game_load_error', { stage: 'runtime' });
       return;
     }
     schedule();
@@ -186,21 +197,22 @@ export async function mountPlayer(root: HTMLElement) {
 
   function load(data: Uint8Array, name: string, source = 'local') {
     validateRom(data);
-    const next = new NES({ onFrame: draw, onAudioSample: audio.push, sampleRate: 48000 });
+    const next = new NES({ onFrame: draw, onAudioSample: audio.push, sampleRate });
     next.loadROM(data);
     stop();
     nes = next;
     cart.textContent = name;
     cart.title = name;
-    demo.hidden = source === 'demo';
     cartridgeSource = source;
-    phase = 'playing';
+    phase = settings.open ? 'paused' : 'playing';
+    settingsPaused = settings.open;
     sync();
     schedule();
     track('game_ready', { source });
   }
 
   open.addEventListener('click', () => file.click());
+  openPrimary.addEventListener('click', () => file.click());
   file.addEventListener('change', async () => {
     const selected = file.files?.[0];
     const version = ++fileVersion;
@@ -211,22 +223,23 @@ export async function mountPlayer(root: HTMLElement) {
       const data = new Uint8Array(await selected.arrayBuffer());
       if (version !== fileVersion) return;
       load(data, selected.name);
+      startupVersion++;
+      if (!settings.open) canvas.focus({ preventScroll: true });
     } catch (error) {
       if (version !== fileVersion) return;
       track('game_load_error', { stage: 'local_cartridge' });
       status.textContent = error instanceof Error ? error.message : '无法打开卡带。';
     }
   });
-  demo.addEventListener('click', () => {
-    fileVersion++;
-    load(makeDemo(), '信号场', 'demo');
-  });
-  pause.addEventListener('click', () => {
-    if (phase === 'error') return;
+  function changePause() {
     if (phase === 'playing') stop();
     phase = phase === 'playing' ? 'paused' : 'playing';
     sync();
     schedule();
+  }
+  pause.addEventListener('click', () => {
+    changePause();
+    if (phase === 'playing') canvas.focus({ preventScroll: true });
   });
   reset.addEventListener('click', () => {
     if (!nes) return;
@@ -247,16 +260,22 @@ export async function mountPlayer(root: HTMLElement) {
     } else { muted = true; audio.disable(); sync(); }
   });
   fullscreen.addEventListener('click', async () => {
-    try {
-      if (document.fullscreenElement) await document.exitFullscreen();
-      else await root.requestFullscreen();
-    } catch { status.textContent = '当前浏览器无法全屏。'; }
+    if (root.hasAttribute('data-expanded')) root.removeAttribute('data-expanded');
+    else if (document.fullscreenElement === root) await document.exitFullscreen();
+    else if (nativeFullscreen) {
+      try { await root.requestFullscreen(); }
+      catch { root.setAttribute('data-expanded', ''); }
+    } else root.setAttribute('data-expanded', '');
+    syncFullscreen();
   });
-  document.addEventListener('fullscreenchange', () => {
-    const label = document.fullscreenElement === root ? '退出全屏' : '全屏';
+  function syncFullscreen() {
+    const expanded = document.fullscreenElement === root || root.hasAttribute('data-expanded');
+    const label = expanded ? '退出全屏' : '全屏';
     fullscreen.setAttribute('aria-label', label);
+    fullscreen.setAttribute('aria-pressed', String(expanded));
     fullscreen.title = label;
-  });
+  }
+  document.addEventListener('fullscreenchange', syncFullscreen);
 
   function applySize(size: string) {
     root.dataset.size = size;
@@ -306,20 +325,26 @@ export async function mountPlayer(root: HTMLElement) {
     }
     button.addEventListener('click', (event) => {
       if (event.detail) return;
-      padDown('control', [1, key]);
-      padUp('control');
+      padDown(`control:${key}`, [1, key]);
+      padUp(`control:${key}`);
     });
   }
   root.addEventListener('pointerdown', (event) => {
     clickedButton = event.target instanceof Element ? event.target.closest('button') : null;
   });
   window.addEventListener('keydown', (event) => {
+    if (settings.open) { settings.capture(event); return; }
+    if (event.code === 'Escape' && root.hasAttribute('data-expanded')) {
+      root.removeAttribute('data-expanded');
+      syncFullscreen();
+      return;
+    }
     if (event.code === 'Tab') clickedButton = null;
-    const target = codes[event.code];
+    const target = settings.target(event.code);
     if (!target || event.ctrlKey || event.altKey || event.metaKey || event.isComposing) return;
     const focused = event.target;
-    if (focused instanceof HTMLElement && focused.closest('input, select, a, textarea, [contenteditable]')) return;
-    if (event.code === 'Enter' && focused instanceof HTMLButtonElement && focused !== clickedButton) return;
+    if (focused instanceof HTMLElement && focused.closest('input, select, a, textarea, summary, [contenteditable]')) return;
+    if ((event.code === 'Space' || event.code === 'Enter') && focused instanceof HTMLButtonElement && focused !== clickedButton) return;
     if (phase !== 'playing') return;
     event.preventDefault();
     if (!event.repeat) padDown(event.code, target);
@@ -334,16 +359,22 @@ export async function mountPlayer(root: HTMLElement) {
     else schedule();
   });
 
-  if (root.dataset.startupCart) {
+  async function loadStartup() {
+    const version = ++startupVersion;
+    phase = 'loading';
+    sync();
     try {
-      const response = await fetch(root.dataset.startupCart, { signal: AbortSignal.timeout(8000) });
+      const response = await fetch(root.dataset.startupCart!, { signal: AbortSignal.timeout(8000) });
       if (response.status !== 200) throw new Error('Bundled cartridge unavailable');
-      load(new Uint8Array(await response.arrayBuffer()), contra.cartridgeTitle, 'bundled');
-      return;
+      const data = new Uint8Array(await response.arrayBuffer());
+      if (version === startupVersion) load(data, cart.dataset.stockTitle!, 'bundled');
     } catch {
+      if (version !== startupVersion) return;
       track('game_load_error', { stage: 'bundled_cartridge' });
-      // Keep the player usable if the bundled asset cannot be loaded.
+      phase = 'unavailable';
+      sync();
     }
   }
-  load(makeDemo(), '信号场', 'demo');
+  retry.addEventListener('click', () => void loadStartup());
+  await loadStartup();
 }

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { arcadeArchives } from '../../src/arcade/archives';
-import { contra, games } from '../../src/data/games';
+import { contra, games, mario, pal } from '../../src/data/games';
 
 const arcadeAssets = [
   ['kof97', 'KOF97_PUBLISH_ASSET_DIR'],
@@ -22,7 +22,9 @@ test.describe('published Pages artifact', () => {
         resources.push(`games/${game.slug}/${archives.game.name}`);
         if (archives.bios) resources.push(`games/${game.slug}/${archives.bios.name}`);
       }
-      if (game.slug === contra.slug) resources.push(contra.cartridge);
+      const nes = [contra, mario].find(entry => entry.slug === game.slug);
+      if (nes) resources.push(nes.cartridge);
+      if (game.slug === pal.slug) resources.push('games/pal/dos.zip');
 
       await page.route('https://cloud.umami.is/**', route => route.abort());
       await page.goto('./');
@@ -40,10 +42,11 @@ test.describe('published Pages artifact', () => {
         await page.getByRole('button', { name: '开始', exact: true }).click();
         await expect(page.getByRole('status')).toHaveText('对局中');
       }
-      if (game.slug === contra.slug) {
+      if (nes) {
         await expect(page.getByRole('status')).toHaveText('运行中');
-        await expect(page.locator('[data-cart]')).toHaveText(contra.cartridgeTitle);
+        await expect(page.locator('[data-cart]')).toHaveText(nes.cartridgeTitle);
       }
+      if (game.slug === pal.slug) await expect(page.getByRole('status')).toHaveText('DOS 版已就绪');
     });
   }
 });

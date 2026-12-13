@@ -1,140 +1,146 @@
 .nes-page {
-  --nes-shell: #e6e6e2;
-  --nes-edge: #a1a99f;
-  --nes-ink: #172c2b;
-  --nes-frame: #343d3d;
-  --nes-screen: #0d2225;
-  --nes-highlight: #f8f9f1;
-  --nes-muted: #4c6058;
-  --nes-button: #3d494a;
-  --nes-action: #a53345;
-  --nes-action-edge: #5e202c;
-  --nes-light: #177553;
-  --nes-idle: #768377;
-  --nes-gap: 3px;
+  --nes-shell: #d9d8d2;
+  --nes-light-shell: #f5f4ec;
+  --nes-edge: #8a8984;
+  --nes-ink: #242424;
+  --nes-muted: #56554f;
+  --nes-black: #202024;
+  --nes-paper: #f7f6ef;
+  --nes-red: #a8192f;
   --nes-press: 3px;
-  padding: max(var(--space-8), env(safe-area-inset-top)) max(var(--space-8), env(safe-area-inset-right)) max(var(--space-16), env(safe-area-inset-bottom)) max(var(--space-8), env(safe-area-inset-left));
+  min-height: 100dvh;
+  padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  background: #eae8df;
 }
 .nes-console {
-  --nes-picture-max: 536px;
+  --nes-picture-max: 512px;
   --nes-picture-scale: .92;
-  --nes-height-budget: 270px;
+  --nes-height-budget: 330px;
   --nes-picture-fit: max(144px, calc((100dvh - var(--nes-height-budget)) * 256 / 240));
-  max-width: calc(var(--nes-picture-max) + 72px);
+  max-width: calc(var(--nes-picture-max) + 132px);
   margin-inline: auto;
-  background: linear-gradient(var(--nes-highlight), var(--nes-shell) 72px);
+  padding: clamp(9px, 2vw, 20px);
   color: var(--nes-ink);
-  border: var(--line-border) solid var(--nes-edge);
-  border-radius: var(--radius-lg);
-  padding: var(--space-12);
-  box-shadow: inset 0 2px 0 #fff, inset 0 -3px 0 #c5c9c2, 0 3px 0 #858c86, var(--shadow-device);
+  background: linear-gradient(var(--nes-light-shell), var(--nes-shell) 85px);
+  border: 1px solid var(--nes-edge);
+  border-radius: 12px 12px 17px 17px;
+  box-shadow: inset 0 2px 0 #fff, inset 0 -5px 0 #b3b2ac, 0 4px 0 #72716e, 0 18px 42px #34302a25;
 }
 .nes-console[data-size="small"] { --nes-picture-max: 384px; --nes-picture-scale: .76; }
 .nes-console[data-size="large"] { --nes-picture-max: 768px; --nes-picture-scale: 1; }
-.nes-header { display: flex; align-items: center; gap: var(--space-8); margin-bottom: var(--space-8); }
-.nes-header h1 { font-size: var(--type-lg); line-height: 1.1; text-wrap: balance; }
-.nes-tag { display: none; color: var(--nes-muted); font: var(--weight-sm) var(--type-xs)/var(--line-xs) var(--font-mono); }
-.nes-sizes {
-  display: grid;
-  grid-template-columns: repeat(3, var(--layout-target));
-  margin-inline-start: auto;
-  border-radius: var(--radius-sm);
-  background: #d9dcd6;
-  box-shadow: inset 0 1px 3px #a3a9a0;
-}
-.nes-sizes button {
+.nes-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.nes-title { min-width: 0; }
+.nes-header h1 { font-size: clamp(1.25rem, 4.5vw, 1.65rem); line-height: 1.15; }
+.nes-header .nes-options { display: flex; justify-content: center; gap: 6px; width: auto; margin-inline-start: auto; padding-inline: 10px; font-size: var(--type-sm); }
+.nes-tool, .nes-sizes button, .nes-settings button, .nes-notice button {
   min-height: var(--layout-target);
-  padding: 0;
-  border: 2px solid transparent;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  background-clip: padding-box;
-  font-size: var(--type-sm);
+  border: 1px solid var(--nes-edge);
+  border-radius: 4px;
+  background: linear-gradient(var(--nes-paper), #deddd6);
 }
-.nes-sizes button[aria-pressed="true"] { background-color: var(--nes-frame); color: var(--nes-highlight); }
-.nes-sizes button:focus-visible { position: relative; z-index: 1; }
-.nes-tool, .nes-demo {
-  min-height: var(--layout-target);
-  border: var(--line-border) solid var(--nes-edge);
-  border-radius: var(--radius-sm);
-  background: var(--nes-highlight);
-}
-.nes-tool { display: grid; place-items: center; flex: none; width: var(--layout-target); padding: 0; color: var(--nes-ink); background: linear-gradient(var(--nes-highlight), var(--nes-shell)); box-shadow: 0 1px 0 var(--nes-edge); }
-.nes-tool svg { width: var(--space-16); height: var(--space-16); }
-.nes-tool:disabled { opacity: .55; }
-.nes-tool[aria-pressed="true"] { background: var(--nes-button); color: var(--nes-highlight); }
-@media (hover: hover) {
-  .nes-tool:not(:disabled):hover { border-color: var(--nes-button); }
-  .nes-sizes button:not(:disabled):not([aria-pressed="true"]):hover { background-color: var(--nes-highlight); }
-}
-.nes-display {
-  position: relative;
+.nes-tool {
   display: grid;
   place-items: center;
-  padding: var(--space-8);
-  border: 4px solid var(--nes-frame);
-  border-radius: var(--radius-md);
-  background: #1c2829;
-  box-shadow: inset 0 3px 8px #0a1111, 0 1px 0 #fff;
+  flex: none;
+  width: var(--layout-target);
+  padding: 0;
+  color: var(--nes-ink);
+  box-shadow: 0 1px 0 var(--nes-edge);
 }
-.nes-display canvas {
-  display: block;
+.nes-tool svg { width: 18px; height: 18px; }
+.nes-tool:disabled { opacity: .5; }
+.nes-tool[aria-pressed="true"], .nes-sizes button[aria-pressed="true"] {
+  background: var(--nes-black);
+  color: var(--nes-paper);
+}
+@media (hover: hover) {
+  .nes-tool:not(:disabled):hover, .nes-sizes button:hover, .nes-settings button:hover { border-color: var(--nes-ink); }
+}
+.nes-display {
+  display: grid;
+  place-items: center;
+  padding: clamp(6px, 1.4vw, 13px);
+  border: 3px solid #141417;
+  border-radius: 7px;
+  background: #29292e;
+  box-shadow: inset 0 3px 10px #080809, 0 2px 0 #fff8;
+}
+.nes-screen {
+  position: relative;
   width: min(calc(100% * var(--nes-picture-scale)), var(--nes-picture-max), calc(var(--nes-picture-fit) * var(--nes-picture-scale)));
+  background: #0b0b0e;
+  box-shadow: 0 0 0 1px #050505;
+}
+.nes-screen canvas {
+  display: block;
+  width: 100%;
   height: auto;
   aspect-ratio: 256 / 240;
   image-rendering: pixelated;
-  background: var(--nes-screen);
-  box-shadow: 0 0 0 1px #0c1515;
 }
-.nes-console:fullscreen { max-width: none; overflow: auto; }
-.nes-console:fullscreen .nes-sizes { display: none; }
-.nes-console:fullscreen .nes-display canvas { width: min(100%, var(--nes-picture-fit)); }
+.nes-console:is(:fullscreen, [data-expanded]) { max-width: none; overflow: auto; }
+.nes-console[data-expanded] { position: fixed; inset: 0; z-index: 5; }
+body:has(.nes-console[data-expanded]) { overflow: hidden; }
+.nes-console:is(:fullscreen, [data-expanded]) .nes-screen { width: min(100%, var(--nes-picture-fit)); }
 .nes-notice {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
-  color: var(--nes-highlight);
-  font-size: var(--type-sm);
-  pointer-events: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px;
+  background: #0b0b0ebf;
+  color: var(--nes-paper);
   text-align: center;
+  font-size: var(--type-sm);
 }
-.nes-cartridge { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-4) var(--space-8); margin-top: var(--space-8); }
-.nes-cart-info { display: flex; align-items: center; flex: 1 1 110px; min-width: 0; gap: var(--space-4); font-size: var(--type-sm); }
-[data-cart] { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nes-notice p { flex-basis: 100%; }
+.nes-notice button { color: var(--nes-ink); padding-inline: 9px; }
+.nes-deck { margin-top: 8px; }
+.nes-cartridge {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 24px;
+  font-size: var(--type-sm);
+}
+[data-cart] { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 650; }
 .nes-cart-state { color: var(--nes-muted); font-size: var(--type-xs); overflow-wrap: anywhere; }
-.nes-light { flex: none; width: var(--space-8); aspect-ratio: 1; border-radius: 50%; background: var(--nes-idle); box-shadow: 0 0 0 2px #b8beb6; }
-[data-phase="playing"] .nes-light { background: var(--nes-light); }
-.nes-tools { display: flex; gap: var(--nes-gap); }
+.nes-light {
+  flex: none;
+  width: 8px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #74716d;
+  box-shadow: 0 0 0 2px #aaa7a0;
+}
+[data-phase="playing"] .nes-light { background: #bf1536; box-shadow: 0 0 0 2px #aaa7a0, 0 0 7px #db355d; }
+.nes-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+.nes-tools, .nes-sizes { display: flex; gap: 2px; }
+.nes-sizes button { min-width: var(--layout-target); padding: 0; font-size: var(--type-sm); }
 .nes-controls {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--space-4);
-  margin-block-start: var(--space-12);
-  padding: 6px clamp(0px, (100vw - 320px) / 8, 12px);
-  border-radius: var(--radius-md);
-  background: linear-gradient(#d3d6d1, #e1e3de 48%, #d8dbd4);
-  box-shadow: inset 0 1px 2px #a8aea7, 0 1px 0 #fff;
+  gap: 5px;
+  margin-top: 10px;
+  padding: 5px clamp(5px, 1.8vw, 15px);
+  border: 3px solid #f0efe9;
+  border-radius: 7px;
+  background: linear-gradient(#303035, #222226);
+  box-shadow: 0 0 0 1px #9d9b97, inset 0 1px 4px #090909;
   user-select: none;
 }
 .nes-dpad {
   display: grid;
   grid-template: repeat(3, var(--layout-target)) / repeat(3, var(--layout-target));
-  border-radius: var(--radius-md);
   touch-action: none;
   -webkit-touch-callout: none;
 }
-.nes-diagonal { display: none; pointer-events: none; }
-@media (any-pointer: coarse) {
-  .nes-diagonal { display: grid; place-items: center; color: var(--nes-muted); }
-  .nes-diagonal svg { width: var(--space-16); height: var(--space-16); }
-}
-.nes-nw { grid-area: 1 / 1; rotate: -90deg; }
-.nes-ne { grid-area: 1 / 3; }
-.nes-sw { grid-area: 3 / 1; rotate: 180deg; }
-.nes-se { grid-area: 3 / 3; rotate: 90deg; }
 .nes-key {
+  position: relative;
   display: grid;
   place-items: center;
   min-height: var(--layout-target);
@@ -142,7 +148,8 @@
   padding: 0;
   border: 0;
   background: transparent;
-  font: var(--weight-sm) var(--type-xs)/var(--line-xs) var(--font-mono);
+  color: var(--nes-paper);
+  font: 650 var(--type-xs)/1 var(--font-mono);
   touch-action: none;
   -webkit-touch-callout: none;
 }
@@ -151,61 +158,102 @@
   display: grid;
   place-items: center;
   width: 100%;
-  height: calc(100% - 4px);
-  margin-block-end: 4px;
-  background: var(--nes-button);
+  height: calc(100% - 3px);
+  margin-block-end: 3px;
   border-radius: 4px;
-  color: var(--nes-highlight);
-  box-shadow: inset 0 1px 0 #ffffff40, 0 var(--nes-press) 0 var(--nes-screen);
+  background: linear-gradient(#28282b, #171719);
+  box-shadow: inset 0 1px 0 #ffffff35, 0 var(--nes-press) 0 #070708;
   pointer-events: none;
 }
-.nes-key:is(:active, [data-held]):not(:disabled) .nes-cap { transform: translateY(var(--nes-press)); box-shadow: inset 0 2px 4px #0006; }
+.nes-key:is(:active, [data-held]):not(:disabled) .nes-cap { transform: translateY(var(--nes-press)); box-shadow: inset 0 2px 4px #0008; }
 @media (prefers-reduced-motion: no-preference) {
   .nes-cap { transition: transform 65ms ease-out, box-shadow 65ms ease-out; }
 }
-.nes-dpad .nes-cap { width: calc(100% - 2px); }
-.nes-dpad svg { width: var(--space-16); height: var(--space-16); }
-.nes-up { grid-area: 1 / 2; }
-.nes-left { grid-area: 2 / 1; }
+.nes-dpad .nes-key:is(.nes-up, .nes-down) .nes-cap { width: 100%; height: 86%; }
+.nes-dpad .nes-key:is(.nes-left, .nes-right) .nes-cap { width: 89%; }
+.nes-dpad svg { width: 15px; height: 15px; }
+.nes-up { grid-area: 1 / 2; align-items: end; }
+.nes-left { grid-area: 2 / 1; justify-items: end; }
+.nes-right { grid-area: 2 / 3; justify-items: start; }
+.nes-down { grid-area: 3 / 2; align-items: start; }
 .nes-pivot {
   grid-area: 2 / 2;
-  margin-block-end: 1px;
-  background: radial-gradient(circle, #303c3c 23%, #232f2e 24% 27%, transparent 28%), var(--nes-button);
+  background: radial-gradient(circle, #242427 31%, #151518 32% 36%, #202023 38%);
+  box-shadow: 0 3px #0a0a0b;
+  margin-bottom: 3px;
+  pointer-events: none;
 }
-.nes-right { grid-area: 2 / 3; }
-.nes-down { grid-area: 3 / 2; }
-.nes-system { display: grid; justify-content: center; gap: var(--space-4); }
-.nes-system .nes-cap { height: 21px; border-radius: 7px; font-size: 11px; }
-.nes-actions { display: flex; gap: var(--nes-gap); }
-.nes-actions .nes-key { aspect-ratio: 1; border-radius: 50%; background: #afb5ad; box-shadow: inset 0 1px 3px #727b73; }
-.nes-actions .nes-cap { width: calc(100% - 6px); height: auto; aspect-ratio: 1; border-radius: 50%; background: linear-gradient(#ad384a, var(--nes-action)); box-shadow: inset 0 1px 0 #ffffff55, 0 var(--nes-press) 0 var(--nes-action-edge); font-size: var(--type-lg); }
-.nes-demo { margin-block-start: var(--space-8); padding-inline: var(--space-12); font-size: var(--type-sm); }
-@media (min-width: 500px) {
-  .nes-page { padding-top: var(--space-24); }
-  .nes-console { --nes-height-budget: 374px; }
-  .nes-tag { display: block; }
-  .nes-controls { gap: var(--space-8); }
-  .nes-system { grid-template-columns: repeat(2, auto); }
-  .nes-system .nes-key { width: 56px; }
-  .nes-actions { gap: var(--space-8); }
-  .nes-actions .nes-key { min-width: var(--space-64); min-height: var(--space-64); }
+.nes-system { display: grid; justify-content: center; }
+.nes-system .nes-key { min-width: 48px; align-content: center; gap: 4px; font-size: 10px; }
+.nes-system .nes-cap { width: 30px; height: 11px; border-radius: 8px; background: linear-gradient(#a5a4a6, #666569); }
+.nes-actions { display: flex; gap: 4px; }
+.nes-actions .nes-key { aspect-ratio: 1; border-radius: 5px; background: #c5c3bd; box-shadow: inset 0 1px 3px #1118; }
+.nes-actions .nes-cap {
+  width: calc(100% - 7px);
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: linear-gradient(#c3293f, var(--nes-red));
+  box-shadow: inset 0 1px 0 #ffffff55, 0 var(--nes-press) 0 #620d1b;
+  font-size: var(--type-lg);
+}
+.nes-guide { margin-top: 8px; font-size: var(--type-sm); }
+.nes-guide summary { padding-block: 8px; cursor: pointer; }
+.nes-guide p { padding-bottom: 6px; color: var(--nes-muted); }
+.nes-settings {
+  width: min(calc(100% - 20px), 630px);
+  max-height: calc(100dvh - 24px);
+  padding: 16px;
+  color: var(--nes-ink);
+  border: 1px solid var(--nes-edge);
+  border-radius: 9px;
+  background: var(--nes-paper);
+  box-shadow: 0 14px 45px #1116;
+}
+.nes-settings::backdrop { background: #111a; }
+.nes-settings header, .nes-settings footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.nes-settings h2 { font-size: var(--type-lg); }
+.nes-settings p { margin-block: 8px; font-size: var(--type-sm); }
+.nes-binding-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.nes-binding-groups fieldset { display: grid; gap: 4px; min-width: 0; margin: 0; border: 1px solid #b8b6af; border-radius: 5px; }
+.nes-binding-groups button { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-width: 0; padding: 4px 6px; font-size: var(--type-sm); text-align: start; }
+.nes-binding-groups button[aria-pressed="true"] { border: 2px solid var(--nes-red); }
+.nes-binding-groups kbd { font: 600 var(--type-xs)/1.15 var(--font-mono); text-align: end; }
+.nes-capture-status { min-height: 1.4em; }
+.nes-settings footer button { padding-inline: 13px; }
+.nes-settings footer button[type="submit"] { color: var(--nes-paper); background: var(--nes-black); }
+@media (min-width: 540px) {
+  .nes-page { padding-top: max(22px, env(safe-area-inset-top)); }
+  .nes-console { --nes-height-budget: 351px; }
+  .nes-deck { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .nes-toolbar { margin: 0; }
+  .nes-cartridge { flex-wrap: wrap; }
+  .nes-controls { gap: 10px; }
+  .nes-system { grid-template-columns: repeat(2, auto); gap: 6px; }
+  .nes-actions { gap: 8px; }
+  .nes-actions .nes-key { min-width: 62px; }
 }
 @media (orientation: landscape) and (min-width: 600px) and (max-height: 510px) {
-  .nes-page { padding-block: var(--space-8); }
+  .nes-page { padding-block: 8px; }
   .nes-console {
-    --nes-height-budget: 114px;
+    --nes-height-budget: 103px;
     display: grid;
     grid-template-columns: minmax(0, 1fr) 310px;
     align-items: start;
-    gap: var(--space-8) var(--space-12);
-    max-width: 850px;
+    gap: 8px 12px;
+    max-width: 900px;
   }
   .nes-header { grid-column: 1 / -1; margin: 0; }
   .nes-display { grid-area: 2 / 1 / span 3; }
-  .nes-cartridge { grid-area: 2 / 2; margin: 0; }
+  .nes-deck { grid-area: 2 / 2; display: block; margin: 0; }
+  .nes-toolbar { margin-top: 5px; }
   .nes-controls { grid-area: 3 / 2; margin: 0; }
-  .nes-demo { grid-area: 4 / 2; margin: 0; }
+  .nes-guide { grid-area: 4 / 2; margin: 0; }
   .nes-system { grid-template-columns: auto; }
-  .nes-system .nes-key { width: var(--layout-target); }
-  .nes-actions .nes-key { min-width: var(--layout-target); min-height: var(--layout-target); }
+  .nes-actions .nes-key { min-width: var(--layout-target); }
+}
+@media (max-width: 390px), (orientation: landscape) and (max-height: 510px) {
+  .nes-toolbar { gap: 4px; }
+  .nes-tools, .nes-sizes { gap: 0; }
+  .nes-tools .nes-tool, .nes-sizes button { width: 34px; min-width: 34px; }
 }

@@ -21,6 +21,7 @@ test('PAL loads the local WASM, recovers from invalid ZIP, and remembers a local
       requests.push(request.url());
     }
   });
+  await page.route('**/games/pal/dos.zip', route => route.fulfill({ status: 200, body: '' }));
   await page.goto('./');
   const entry = page.getByRole('link', { name: /仙剑奇侠传/ });
   await expect(entry).toBeVisible();
@@ -30,7 +31,7 @@ test('PAL loads the local WASM, recovers from invalid ZIP, and remembers a local
   const upload = page.getByLabel('原作资源 ZIP');
   const status = page.getByRole('status');
   const play = page.getByRole('button', { name: '开始游戏' });
-  await expect(status).toHaveText('请选择原作资源 ZIP');
+  await expect(status).toContainText('ZIP');
   await expect(play).toBeDisabled();
   await upload.setInputFiles({ name: 'bad.zip', mimeType: 'application/zip', buffer: Buffer.from('bad') });
   await expect(status).toContainText('无法解压');
@@ -97,4 +98,14 @@ test('PAL guide can be searched without importing game data', async ({ page }) =
   await expect(page.getByText('余杭客栈', { exact: true })).toBeVisible();
   await expect(page.getByText('存档与恢复', { exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
+test('PAL opens the included DOS release and starts the original game', async ({ page }) => {
+  const source = page.waitForResponse(response => response.url().endsWith('/games/pal/dos.zip'));
+  await page.goto('./pal/');
+  expect((await source).status()).toBe(200);
+  await expect(page.getByRole('status')).toHaveText('DOS 版已就绪');
+  await page.getByRole('button', { name: '开始游戏' }).click();
+  await expect(page.getByRole('status')).toHaveText('正在运行 · DOS 版');
+  await expect.poll(() => page.locator('canvas').evaluate(canvas => [canvas.width, canvas.height])).toEqual([640, 400]);
 });

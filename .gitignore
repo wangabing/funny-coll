@@ -161,6 +161,7 @@ test-results/
 /replica/contra/screens/
 *.nes
 !/public/games/contra/contra-usa.nes
+!/public/games/mario/super-mario-bros.nes
 
 # Turbo Repo (https://turborepo.dev/)
 .turbo

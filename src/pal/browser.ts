@@ -27,6 +27,7 @@ export async function mountPal(root: HTMLElement) {
   const restart = root.querySelector<HTMLButtonElement>('[data-pc-restart]')!;
   const report = gameAnalytics('pal');
   let running = false;
+  let source: 'local' | 'bundled' = 'local';
   let followStory = false;
   let archive: Awaited<ReturnType<typeof prepareArchive>> | undefined;
   let savePath = '';
@@ -42,7 +43,7 @@ export async function mountPal(root: HTMLElement) {
       canvas.dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', {
         key, code: key, keyCode: virtualKeys[key], bubbles: true, cancelable: true,
       } as KeyboardEventInit));
-      if (down && id === 'confirm') report('game_start_attempt', { source: 'local' });
+      if (down && id === 'confirm') report('game_start_attempt', { source });
     },
   });
 
@@ -95,10 +96,13 @@ export async function mountPal(root: HTMLElement) {
     try { archive = await prepareArchive(fs.readFile(cachedZip)); } catch { /* Replace via the file picker. */ }
   }
   if (!archive && root.dataset.preview) {
-    status.textContent = '正在载入本机试玩样本…';
+    status.textContent = '正在载入 DOS 版…';
     try {
       const response = await fetch(root.dataset.preview);
-      if (response.ok) archive = await prepareArchive(new Uint8Array(await response.arrayBuffer()));
+      if (response.ok) {
+        archive = await prepareArchive(new Uint8Array(await response.arrayBuffer()));
+        source = 'bundled';
+      }
     } catch { /* The file picker remains available. */ }
   }
   showArchive();
@@ -113,6 +117,7 @@ export async function mountPal(root: HTMLElement) {
       if (file.size > maxArchiveBytes) throw new Error('请选择 192 MB 以内的原作资源 ZIP。');
       const bytes = new Uint8Array(await file.arrayBuffer());
       archive = await prepareArchive(bytes);
+      source = 'local';
       if (persistent) {
         try {
           fs.writeFile(cachedZip, bytes);
@@ -161,7 +166,7 @@ export async function mountPal(root: HTMLElement) {
       canvas.focus({ preventScroll: true });
       setControlsEnabled(true);
       status.textContent = `正在运行 · ${editions[edition]}`;
-      report('game_ready', { source: 'local', edition });
+      report('game_ready', { source, edition });
       if (persistent) void syncPalStorage(fs, false).catch(() => { /* Saves also sync when written by SDLPAL. */ });
       void Promise.resolve(play()).then(code => {
         if (running) stopped(code ? '游戏运行中断，请检查原作 ZIP。' : '游戏已退出。');

@@ -1,4 +1,5 @@
 const batchSize = 1024;
+export const sampleRate = 48000;
 
 export function createAudio() {
   let context: AudioContext | undefined;
@@ -22,7 +23,7 @@ export function createAudio() {
     async enable() {
       if (enabled) return true;
       try {
-        context ??= new AudioContext({ sampleRate: 48000 });
+        context ??= new AudioContext();
         await context.resume();
         enabled = context.state === 'running';
       } catch {
@@ -41,7 +42,7 @@ export function createAudio() {
       const now = context.currentTime;
       if (cursor > now + .10) return;
       if (cursor < now) cursor = now + .025;
-      const buffer = context.createBuffer(2, batchSize, context.sampleRate);
+      const buffer = context.createBuffer(2, batchSize, sampleRate);
       buffer.copyToChannel(left, 0);
       buffer.copyToChannel(right, 1);
       const source = context.createBufferSource();

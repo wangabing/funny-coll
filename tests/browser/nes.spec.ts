@@ -19,7 +19,7 @@ function pixels(screen: Locator) {
 }
 
 async function useDemo(page: Page) {
-  await page.route('**/games/contra/contra-usa.nes', route => route.fulfill({ status: 204 }));
+  await page.route('**/games/contra/contra-usa.nes', route => route.fulfill({ body: Buffer.from(makeDemo()) }));
 }
 
 test('Contra opens from the catalog and starts the first stage', async ({ page }) => {
@@ -53,13 +53,13 @@ test('Contra opens from the catalog and starts the first stage', async ({ page }
   expect(foliage).toBeGreaterThan(1500);
 });
 
-test('NES fallback, native pixels, keyboard, pause, reset and local cartridges', async ({ page }) => {
+test('NES native pixels, keyboard, pause, reset and local cartridges', async ({ page }) => {
   await useDemo(page);
   await page.goto('./');
   const entry = page.getByRole('link', { name: '魂斗罗 街机动作' });
   await entry.click();
   await expect(page).toHaveURL(/\/contra\/$/);
-  await expect(page.getByText('信号场', { exact: true })).toBeVisible();
+  await expect(page.getByText('魂斗罗（美版）', { exact: true })).toBeVisible();
   const screen = page.getByRole('img', { name: '红白机游戏画面' });
   await expect.poll(async () => (await pixels(screen)).colors).toBeGreaterThan(5);
   const original = await pixels(screen);
@@ -83,8 +83,7 @@ test('NES fallback, native pixels, keyboard, pause, reset and local cartridges',
   await file.setInputFiles({ name: 'local-test.nes', mimeType: 'application/octet-stream', buffer: Buffer.from(makeDemo()) });
   await expect(page.getByText('local-test.nes', { exact: true })).toBeVisible();
   await expect(page.getByRole('status')).toHaveText('运行中');
-  await page.getByRole('button', { name: '切回信号场' }).click();
-  await expect(page.getByText('信号场', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: '切回信号场' })).toHaveCount(0);
   await page.getByRole('button', { name: '声音' }).click();
   await expect(page.getByRole('button', { name: '声音' })).toHaveAttribute('aria-pressed', 'true');
   const afterSound = await pixels(screen);
@@ -94,7 +93,7 @@ test('NES fallback, native pixels, keyboard, pause, reset and local cartridges',
   await expect(page.getByRole('button', { name: '声音' })).toHaveAttribute('aria-pressed', 'false');
   const a11y = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(a11y.violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) }))).toEqual([]);
-  if (process.env.CAPTURE_NES) await page.screenshot({ path: 'replica/contra/build-screens/desktop.png' });
+  if (process.env.CAPTURE_NES) await page.screenshot({ path: 'test-results/nes-desktop.png' });
 });
 
 test('NES picture presets preserve the native frame and remember the chosen size', async ({ page }) => {
@@ -171,7 +170,7 @@ test.describe('NES landscape', () => {
     await expect(screen).toBeInViewport({ ratio: 1 });
     await expect(page.getByRole('group', { name: '一号手柄' })).toBeInViewport({ ratio: 1 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    if (process.env.CAPTURE_NES) await page.screenshot({ path: 'replica/contra/build-screens/landscape.png' });
+    if (process.env.CAPTURE_NES) await page.screenshot({ path: 'test-results/nes-landscape.png' });
   });
 });
 
@@ -266,6 +265,101 @@ test.describe('NES touch controller', () => {
       expect(Math.min(box!.width, box!.height)).toBeGreaterThanOrEqual(44);
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    if (process.env.CAPTURE_NES) await page.screenshot({ path: 'replica/contra/build-screens/mobile.png' });
+    if (process.env.CAPTURE_NES) await page.screenshot({ path: 'test-results/nes-mobile.png' });
   });
+});
+
+test('Contra shows a recoverable cartridge error and retries the original cartridge', async ({ page }) => {
+  const cartridge = '**/games/contra/contra-usa.nes';
+  await page.route(cartridge, route => route.fulfill({ status: 204 }), { times: 1 });
+  await page.goto('./contra/');
+  await expect(page.getByRole('status')).toHaveText('载入失败');
+  await expect(page.getByRole('button', { name: '选择 .nes 卡带' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '切回信号场' })).toHaveCount(0);
+  await page.getByRole('button', { name: '重试加载' }).click();
+  await expect(page.getByRole('status')).toHaveText('运行中');
+  await expect(page.getByRole('button', { name: 'START', exact: true })).toBeEnabled();
+});
+
+test('NES keyboard settings swap occupied bindings, persist and reset', async ({ page }) => {
+  await useDemo(page);
+  await page.goto('./contra/');
+  const status = page.getByRole('status');
+  await expect(status).toHaveText('运行中');
+  const options = page.getByRole('button', { name: '按键设置' });
+  await options.click();
+  await expect(status).toHaveText('已暂停');
+  const settings = page.getByRole('dialog');
+  const first = settings.getByRole('group', { name: '一号手柄' });
+  const second = settings.getByRole('group', { name: '二号手柄' });
+  const firstA = first.getByRole('button', { name: /^A / });
+  await firstA.click();
+  await page.keyboard.press('KeyF');
+  await expect(firstA).toHaveText('AF');
+  await expect(second.getByRole('button', { name: /^A / })).toHaveText('AZ');
+  await settings.getByRole('button', { name: '完成' }).click();
+  await expect(status).toHaveText('运行中');
+  const key = page.getByRole('button', { name: 'A', exact: true });
+  await page.keyboard.down('KeyF');
+  await expect(key).toHaveAttribute('data-held', '');
+  await page.keyboard.up('KeyF');
+  await expect(key).not.toHaveAttribute('data-held');
+  await page.reload();
+  await expect(key).toHaveAttribute('aria-keyshortcuts', 'F');
+  await options.click();
+  await settings.getByRole('button', { name: '恢复默认' }).click();
+  await expect(firstA).toHaveText('AZ');
+  await page.keyboard.press('Escape');
+  await expect(settings).not.toBeVisible();
+  await expect(key).toHaveAttribute('aria-keyshortcuts', 'Z');
+});
+
+test('Mario opens the original cartridge and runs and jumps in World 1-1', async ({ page }) => {
+  await page.clock.install({ time: 0 });
+  await page.clock.pauseAt(1000);
+  await page.goto('./');
+  const entry = page.getByRole('link', { name: '超级马里奥 平台跳跃' });
+  await expect(entry.locator('img')).toHaveJSProperty('naturalWidth', 768);
+  const cartridge = page.waitForResponse(response => response.url().endsWith('/games/mario/super-mario-bros.nes'));
+  await entry.click();
+  expect((await cartridge).status()).toBe(200);
+  await expect(page.locator('[data-cart]')).toHaveText('超级马里奥（初代）');
+  await expect(page.getByRole('status')).toHaveText('运行中');
+  const screen = page.getByRole('img', { name: '红白机游戏画面' });
+  const sample = (x: number, y: number) => screen.evaluate((node, [x, y]) =>
+    [...(node as HTMLCanvasElement).getContext('2d')!.getImageData(x, y, 1, 1).data], [x, y]);
+  await page.clock.runFor(1500);
+  const title = await pixels(screen);
+  expect([title.width, title.height]).toEqual([256, 240]);
+  expect(await sample(60, 40)).toEqual([177, 84, 0, 255]);
+  await page.getByRole('button', { name: 'START', exact: true }).click();
+  await page.clock.runFor(3100);
+  expect(await sample(60, 40)).toEqual([129, 121, 255, 255]);
+  const mario = () => screen.evaluate(node => {
+    const image = (node as HTMLCanvasElement).getContext('2d')!.getImageData(24, 110, 112, 90);
+    let x = 0;
+    let y = 0;
+    let count = 0;
+    for (let pixel = 0; pixel < image.data.length; pixel += 4) {
+      if (image.data[pixel] !== 188 || image.data[pixel + 1] !== 25 || image.data[pixel + 2] !== 0) continue;
+      x += (pixel / 4) % image.width;
+      y += Math.floor(pixel / 4 / image.width);
+      count++;
+    }
+    return { x: x / count, y: y / count };
+  });
+  const standing = await mario();
+  await page.keyboard.down('ArrowRight');
+  await page.keyboard.down('KeyX');
+  await page.clock.runFor(400);
+  const running = await mario();
+  await page.keyboard.down('KeyZ');
+  await page.clock.runFor(280);
+  const jumping = await mario();
+  await page.keyboard.up('KeyZ');
+  await page.keyboard.up('KeyX');
+  await page.keyboard.up('ArrowRight');
+  expect(running.x).toBeGreaterThan(standing.x + 8);
+  expect(jumping.x).toBeGreaterThan(running.x + 12);
+  expect(jumping.y).toBeLessThan(running.y - 25);
 });
