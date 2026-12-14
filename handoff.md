@@ -6,6 +6,8 @@
   - 已核对目录样本原始文件名和 ROM 摘要。可取得的 **Goldegg 简中 Beta** 与 **勇者汉化组 v1.1 简中** 进入本机试玩。九尾猫大字版的公开视频可查，尚未找到可核验的对应补丁。[时空之轮样本](https://yikm.cc/fcgame/25279/) · [最终幻想 VI 样本](https://yikm.cc/fcgame/25285/)
   - 本机两作简中开场对白均可读。《最终幻想 VI》从雪城首战走到矿洞，战斗边缘出现细条纹。《时空之轮》从屋内对白走到原野，第一槽保存后已刷新读回。复现加载下一页时 IDBFS 删除已保存文件，修复卸载时序并通过两作存档导入、刷新后逐字节对比。接着回归发布构建与正式站。[简中接入记录](docs/classic-rpg-games.md#sfc-简中剧情版)
   - 最终构建根路径 56 项浏览器回归、9 项单测和类型检查通过。Pages 子路径两款存档专项通过。同一子路径的正式资源预检 26 项通过，待 GitHub Actions 复测最终提交和正式站摘要。[浏览器测试](tests/browser/classic-rpg.spec.ts) · [线上复测脚本](scripts/verify-classic-rpg.mjs)
+  - `ce9676e` 已推送 `main`，Pages 任务正在运行。完成后从正式合集启动两款并复查 ZIP 摘要。[发布任务](https://github.com/wangabing/funny-coll/actions/runs/49325127904)
+  - 首次 CI 的金庸 DOS 重试用例未稳定拦截首轮下载，部署跳过。测试改为在错误提示出现前持续模拟 HTTP 503，再解除拦截验证用户重试。[失败检查](https://github.com/wangabing/funny-coll/actions/runs/49325127904/job/151778761554)
 
 - 2026-12-14 用户明确确认两款游戏版权已处理，授权测试通过后推送 `main` 部署。核对本地提交 `1dfbfb1` 与干净工作区，沿用已通过的双路径测试和发布产物验收。接着跟进 Pages，部署完成后复核正式入口与两个游戏包摘要。[两作验收](docs/xuanyuan-dos.md#社区修订版接入)
   - `1dfbfb1` 推送成功。GitHub Actions 正在运行根路径和 Pages 子路径检查，完成后复核正式站。[发布任务](https://github.com/wangabing/funny-coll/actions/runs/49220397977)

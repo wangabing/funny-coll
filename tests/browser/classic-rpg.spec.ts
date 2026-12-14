@@ -8,9 +8,10 @@ test('the original DOS RPG recovers from a failed download and draws the game', 
   await page.getByRole('link', { name: new RegExp(jinyong.title) }).tap();
   const start = page.getByRole('button', { name: '开始游戏' });
   const archive = '**/games/jinyong/dos.zip';
-  await page.route(archive, route => route.abort(), { times: 1 });
+  await page.route(archive, route => route.fulfill({ status: 503 }));
   await start.tap();
   await expect(page.getByRole('status').first()).toHaveText('加载失败，请重试。');
+  await page.unroute(archive);
   await start.tap();
   await expect(page.getByRole('status').first()).toHaveText('运行中', { timeout: 25000 });
 
