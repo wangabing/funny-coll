@@ -47,10 +47,11 @@ for (const game of [windDance, xuanYuan2]) {
 }
 
 for (const game of [chronoTrigger, finalFantasy6]) {
-  test(`SFC RPG ${game.title} boots the original cartridge and offers a separate save export`, async ({ page }) => {
+  test(`SFC RPG ${game.title} boots the Chinese cartridge and keeps restored saves on reload`, async ({ page }) => {
     await page.goto('./');
     await page.getByRole('link', { name: new RegExp(game.title) }).tap();
     await expect(page.getByRole('status')).toHaveText('运行中', { timeout: 25000 });
+    await expect(page.getByText(/简中剧情版/, { exact: false })).toBeVisible();
     await expect(page.frameLocator('iframe').locator('canvas')).toBeVisible();
     await expect(page.getByRole('button', { name: '按键 A', exact: true })).toBeEnabled();
     await page.getByText('存档与恢复', { exact: true }).tap();
@@ -58,6 +59,20 @@ for (const game of [chronoTrigger, finalFantasy6]) {
     await page.getByRole('button', { name: '下载存档' }).tap();
     expect((await download).suggestedFilename()).toBe(`${game.slug}-jp.srm`);
     await expect(page.locator('[data-save-status]')).toHaveText('存档已保存在浏览器。');
+
+    const saved = Buffer.alloc(8192, 0x56);
+    await page.locator('[data-save-import]').setInputFiles({
+      name: `${game.slug}-jp.srm`, mimeType: 'application/octet-stream', buffer: saved,
+    });
+    await expect(page.locator('[data-save-status]')).toHaveText('已恢复。请在原作标题菜单读取进度。');
+    await page.reload();
+    await expect(page.getByRole('status')).toHaveText('运行中', { timeout: 25000 });
+    const player = page.frames().find(frame => frame.url().endsWith(`/${game.slug}/player/`));
+    const persisted = await player!.evaluate(() => {
+      const manager = (window as Window & { EJS_emulator: { gameManager: { getSaveFile(flush: boolean): Uint8Array | null } } }).EJS_emulator.gameManager;
+      return Array.from(manager.getSaveFile(false) ?? []);
+    });
+    expect(Buffer.from(persisted).equals(saved)).toBe(true);
     await page.getByRole('link', { name: '返回合集' }).tap();
     await expect(page.getByRole('heading', { name: '有趣网站合集' })).toBeVisible();
   });

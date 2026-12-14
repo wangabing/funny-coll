@@ -1,4 +1,4 @@
-import { arcadeEmulatorScript, type CabinetWindow, type VideoMode } from './cabinet';
+import { arcadeEmulatorScript, arcadeGameManagerScript, type CabinetWindow, type VideoMode } from './cabinet';
 
 type SaveFileSystem = {
   writeFile(path: string, bytes: Uint8Array): void;
@@ -57,7 +57,10 @@ export function mountArcadePlayer(host: HTMLElement) {
       if (host.querySelector('.ejs_error_text')) finish('arcade-error');
     });
     observer.observe(host, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
-    const paths: Record<string, string> = { 'emulator.js': base + arcadeEmulatorScript };
+    const paths: Record<string, string> = {
+      'emulator.js': base + arcadeEmulatorScript,
+      'GameManager.js': base + arcadeGameManagerScript,
+    };
     if (core) paths[core.name] = URL.createObjectURL(core);
     Object.assign(window, {
       EJS_player: '#arcade-player',

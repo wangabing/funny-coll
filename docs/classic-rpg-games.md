@@ -60,3 +60,18 @@
 《金庸群侠传》直接使用调研时校验的 DOS ZIP。本机与发布包使用 js-dos v8.5.4 发行所带 emulators v8.5.3 DOSBox worker。发行 ZIP 的 SHA-256 为 `6cd8a379556ada7da8a6a49d3ba2fde1783ce3e481c1cd645e13ebc83419a5b8`。游戏 ZIP 约 24.9 MiB。《时空之轮》《最终幻想 VI》的英文卡带建议本轮改为已核实的 SFC 日版，卡带字节保留原样并打包为 ZIP。两款均使用已有 EmulatorJS 4.2.3 / Snes9x，回归分别导出 8,192 字节 SRAM。[js-dos 发行](https://github.com/caiiiycuk/js-dos/releases/tag/v8.5.4) · [DOS 内核固定源码](https://github.com/caiiiycuk/emulators/tree/e6f4e5449a5b17ae3ea0fdccfd453c8d299e9ea5) · [开源许可证](../public/dos/8.5.4/LICENSE)
 
 `pnpm exec playwright test tests/browser/classic-rpg.spec.ts` 复测三款游戏的触屏启动、DOS 下载重试及超任 SRAM 导出。用 `node scripts/verify-classic-rpg.mjs https://fun.xiaozhan.info/` 检查三款正式包摘要并从合集打开实机。原作后续剧情、首战、iOS 和 Android 真机待验。[浏览器回归](../tests/browser/classic-rpg.spec.ts) · [复测脚本](../scripts/verify-classic-rpg.mjs)
+
+## SFC 简中剧情版
+
+本站沿用 EmulatorJS 4.2.3 / Snes9x，采用可取得并实测的简中剧情卡带。两份 ZIP 只重打包，保留社区样本的 ROM 字节。原有 ZIP 路径和 ZIP 内文件名继续用于版本校验和存档定位。
+
+| 游戏 | 采用的版本 | ROM SHA-256 | 发布 ZIP SHA-256 |
+| --- | --- | --- | --- |
+| 时空之轮 | Goldegg《时空之旅》简中 Beta，4 MiB。剧情对白及部分说明为中文，菜单、命名和角色名保留原文。九尾猫大字版可见演示，暂未取得可核验的补丁。[入库来源](https://yikm.cc/fcgame/25279/) · [大字版演示](https://www.bilibili.com/video/BV1tEkZzeEru/) | `ae8006978305850e7b53f412687969483567f920809a4d065a1300dc74a47f5d` | `a947b5397653b207e30438fbe4ea57d375d07088c9e1264c386cb0bb88c539d8` |
+| 最终幻想 VI | 勇者汉化组简中幻想版 v1.1，3.5 MiB。发布说明列出全部剧情对白和说明文字的覆盖。菜单、魔法名和道具名沿用日文。[入库来源](https://yikm.cc/fcgame/25285/) · [汉化发布说明](https://www.ffsky.com/article/bc7367_a11734.aspx) | `56a42efc0a22722145145fea262da44bec183f399dcd30a51d338a9539db4b0a` | `45b7b9840c081881cf38b2112795713dbf2831dae3e25160669a3b9670e45bb6` |
+
+- 390×844 Chromium 中，《时空之轮》新档通过战斗模式、命名、母亲的中文对白和一楼交谈。走出家门后保存到第一槽，刷新从标题读回同一世界地图位置。
+- 《最终幻想 VI》新档通过魔大战序章和雪地行军，纳尔谢卫兵对白及战斗结算以中文显示。实际完成数场卫兵战斗并到达矿洞。汉化版战斗画面边沿出现细条纹，日版对照的边沿正常，指令和对白所在区域可读。
+- 修复 EmulatorJS 退出时卸载存档目录导致的 SRAM 丢失。两款均经页面导入 8,192 字节的 SRAM 样本，刷新后与导入文件逐字节一致。保留原有 `-jp.srm` 文件名以继续接受旧备份。长流程和手机真机待验。[存档回归](../tests/browser/classic-rpg.spec.ts)
+
+`node scripts/verify-classic-rpg.mjs https://fun.xiaozhan.info/ chrono-trigger final-fantasy-6` 核对正式 ZIP 摘要、简中剧情版标识、触屏启动和返回合集。[线上复测脚本](../scripts/verify-classic-rpg.mjs)

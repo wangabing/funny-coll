@@ -62,11 +62,12 @@ export const arcadeArchives: Record<ArcadeGameId, { game: ArcadeArchive; bios?: 
   dkc: {
     game: { name: 'dkc.zip', label: '游戏', maxMB: 8, members: { 'super donkey kong (japan).sfc': 0x400000 }, missing: '超级大金刚日版卡带' },
   },
+  // Keep the original SFC member names so Snes9x finds existing cartridge saves.
   'chrono-trigger': {
-    game: { name: 'chrono-trigger.zip', label: '游戏', maxMB: 8, members: { 'chrono trigger (japan).sfc': 0x400000 }, missing: '时空之轮日版卡带' },
+    game: { name: 'chrono-trigger.zip', label: '游戏', maxMB: 8, members: { 'chrono trigger (japan).sfc': 0x400000 }, missing: '时空之轮卡带' },
   },
   'final-fantasy-6': {
-    game: { name: 'final-fantasy-6.zip', label: '游戏', maxMB: 8, members: { 'final fantasy vi (japan).sfc': 0x300000 }, missing: '最终幻想 VI 日版卡带' },
+    game: { name: 'final-fantasy-6.zip', label: '游戏', maxMB: 8, members: { 'final fantasy vi (japan).sfc': 0x380000 }, missing: '最终幻想 VI 中文剧情版卡带' },
   },
 };
 

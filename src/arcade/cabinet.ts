@@ -3,6 +3,7 @@ import { chronoTrigger, dino, dkc, finalFantasy6, kof97, mslug, wofa } from '../
 export const arcadeEngine = 'arcade/4.2.3/';
 export const arcadeCore = 'fbneo-legacy-wasm.data';
 export const arcadeEmulatorScript = 'src/emulator.js?v=2';
+export const arcadeGameManagerScript = 'src/GameManager.js?v=2';
 
 const directions = [
   { id: 4, label: '上', code: 'ArrowUp' }, { id: 5, label: '下', code: 'ArrowDown' },
@@ -60,11 +61,11 @@ export const arcadeGames = {
     actions: snesActions,
   },
   'chrono-trigger': {
-    ...chronoTrigger, subtitle: 'CHRONO TRIGGER · 日版', platform: 'SUPER FAMICOM', board: 'SFC', year: 1995,
+    ...chronoTrigger, subtitle: 'CHRONO TRIGGER · 简中剧情版', platform: 'SUPER FAMICOM', board: 'SFC', year: 1995,
     actions: snesActions,
   },
   'final-fantasy-6': {
-    ...finalFantasy6, subtitle: 'FINAL FANTASY VI · 日版', platform: 'SUPER FAMICOM', board: 'SFC', year: 1994,
+    ...finalFantasy6, subtitle: 'FINAL FANTASY VI · 简中剧情版', platform: 'SUPER FAMICOM', board: 'SFC', year: 1994,
     actions: snesActions,
   },
 } as const;

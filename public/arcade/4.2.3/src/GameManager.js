@@ -44,11 +44,9 @@ class EJS_GameManager {
         this.EJS.on("exit", () => {
             if (!this.EJS.failedToStart) {
                 this.saveSaveFiles();
-                this.functions.restart();
-                this.saveSaveFiles();
             }
             this.toggleMainLoop(0);
-            this.FS.unmount("/data/saves");
+            // A pending IDBFS write still needs this mount. Unmounting makes it delete saved files.
             setTimeout(() => {
                 try {
                     this.Module.abort();
@@ -68,8 +66,13 @@ class EJS_GameManager {
         return new Promise(async resolve => {
             this.mkdir("/data");
             this.mkdir("/data/saves");
-            this.FS.mount(this.FS.filesystems.IDBFS, { autoPersist: true }, "/data/saves");
-            this.FS.syncfs(true, resolve);
+            const root = this.FS.mount(this.FS.filesystems.IDBFS, { autoPersist: true }, "/data/saves");
+            // Restoring directories also queues writes. Defer them until the local mount is populated.
+            root.mount.idbPersistState = "populating";
+            this.FS.syncfs(true, error => {
+                root.mount.idbPersistState = 0;
+                resolve(error);
+            });
         });
     }
     writeConfigFile() {
