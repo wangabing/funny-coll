@@ -1,5 +1,10 @@
 # GitHub Pages 部署记录
 
+## 两款 SFC 简中剧情版上线
+
+- `ce9676e` 替换两款 SFC 日版，并修复模拟器刷新丢失 SRAM 的问题。`97660b5` 稳定金庸 DOS 重试用例后，CI 的根路径、Pages 子路径和发布产物检查均通过，Pages 已部署。[发布任务](https://github.com/wangabing/funny-coll/actions/runs/49326543295)
+- 390×844 Chromium 在线上从合集触屏打开两款简中剧情版，均启动至游戏画布并可返回合集。两份线上 ZIP 的 SHA-256 与入库版本一致。两款刷新后的 SRAM 字节对比通过，《时空之轮》游戏内第一槽已读回同一原野位置。本机临时预览服务已关闭。[来源与实测](../docs/classic-rpg-games.md#sfc-简中剧情版) · [线上复测](../scripts/verify-classic-rpg.mjs)
+
 ## 2026-12-14 枫之舞与轩辕剑贰上线
 
 - 用户明确授权推送 `main` 后，`1dfbfb1` 发布两款繁中 DOS 社区修订版。CI 根路径和 Pages 子路径检查、正式构建以及部署均成功。发布前本地双路径各 56 项浏览器回归，9 项单测和 24 项发布产物回归通过。[发布任务](https://github.com/wangabing/funny-coll/actions/runs/49220397977)
