@@ -1,5 +1,10 @@
 # GitHub Pages 部署记录
 
+## 2026-12-14 枫之舞与轩辕剑贰上线
+
+- 用户明确授权推送 `main` 后，`1dfbfb1` 发布两款繁中 DOS 社区修订版。CI 根路径和 Pages 子路径检查、正式构建以及部署均成功。发布前本地双路径各 56 项浏览器回归，9 项单测和 24 项发布产物回归通过。[发布任务](https://github.com/wangabing/funny-coll/actions/runs/49220397977)
+- 390×844 Chromium 从正式合集触屏进入两款游戏，启动到原作画布，再返回合集。线上两个 ZIP 的 SHA-256 与入库文件逐一匹配。本地实玩已走到两款新档的首个原野战斗，并用原作第一槽保存及刷新读回。真机和黄金纪念版安装件待补。复查本轮临时预览服务已关闭。[枫之舞](https://fun.xiaozhan.info/wind-dance/) · [轩辕剑贰](https://fun.xiaozhan.info/xuan-yuan-2/) · [接入验收](../docs/xuanyuan-dos.md#社区修订版接入)
+
 ## 2026-12-13 三款经典 RPG
 
 - `46a133f` 已发布《金庸群侠传》繁中 DOS 版、《时空之轮》和《最终幻想 VI》SFC 日版。子路径 54 项 Chromium 回归及 22 项正式产物测试通过，根路径 51 项浏览器回归与新增 3 项专项回归通过，类型检查无诊断、单测 9 项通过。两套路径的 CI、正式构建与部署均成功。[发布任务](https://github.com/wangabing/funny-coll/actions/runs/49097511106)
