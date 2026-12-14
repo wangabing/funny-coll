@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { chronoTrigger, finalFantasy6, jinyong } from '../../src/data/games';
+import { chronoTrigger, finalFantasy6, jinyong, windDance, xuanYuan2 } from '../../src/data/games';
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
@@ -25,6 +25,26 @@ test('the original DOS RPG recovers from a failed download and draws the game', 
   await expect(page.getByRole('button', { name: 'Y 接受', exact: true })).toBeEnabled();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
+
+for (const game of [windDance, xuanYuan2]) {
+  test(`${game.title} starts its own DOS game and has touch and keyboard controls`, async ({ page }) => {
+    await page.goto('./');
+    await page.getByRole('link', { name: new RegExp(game.title) }).tap();
+    const archive = page.waitForResponse(response => response.url().endsWith(`/games/${game.slug}/dos.zip`));
+    await page.getByRole('button', { name: '开始游戏' }).tap();
+    expect((await archive).ok()).toBe(true);
+    await expect(page.getByRole('status').first()).toHaveText('运行中', { timeout: 25000 });
+    const canvas = page.getByRole('img', { name: `${game.title}游戏画面` });
+    await expect(canvas).toBeVisible();
+    await expect(page.getByRole('button', { name: '对话／调查', exact: true })).toBeEnabled();
+    await page.keyboard.down('Control');
+    await expect(page.getByRole('button', { name: '取消', exact: true })).toHaveAttribute('data-down', '');
+    await page.keyboard.up('Control');
+    await expect(page.getByRole('button', { name: '取消', exact: true })).not.toHaveAttribute('data-down', '');
+    await page.getByText('开局提示', { exact: true }).tap();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  });
+}
 
 for (const game of [chronoTrigger, finalFantasy6]) {
   test(`SFC RPG ${game.title} boots the original cartridge and offers a separate save export`, async ({ page }) => {

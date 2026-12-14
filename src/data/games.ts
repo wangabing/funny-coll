@@ -69,6 +69,14 @@ export const jinyong = {
   slug: 'jinyong', title: '金庸群侠传', category: '经典角色扮演', cover: 'games/jinyong/cover.webp',
 } as const;
 
+export const windDance = {
+  slug: 'wind-dance', title: '轩辕剑外传：枫之舞', category: '经典角色扮演', cover: 'games/wind-dance/cover.webp',
+} as const;
+
+export const xuanYuan2 = {
+  slug: 'xuan-yuan-2', title: '轩辕剑贰', category: '经典角色扮演', cover: 'games/xuan-yuan-2/cover.webp',
+} as const;
+
 export const chronoTrigger = {
   slug: 'chrono-trigger', title: '时空之轮', category: '经典角色扮演', cover: 'games/chrono-trigger/cover.webp',
 } as const;
@@ -92,6 +100,8 @@ export const games = [
   dd2,
   angryBirds,
   pvz,
+  windDance,
+  xuanYuan2,
   jinyong,
   chronoTrigger,
   finalFantasy6,

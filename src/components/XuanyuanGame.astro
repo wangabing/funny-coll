@@ -1,0 +1,43 @@
+---
+import Site from '../layouts/Site.astro';
+import PcGamePlayer from './PcGamePlayer.astro';
+import { windDance, xuanYuan2 } from '../data/games';
+import { dosGames } from '../dos/games';
+
+interface Props {
+  game: 'wind-dance' | 'xuan-yuan-2';
+}
+const { game } = Astro.props;
+const entry = game === windDance.slug ? windDance : xuanYuan2;
+const base = import.meta.env.BASE_URL;
+---
+<Site title={entry.title + ' | 有趣网站合集'}>
+  <div data-xuanyuan={game} data-engine={base + 'dos/8.5.4/'} data-archive={base + 'games/' + game + '/dos.zip'}>
+    <PcGamePlayer title={entry.title} cover={base + entry.cover} back={base} setupCopy="繁体中文 DOS 社区修订版"
+      bindings={dosGames[game].bindings} resolution={[320, 200]} bundledOnly>
+      <button type="button" slot="tools" data-dos-mute aria-pressed="false" disabled>静音</button>
+      <Fragment slot="guide">
+        <details>
+          <summary>开局提示</summary>
+          <ol>
+            <li>标题亮起后，按「对话／调查」唤出菜单。用方向键选「開始遊戲」，再按「确认／菜单」。</li>
+            <li>在命名画面按「退出」可保留姓名，继续播放序章。</li>
+            <slot />
+          </ol>
+        </details>
+        <details>
+          <summary>存档与恢复</summary>
+          <p>在原野按「确认／菜单」，选「天書」里的「記錄」。选好档位再选「可」，等页面提示进度已写入。下次在标题菜单选「繼續遊戲」读档。</p>
+          <p>点「下载存档」可备份。重新启动前，可导入这款游戏导出的存档 ZIP。</p>
+          <label class="pc-file">导入存档 <input type="file" accept=".zip,application/zip" data-dos-import disabled /></label>
+        </details>
+      </Fragment>
+    </PcGamePlayer>
+  </div>
+</Site>
+<script>
+  import { mountDosPlayer } from '../dos/browser';
+  const root = document.querySelector<HTMLElement>('[data-xuanyuan]');
+  const game = root?.dataset.xuanyuan;
+  if (root && (game === 'wind-dance' || game === 'xuan-yuan-2')) mountDosPlayer(root, game);
+</script>

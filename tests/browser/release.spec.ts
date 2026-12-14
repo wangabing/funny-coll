@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { arcadeArchives } from '../../src/arcade/archives';
 import { arcadeGames, type ArcadeGameId } from '../../src/arcade/cabinet';
-import { games, jinyong, nesGames, pal } from '../../src/data/games';
+import { dosGames } from '../../src/dos/games';
+import { games, nesGames, pal } from '../../src/data/games';
 
 const arcadeAssets = [
   ['kof97', 'KOF97_PUBLISH_ASSET_DIR'],
@@ -26,7 +27,9 @@ test.describe('published Pages artifact', () => {
       const nes = Object.values(nesGames).find(entry => entry.slug === game.slug);
       if (nes) resources.push(nes.cartridge);
       if (game.slug === pal.slug) resources.push('games/pal/dos.zip');
-      if (game.slug === jinyong.slug) resources.push('games/jinyong/dos.zip', 'dos/8.5.4/emulators.js', 'dos/8.5.4/wdosbox.wasm');
+      if (Object.hasOwn(dosGames, game.slug)) {
+        resources.push(`games/${game.slug}/dos.zip`, 'dos/8.5.4/emulators.js', 'dos/8.5.4/wdosbox.wasm');
+      }
 
       await page.route('https://cloud.umami.is/**', route => route.abort());
       await page.goto('./');

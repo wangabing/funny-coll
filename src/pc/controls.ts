@@ -8,7 +8,7 @@ export interface PlayerBinding {
 
 const keyNames: Record<string, string> = {
   ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→',
-  Space: '空格', Escape: 'Esc', Enter: 'Enter',
+  Space: '空格', Escape: 'Esc', Enter: 'Enter', ControlLeft: 'Ctrl',
 };
 const keyName = (code: string) => keyNames[code] ?? code.replace(/^(Key|Digit)/, '').replace(/^Numpad/, '小键盘 ');
 const allowedCode = /^(Key[A-Z]|Digit[0-9]|Arrow(Up|Down|Left|Right)|Numpad[0-9]|Space|Enter|Escape)$/;
@@ -37,11 +37,12 @@ export function mountPcControls(root: HTMLElement, options: {
     picture: 'pixel',
   });
   const original = new Set(bindings.map(({ code }) => code));
+  const canBind = (code: string) => allowedCode.test(code) || (code === 'ControlLeft' && original.has(code));
   const preferences = defaults();
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey) ?? 'null');
     const codes = bindings.map(({ id }) => saved?.keys?.[id]);
-    if (codes.every(code => typeof code === 'string' && allowedCode.test(code)) && new Set(codes).size === codes.length) {
+    if (codes.every(code => typeof code === 'string' && canBind(code)) && new Set(codes).size === codes.length) {
       preferences.keys = Object.fromEntries(bindings.map(({ id }, index) => [id, codes[index]]));
     }
     preferences.mirror = saved?.mirror === true;
@@ -68,7 +69,7 @@ export function mountPcControls(root: HTMLElement, options: {
       const button = touch.get(id)!;
       button.querySelector('kbd')!.textContent = keyName(preferences.keys[id]);
       button.toggleAttribute('data-remapped', preferences.keys[id] !== code);
-      button.setAttribute('aria-keyshortcuts', preferences.keys[id].replace(/^Key/, '').replace(/^Digit/, ''));
+      button.setAttribute('aria-keyshortcuts', preferences.keys[id].replace(/^Key/, '').replace(/^Digit/, '').replace(/^ControlLeft$/, 'Control'));
       button.title = label + ' · ' + keyName(preferences.keys[id]);
     }
     mirror.checked = preferences.mirror;
@@ -116,10 +117,12 @@ export function mountPcControls(root: HTMLElement, options: {
     if (!event.isTrusted) return;
     const down = event.type === 'keydown';
     const source = 'key:' + event.code;
+    const controlKey = event.code === 'ControlLeft';
+    const ctrlShortcut = event.ctrlKey && !controlKey;
     if (dialog.open) {
       event.stopImmediatePropagation();
       if (!capture || !down || event.repeat || event.code === 'Tab') return;
-      if (!allowedCode.test(event.code) || event.altKey || event.metaKey || event.ctrlKey) return;
+      if (!canBind(event.code) || event.altKey || event.metaKey || ctrlShortcut) return;
       event.preventDefault();
       const other = bindings.find(({ id }) => preferences.keys[id] === event.code);
       if (other) preferences.keys[other.id] = preferences.keys[capture];
@@ -139,7 +142,7 @@ export function mountPcControls(root: HTMLElement, options: {
       return;
     }
     const target = event.target as HTMLElement | null;
-    if (event.altKey || event.metaKey || event.ctrlKey) return;
+    if ((!sources.has(source) || down) && (event.altKey || event.metaKey || ctrlShortcut)) return;
     if (!sources.has(source) && target?.closest?.('button, a, input, select, textarea, summary, [contenteditable]')) {
       event.stopImmediatePropagation();
       return;

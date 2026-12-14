@@ -45,9 +45,9 @@ const base = import.meta.env.BASE_URL;
   </div>
 </Site>
 <script>
-  import { mountJinyong } from '../../dos/browser';
+  import { mountDosPlayer } from '../../dos/browser';
   const root = document.querySelector<HTMLElement>('[data-jinyong]');
-  if (root) mountJinyong(root);
+  if (root) mountDosPlayer(root, 'jinyong');
 </script>
 <style is:global>
   [data-jinyong] canvas { touch-action: none; }

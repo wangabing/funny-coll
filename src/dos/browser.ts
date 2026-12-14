@@ -1,19 +1,10 @@
 import { unzipSync, zipSync } from 'fflate';
 import { gameAnalytics } from '../game/analytics';
 import { mountPcControls } from '../pc/controls';
-import { jinyongBindings, jinyongKeys } from './jinyong';
+import { dosGames, type DosGameId } from './games';
 import { drawDosFrames, loadDosRuntime, playDosAudio, type DosSession } from './engine';
 
-const storageName = 'funny-coll-jinyong-dos-v1';
-const backupName = 'jinyong-dos-v1.zip';
 const maxSaveBytes = 18 * 1024 * 1024;
-const savePath = /^[DRS][1-3]\.(GRP|IDX)$/i;
-
-function readSlots(bytes: Uint8Array) {
-  return Object.fromEntries(Object.entries(unzipSync(bytes, {
-    filter: ({ name, originalSize }) => savePath.test(name) && originalSize <= 5 * 1024 * 1024,
-  })).map(([name, data]) => [name.toUpperCase(), data]));
-}
 
 async function downloadArchive(url: string, notice: HTMLElement) {
   const controller = new AbortController();
@@ -42,7 +33,15 @@ async function downloadArchive(url: string, notice: HTMLElement) {
   }
 }
 
-export function mountJinyong(root: HTMLElement) {
+export function mountDosPlayer(root: HTMLElement, game: DosGameId) {
+  const { bindings, keyCodes, saveId, savePath, saveDirectory = '' } = dosGames[game];
+  const storageName = 'funny-coll-' + saveId;
+  const backupName = saveId + '.zip';
+  function readSlots(bytes: Uint8Array) {
+    return Object.fromEntries(Object.entries(unzipSync(bytes, {
+      filter: ({ name, originalSize }) => savePath.test(name) && originalSize <= 5 * 1024 * 1024,
+    })).map(([name, data]) => [saveDirectory + name.slice(saveDirectory.length).toUpperCase(), data]));
+  }
   const canvas = root.querySelector('canvas')!;
   const setup = root.querySelector<HTMLElement>('[data-pc-setup]')!;
   const notice = root.querySelector<HTMLElement>('[data-pc-status]')!;
@@ -51,9 +50,9 @@ export function mountJinyong(root: HTMLElement) {
   const download = root.querySelector<HTMLButtonElement>('[data-pc-saves]')!;
   const restart = root.querySelector<HTMLButtonElement>('[data-pc-restart]')!;
   const mute = root.querySelector<HTMLButtonElement>('[data-dos-mute]')!;
-  const nameKeys = root.querySelector<HTMLFieldSetElement>('[data-dos-keys]')!;
+  const nameKeys = root.querySelector<HTMLFieldSetElement>('[data-dos-keys]');
   const picker = root.querySelector<HTMLInputElement>('[data-dos-import]')!;
-  const report = gameAnalytics('jinyong');
+  const report = gameAnalytics(game);
   const cacheKey = new URL('./' + backupName, location.href).href;
   let session: DosSession | undefined;
   let audio: AudioContext | undefined;
@@ -75,9 +74,9 @@ export function mountJinyong(root: HTMLElement) {
   })();
 
   const setControls = mountPcControls(root.querySelector<HTMLElement>('[data-pc-player]')!, {
-    bindings: jinyongBindings,
+    bindings,
     storageKey: storageName + '-controls',
-    input: (id, down) => session?.sendKeyEvent(jinyongKeys[id], down),
+    input: (id, down) => session?.sendKeyEvent(keyCodes[id], down),
   });
 
   async function writeSaves(changes: Record<string, Uint8Array>) {
@@ -118,7 +117,8 @@ export function mountJinyong(root: HTMLElement) {
   function stop() {
     window.clearInterval(loop);
     setControls(false);
-    nameKeys.disabled = mute.disabled = true;
+    if (nameKeys) nameKeys.disabled = true;
+    mute.disabled = true;
     session = undefined;
     void audio?.close().catch(() => {});
   }
@@ -163,7 +163,8 @@ export function mountJinyong(root: HTMLElement) {
       setup.hidden = true;
       canvas.hidden = false;
       restart.hidden = false;
-      download.disabled = nameKeys.disabled = mute.disabled = false;
+      if (nameKeys) nameKeys.disabled = false;
+      download.disabled = mute.disabled = false;
       setControls(true);
       canvas.focus({ preventScroll: true });
       notice.textContent = '运行中';
@@ -225,7 +226,7 @@ export function mountJinyong(root: HTMLElement) {
     active.sendKeyEvent(key, true);
     setTimeout(() => active.sendKeyEvent(key, false), 110);
   };
-  for (const button of nameKeys.querySelectorAll<HTMLButtonElement>('[data-dos-key]')) {
+  for (const button of nameKeys?.querySelectorAll<HTMLButtonElement>('[data-dos-key]') ?? []) {
     button.addEventListener('click', () => {
       tap(Number(button.dataset.dosKey));
       canvas.focus({ preventScroll: true });
