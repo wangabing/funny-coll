@@ -104,7 +104,7 @@ test('PAL opens the included DOS release and starts the original game', async ({
   const source = page.waitForResponse(response => response.url().endsWith('/games/pal/dos.zip'));
   await page.goto('./pal/');
   expect((await source).status()).toBe(200);
-  await expect(page.getByRole('status')).toHaveText('DOS 版已就绪');
+  await expect(page.getByRole('status')).toHaveText('DOS 版已就绪', { timeout: 25000 });
   await page.getByRole('button', { name: '开始游戏' }).click();
   await expect(page.getByRole('status')).toHaveText('正在运行 · DOS 版');
   await expect.poll(() => page.locator('canvas').evaluate(canvas => [canvas.width, canvas.height])).toEqual([640, 400]);

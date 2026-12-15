@@ -2,6 +2,7 @@ import { arcadeArchives, checkArcadeArchive, type ArcadeArchive } from './archiv
 import { mountCabinet } from './controls';
 import { arcadeGames, cabinetCore, cabinetCoreName, type ArcadeGameId, type CabinetWindow } from './cabinet';
 import { gameAnalytics } from '../game/analytics';
+import { downloadCdnArchive, verifyArchive, type CdnArchive } from '../game/cdn-archive';
 
 async function fetchArcadeFile(path: string, { name, maxMB }: { name: string; maxMB: number },
   controller: AbortController, version?: string, onProgress?: (bytes: number) => void) {
@@ -78,6 +79,7 @@ export function mountArcade(root: HTMLElement) {
   const game = form.querySelector<HTMLInputElement>('[name="game"]')!;
   const bios = form.querySelector<HTMLInputElement>('[name="bios"]');
   const assets = root.dataset.assets;
+  const external = JSON.parse(root.dataset.cdnArchive ?? 'null') as CdnArchive | null;
   const versions: Record<string, string> = JSON.parse(root.dataset.versions ?? '{}');
   const track = gameAnalytics(id);
   let frame: HTMLIFrameElement | undefined;
@@ -103,6 +105,7 @@ export function mountArcade(root: HTMLElement) {
     if (saveTools) saveTools.hidden = true;
     form.hidden = false;
     retry.hidden = !assets;
+    if (external) retry.textContent = '重试下载';
     report(message);
     track('game_load_error', { stage, source: failedSource });
   }
@@ -180,7 +183,7 @@ export function mountArcade(root: HTMLElement) {
     if (active) return;
     active = true;
     retry.hidden = true;
-    if (auto) form.hidden = true;
+    if (auto || external) form.hidden = true;
     start.disabled = true;
     let stage = auto ? 'download' : 'archive';
     status.textContent = auto ? '下载游戏中' : '检查本机文件中';
@@ -205,7 +208,9 @@ export function mountArcade(root: HTMLElement) {
       }
     } catch (error) {
       if (auto) fail('自动加载失败，可选择本机文件启动。', stage, 'bundled');
-      else {
+      else if (external) {
+        fail(error instanceof Error ? error.message : '读取文件失败。', stage, 'local');
+      } else {
         retry.hidden = !assets || Boolean(frame);
         report(error instanceof Error ? error.message : '读取文件失败。');
         track('game_load_error', { stage, source: 'local' });
@@ -231,19 +236,34 @@ export function mountArcade(root: HTMLElement) {
     event.preventDefault();
     const rom = game.files?.[0];
     const system = bios?.files?.[0];
-    if (rom && (!specs.bios || system) && !start.disabled) void launch(async () => [rom, system], false);
+    if (!rom || (!external && specs.bios && !system) || start.disabled) return;
+    void launch(async controller => {
+      if (!external) return [rom, system];
+      if (rom.size !== external.bytes) throw Error('资源大小与当前版本不符。');
+      await verifyArchive(await rom.arrayBuffer(), external);
+      const bios = specs.bios && assets
+        ? await fetchArcadeFile(assets + specs.bios.name, specs.bios, controller, versions[specs.bios.name])
+        : system;
+      return [new File([rom], specs.game.name), bios];
+    }, false);
   });
 
   function downloadGame(directory: string) {
     return launch(async controller => {
       const bytes = { game: 0, bios: 0 };
-      const download = (kind: keyof typeof bytes, spec: ArcadeArchive) => fetchArcadeFile(directory + spec.name, spec, controller, versions[spec.name], received => {
-        if (controller.signal.aborted) return;
-        bytes[kind] = received;
-        const megabytes = (bytes.game + bytes.bios) / 1024 ** 2;
-        const message = `下载游戏中 · ${megabytes.toFixed(1)} MB`;
-        if (status.textContent !== message) status.textContent = message;
-      });
+      const download = async (kind: keyof typeof bytes, spec: ArcadeArchive) => {
+        if (kind === 'game' && external) {
+          const archive = await downloadCdnArchive(external, status, controller.signal);
+          return new File([archive], spec.name);
+        }
+        return fetchArcadeFile(directory + spec.name, spec, controller, versions[spec.name], received => {
+          if (external || controller.signal.aborted) return;
+          bytes[kind] = received;
+          const megabytes = (bytes.game + bytes.bios) / 1024 ** 2;
+          const message = `下载游戏中 · ${megabytes.toFixed(1)} MB`;
+          if (status.textContent !== message) status.textContent = message;
+        });
+      };
       return Promise.all([download('game', specs.game), specs.bios && download('bios', specs.bios)]);
     }, true);
   }
@@ -253,7 +273,10 @@ export function mountArcade(root: HTMLElement) {
       status.focus({ preventScroll: true });
       void downloadGame(assets);
     });
-    void downloadGame(assets);
+    if (external) {
+      retry.hidden = false;
+      start.disabled = false;
+    } else void downloadGame(assets);
   } else {
     start.disabled = false;
   }

@@ -3,6 +3,7 @@ import Site from '../layouts/Site.astro';
 import PcGamePlayer from './PcGamePlayer.astro';
 import { windDance, xuanYuan2 } from '../data/games';
 import { dosGames } from '../dos/games';
+import { cdnArchive } from '../game/cdn-config';
 
 interface Props {
   game: 'wind-dance' | 'xuan-yuan-2';
@@ -10,11 +11,13 @@ interface Props {
 const { game } = Astro.props;
 const entry = game === windDance.slug ? windDance : xuanYuan2;
 const base = import.meta.env.BASE_URL;
+const path = 'games/' + game + '/dos.zip';
+const externalArchive = cdnArchive(path);
 ---
 <Site title={entry.title + ' | 有趣网站合集'}>
-  <div data-xuanyuan={game} data-engine={base + 'dos/8.5.4/'} data-archive={base + 'games/' + game + '/dos.zip'}>
+  <div data-xuanyuan={game} data-engine={base + 'dos/8.5.4/'} data-archive={base + path} data-cdn-archive={externalArchive && JSON.stringify(externalArchive)}>
     <PcGamePlayer title={entry.title} cover={base + entry.cover} back={base} setupCopy="繁体中文 DOS 社区修订版"
-      bindings={dosGames[game].bindings} resolution={[320, 200]} bundledOnly>
+      bindings={dosGames[game].bindings} resolution={[320, 200]} externalArchive={externalArchive} bundledOnly>
       <button type="button" slot="tools" data-dos-mute aria-pressed="false" disabled>静音</button>
       <Fragment slot="guide">
         <details>

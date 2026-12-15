@@ -2,13 +2,15 @@ import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import type { GetStaticPaths, APIRoute } from 'astro';
 import { arcadeArchives, checkArcadeArchive, type ArcadeArchive } from '../../../arcade/archives';
-import { arcadeAssetDir } from '../../../arcade/asset-config';
+import { arcadeAssetDir, arcadeCdnArchive } from '../../../arcade/asset-config';
 import type { ArcadeGameId } from '../../../arcade/cabinet';
 
 export const getStaticPaths = (() => Object.entries(arcadeArchives).flatMap(([cabinet, { game, bios }]) => {
   const directory = arcadeAssetDir(cabinet as ArcadeGameId);
   if (!directory) return [];
-  return (bios ? [game, bios] : [game]).map(spec => ({
+  const archives = arcadeCdnArchive(cabinet as ArcadeGameId) ? [] : [game];
+  if (bios) archives.push(bios);
+  return archives.map(spec => ({
     params: { cabinet, archive: spec.name.slice(0, -4) },
     props: { directory, spec },
   }));

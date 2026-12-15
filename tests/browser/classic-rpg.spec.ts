@@ -4,12 +4,14 @@ import { chronoTrigger, finalFantasy6, jinyong, windDance, xuanYuan2 } from '../
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
 test('the original DOS RPG recovers from a failed download and draws the game', async ({ page }) => {
+  const archive = (url: URL) => url.pathname.endsWith('/games/jinyong/dos.zip');
+  await page.route(archive, route => route.fulfill({ status: 503 }));
   await page.goto('./');
   await page.getByRole('link', { name: new RegExp(jinyong.title) }).tap();
   const start = page.getByRole('button', { name: '开始游戏' });
-  const archive = '**/games/jinyong/dos.zip';
-  await page.route(archive, route => route.fulfill({ status: 503 }));
+  const failedDownload = page.waitForResponse(response => archive(new URL(response.url())));
   await start.tap();
+  expect((await failedDownload).status()).toBe(503);
   await expect(page.getByRole('status').first()).toHaveText('加载失败，请重试。');
   await page.unroute(archive);
   await start.tap();

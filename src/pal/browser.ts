@@ -1,5 +1,6 @@
 import { zipSync } from 'fflate';
 import { gameAnalytics } from '../game/analytics';
+import { downloadCdnArchive, verifyArchive, type CdnArchive } from '../game/cdn-archive';
 import { mountPcControls } from '../pc/controls';
 import { palBindings } from './bindings';
 import { maxArchiveBytes, readGameArchive } from './archive';
@@ -26,6 +27,7 @@ export async function mountPal(root: HTMLElement) {
   const saves = root.querySelector<HTMLButtonElement>('[data-pc-saves]')!;
   const restart = root.querySelector<HTMLButtonElement>('[data-pc-restart]')!;
   const report = gameAnalytics('pal');
+  const external = JSON.parse(root.dataset.cdnArchive ?? 'null') as CdnArchive | null;
   let running = false;
   let source: 'local' | 'bundled' = 'local';
   let followStory = false;
@@ -85,8 +87,8 @@ export async function mountPal(root: HTMLElement) {
 
   function showArchive() {
     const edition = archive?.edition;
-    status.textContent = edition ? `${editions[edition]}已就绪` : '请选择原作资源 ZIP';
-    launch.disabled = !edition;
+    status.textContent = edition ? `${editions[edition]}已就绪` : external ? '请选择开始游戏或本地资源。' : '请选择原作资源 ZIP';
+    launch.disabled = !edition && !external;
     saves.disabled = !edition;
     if (edition) savePath = `${library}/${edition}`;
   }
@@ -95,7 +97,7 @@ export async function mountPal(root: HTMLElement) {
     status.textContent = '正在读取已导入的资源…';
     try { archive = await prepareArchive(fs.readFile(cachedZip)); } catch { /* Replace via the file picker. */ }
   }
-  if (!archive && root.dataset.preview) {
+  if (!archive && !external && root.dataset.preview) {
     status.textContent = '正在载入 DOS 版…';
     try {
       const response = await fetch(root.dataset.preview);
@@ -115,10 +117,12 @@ export async function mountPal(root: HTMLElement) {
     status.textContent = '正在检查原作资源…';
     try {
       if (file.size > maxArchiveBytes) throw new Error('请选择 192 MB 以内的原作资源 ZIP。');
-      const bytes = new Uint8Array(await file.arrayBuffer());
+      if (external && file.size !== external.bytes) throw Error('资源大小与当前版本不符。');
+      const data = await file.arrayBuffer();
+      const bytes = external ? await verifyArchive(data, external) : new Uint8Array(data);
       archive = await prepareArchive(bytes);
       source = 'local';
-      if (persistent) {
+      if (persistent && !external) {
         try {
           fs.writeFile(cachedZip, bytes);
           await syncPalStorage(fs, false);
@@ -138,7 +142,25 @@ export async function mountPal(root: HTMLElement) {
     }
   });
 
-  launch.addEventListener('click', () => {
+  launch.addEventListener('click', async () => {
+    if (running || launch.disabled) return;
+    if (!archive && external) {
+      launch.disabled = picker.disabled = true;
+      status.textContent = '正在下载原作…';
+      try {
+        if (external.bytes > maxArchiveBytes) throw Error('原作资源 ZIP 超过播放器上限。');
+        archive = await prepareArchive(await downloadCdnArchive(external, status));
+        source = 'bundled';
+        showArchive();
+      } catch (error) {
+        showArchive();
+        status.textContent = error instanceof Error ? error.message : '加载失败，请重试。';
+        report('game_load_error', { reason: 'archive' });
+        return;
+      } finally {
+        picker.disabled = false;
+      }
+    }
     if (!archive || running) return;
     const { edition, files, story } = archive;
     try {

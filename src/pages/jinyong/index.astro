@@ -3,13 +3,16 @@ import Site from '../../layouts/Site.astro';
 import PcGamePlayer from '../../components/PcGamePlayer.astro';
 import { jinyong } from '../../data/games';
 import { jinyongBindings, zhuyinKeys } from '../../dos/jinyong';
+import { cdnArchive } from '../../game/cdn-config';
 
 const base = import.meta.env.BASE_URL;
+const path = 'games/jinyong/dos.zip';
+const externalArchive = cdnArchive(path);
 ---
 <Site title={jinyong.title + ' | 有趣网站合集'}>
-  <div data-jinyong data-engine={base + 'dos/8.5.4/'} data-archive={base + 'games/jinyong/dos.zip'}>
+  <div data-jinyong data-engine={base + 'dos/8.5.4/'} data-archive={base + path} data-cdn-archive={externalArchive && JSON.stringify(externalArchive)}>
     <PcGamePlayer title={jinyong.title} cover={base + jinyong.cover} back={base} setupCopy="1996 年繁体中文 DOS 版"
-      bindings={jinyongBindings} resolution={[320, 200]} bundledOnly>
+      bindings={jinyongBindings} resolution={[320, 200]} externalArchive={externalArchive} bundledOnly>
       <button type="button" slot="tools" data-dos-mute aria-pressed="false" disabled>静音</button>
       <Fragment slot="guide">
         <details>

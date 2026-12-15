@@ -1,0 +1,11 @@
+---
+import type { CdnArchive } from '../game/cdn-archive';
+
+interface Props { archive: CdnArchive }
+const { archive } = Astro.props;
+const size = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 1 }).format(archive.bytes / 1_000_000);
+---
+<p class="game-archive-download">原作资源 {size} MB。建议<a href={archive.url} download data-game-download>下载资源包</a>，下次选择本地文件游玩。</p>
+<style>
+  a { color: inherit; text-decoration: underline; text-underline-offset: .18em; }
+</style>

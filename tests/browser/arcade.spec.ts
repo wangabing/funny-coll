@@ -3,6 +3,7 @@ import type { Page, Request } from '@playwright/test';
 import { zipSync } from 'fflate';
 import { arcadeArchives } from '../../src/arcade/archives';
 import { dino, kof97, wofa } from '../../src/data/games';
+import { cdnArchive } from '../../src/game/cdn-config';
 
 const zip = (name: string, entries: Record<string, number> = {}) => ({
   name,
@@ -331,10 +332,13 @@ for (const { slug, title, category } of [kof97, dino, wofa]) {
     await expect.poll(() => entry.locator('img').evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
     const { game, bios } = arcadeArchives[slug];
     const archives = bios ? [game, bios] : [game];
+    const external = cdnArchive(`games/${slug}/${game.name}`);
     const assetResponses = archives.map(({ name }) => page.waitForResponse(response =>
-      new URL(response.url()).pathname === new URL(`games/${slug}/${name}`, baseURL!).pathname));
+      external && name === game.name ? response.url() === external.url
+        : new URL(response.url()).pathname === new URL(`games/${slug}/${name}`, baseURL!).pathname));
     await entry.click();
     await expect(page.locator('[data-arcade-cover]')).toHaveJSProperty('src', cover);
+    if (external) await page.locator('[data-arcade-retry]').click();
     for (const response of await Promise.all(assetResponses)) expect(response.ok()).toBe(true);
     await expect(page.getByRole('status')).toHaveText('运行中', { timeout: 45000 });
     const player = page.frameLocator(`iframe[title="${title}游戏"]`);

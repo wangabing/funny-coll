@@ -1,5 +1,7 @@
 ---
 import Icon from './Icon.astro';
+import GameArchiveDownload from './GameArchiveDownload.astro';
+import type { CdnArchive } from '../game/cdn-archive';
 import type { PlayerBinding } from '../pc/controls';
 import '../styles/pc-game.css';
 
@@ -11,8 +13,9 @@ interface Props {
   bindings: readonly PlayerBinding[];
   resolution: readonly [width: number, height: number];
   bundledOnly?: boolean;
+  externalArchive?: CdnArchive;
 }
-const { title, cover, back, setupCopy, bindings, resolution, bundledOnly = false } = Astro.props;
+const { title, cover, back, setupCopy, bindings, resolution, bundledOnly = false, externalArchive } = Astro.props;
 const directions = bindings.filter(binding => binding.direction);
 const actions = bindings.filter(binding => !binding.direction);
 ---
@@ -34,10 +37,11 @@ const actions = bindings.filter(binding => !binding.direction);
           <img src={cover} alt="" width="720" height="405" />
           <div class="pc-setup-panel">
             <p id="pc-setup-help">{setupCopy}</p>
+            {externalArchive && <GameArchiveDownload archive={externalArchive} />}
             <button class="pc-primary" type="button" data-pc-launch disabled><Icon name="play" />开始游戏</button>
-            {!bundledOnly && <label class="pc-file">
-              导入原作 ZIP
-              <input data-pc-file type="file" accept=".zip,application/zip" aria-label="原作资源 ZIP" aria-describedby="pc-setup-help" disabled />
+            {(!bundledOnly || externalArchive) && <label class="pc-file">
+              {externalArchive ? '选择本地资源' : '导入原作 ZIP'}
+              <input data-pc-file type="file" accept=".zip,application/zip" aria-label={externalArchive ? '选择本地资源' : '原作资源 ZIP'} aria-describedby="pc-setup-help" disabled />
             </label>}
             <noscript><p>请启用 JavaScript 使用播放器。</p></noscript>
           </div>

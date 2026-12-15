@@ -2,6 +2,22 @@
 
 ## 最新检查点
 
+- 2026-12-15 用户第 4 项要求评估经典网游《传奇》做成单机版并接入小站的可行性。以《热血传奇》Mir 2 的 1.76 怀旧体验为评估基准，正在核对原版依赖、社区引擎和小站静态部署，产出独立评估报告。
+  - 已核对 Astro 静态产物、超过 50 MB 的 CDN 和本地选包规则，以及浏览器直连 TCP 的限制。已找到使用独立服务端的网页移植和纯静态 Canvas 候选，下一步验证静态候选的断网玩法与读档。[接入模板](docs/game-integration.md#超过-50-mb-的游戏资源) · [浏览器网络文档](https://emscripten.org/docs/porting/networking.html#emscripten-websockets-api)
+  - 本机 Chromium 隔离实测静态候选可断网选法师、入古墓并击杀第一只怪。刷新后恢复职业、38 经验、击杀数和金币，位置回比奇出生点。报告已有路线、资源、范围和工期，正在补实测及来源记录。[评估报告](docs/legend-of-mir2.md)
+  - 用户补充要求明确后端、持久化、SQLite 和现有部署的适用范围。正在核对 Pages 的发布边界、浏览器 SQLite WASM 的前提及服务端持久化的条件。[评估报告](docs/legend-of-mir2.md)
+
+- 2026-12-15 用户询问 Codex 客户端为何未出现 GPT‑6.3。本机 CLI 与 npm、GitHub 最新正式版一致，官方更新日志确认 GPT‑6.3 Astra 于 12 月 11 日开始分批开放。已核对默认配置与缓存，当前服务商的账号权限待确认。详细环境记录见 `handoff.local.md`。[CLI 发布](https://github.com/openai/codex/releases/tag/rust-v0.177.4) · [官方更新日志](https://help.openai.com/en/articles/6825453-chatgpt-release-notes)
+
+- 用户要求研究并实施单文件超过 50 MB 的 CDN 托管与本地选包方案。当前核对各播放器入口、已发布资源体积及可用托管配置，之后实现一个门槛和网络、本地同版验收。[接入模板](docs/game-integration.md)
+  - 已核对站内现行资源，最大单文件是 PvZ `main.pak`，低于门槛。DOS、仙剑和街机播放器已接入 CDN 配置、进度、校验缓存、本地 ZIP 和下载链接。50.1–50.6 MB 的三份原作测试 ZIP 均通过 Chromium 跨域启动、重访缓存、下载和本地启动。当前项目暂无已配置的生产 CDN 或可发的大游戏包。[配置与复测](docs/game-integration.md#超过-50-mb-的游戏资源)
+  - 类型检查及 9 项单测、根路径 56 项与 Pages 子路径 28 项浏览器检查通过。通过构造 50,000,001 字节的临时文件验证 Pages 大文件检查。复测发现 Chrome 普通 HTTP 缓存可重复请求，改用已有同类的 Cache Storage。修正下载失败用例在导航前拦截，并确认预览 4411 已释放。[复测脚本](scripts/verify-cdn-archives.mjs) · [CDN 缓存](src/game/cdn-archive.ts)
+
+- 用户将游戏资源托管和本地下载提示统一为单文件超过 50 MB，要求按一条规则重新评估。建议大文件由 CDN 提供，玩家可直接开始或下载资源包留在本地，下次选择该文件游玩。同版本的 CDN 包和本地包走同一个播放器及存档。沿用浏览器常规缓存即可，Windows 大包仍需验证读取内存和游戏开局。本轮完成方案评估。[现有本地导入](src/pal/browser.ts) · [Windows 实测](docs/windows-classic-rpg.md#网络资源实查与原作初测)
+
+- 用户提出 50 MB 以上的游戏资源用国内 CDN 下载并缓存，100 MB 以上提供本地选包，要求评估。正在核对小站现有加载流程、浏览器大文件读写、国内 CDN 免费额度及对两款 Windows 大包的实际影响。[原作试测与体积](docs/windows-classic-rpg.md#网络资源实查与原作初测)
+  - 建议 50 MB 按单文件判断托管位置，100 MB 按首次启动仍需下载的总量提示，提供「下载并游玩」及「选择本地 ZIP」。同一资源版本的网络与本地入口校验摘要并共用独立存档。已核对街机缓存、仙剑文件导入和 Boxedwine 整包读入，超大包仍需验证按需读盘、设备内存及首局兼容性。七牛 Kodo 免费额度包含存储和回源，公开 HTTPS 边缘下行须按候选服务核价和测速。仅完成评估，待确定供应商和试验包再实施。[缓存入口](src/arcade/browser.ts) · [本地导入](src/pal/browser.ts) · [七牛计费](https://www.qiniu.com/prices/kodo)
+
 - 用户确认手头没有安装包，要求通过互联网及 GitHub 搜索三款 Windows RPG 的原作资源。继续按已定版本核查发行档案、镜像校验、公开下载可达性，优先验证《秦殇》简中原版。取得样本后先保留在本机验收。[Windows 版本与运行时基线](docs/windows-classic-rpg.md)
   - 《秦殇》已完整取得简中 v1.30 社区整理包，3,568 个 ZIP 条目通过 CRC。目标软件署名说明日期为 2004-04-05，第三波简中双碟条目已定位，附件待取。两份本机 Boxedwine 应用 ZIP 均验证完整性，继续测试扶苏开局和原作存读。[秦殇样本与校验](docs/prince-of-qin.md#简中原盘与可下载样本)
   - 《天之痕》GitHub v2.03 整理包已完整下载，SHA-256 与 Release 一致，314 个 ZIP 条目校验通过。实测浏览器显示繁中标题菜单，点击「開始遊戲」出现角色数据库初始化错误。《秦殇》用 16 位和 32 位色深及 GDI 模式对照，暂均停在黑屏。《轩辕剑叁》公开下载页的镜像暂未取得游戏文件，官方 DVD DLC 随本体获取。[三作资源与初测](docs/windows-classic-rpg.md)

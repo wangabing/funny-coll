@@ -3,6 +3,7 @@ import { arcadeArchives } from '../../src/arcade/archives';
 import { arcadeGames, type ArcadeGameId } from '../../src/arcade/cabinet';
 import { dosGames } from '../../src/dos/games';
 import { games, nesGames, pal } from '../../src/data/games';
+import { cdnArchive } from '../../src/game/cdn-config';
 
 const arcadeAssets = [
   ['kof97', 'KOF97_PUBLISH_ASSET_DIR'],
@@ -37,7 +38,7 @@ test.describe('published Pages artifact', () => {
       await expect(link).toBeVisible();
       await expect(link.locator('img'), `${game.title} 首页封面 ${cover}`).toHaveAttribute('src', new URL(url(cover)).pathname);
       for (const path of resources) {
-        const response = await request.head(url(path));
+        const response = await request.head(cdnArchive(path)?.url ?? url(path));
         expect(response.ok(), `${game.title} 缺少发布资源 ${path}`).toBe(true);
       }
       const response = await page.goto(url(game.slug + '/'));
@@ -51,7 +52,9 @@ test.describe('published Pages artifact', () => {
         await expect(page.getByRole('status')).toHaveText('运行中');
         await expect(page.locator('[data-cart]')).toHaveText(nes.cartridgeTitle);
       }
-      if (game.slug === pal.slug) await expect(page.getByRole('status')).toHaveText('DOS 版已就绪');
+      if (game.slug === pal.slug && !cdnArchive('games/pal/dos.zip')) {
+        await expect(page.getByRole('status')).toHaveText('DOS 版已就绪');
+      }
     });
   }
 });

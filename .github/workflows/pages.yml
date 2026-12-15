@@ -49,6 +49,7 @@ jobs:
       contents: read
       pages: read
     env:
+      GAME_CDN_ARCHIVES: ${{ vars.GAME_CDN_ARCHIVES }}
       KOF97_PUBLISH_ASSET_DIR: release-assets/kof97
       DINO_PUBLISH_ASSET_DIR: release-assets/dino
       WOFA_PUBLISH_ASSET_DIR: release-assets/wofa

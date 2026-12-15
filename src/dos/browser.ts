@@ -1,5 +1,6 @@
 import { unzipSync, zipSync } from 'fflate';
 import { gameAnalytics } from '../game/analytics';
+import { downloadCdnArchive, largeArchiveBytes, verifyArchive, type CdnArchive } from '../game/cdn-archive';
 import { mountPcControls } from '../pc/controls';
 import { dosGames, type DosGameId } from './games';
 import { drawDosFrames, loadDosRuntime, playDosAudio, type DosSession } from './engine';
@@ -21,7 +22,7 @@ async function downloadArchive(url: string, notice: HTMLElement) {
       if (done) break;
       chunks.push(value);
       received += value.byteLength;
-      if (received > 32 * 1024 * 1024) throw Error('原作包大小异常。');
+      if (received > largeArchiveBytes) throw Error('原作包大小异常。');
       clearTimeout(timer);
       timer = setTimeout(() => controller.abort(), 30000);
       if (total) notice.textContent = '正在下载原作… ' + Math.floor(100 * received / total) + '%';
@@ -52,6 +53,8 @@ export function mountDosPlayer(root: HTMLElement, game: DosGameId) {
   const mute = root.querySelector<HTMLButtonElement>('[data-dos-mute]')!;
   const nameKeys = root.querySelector<HTMLFieldSetElement>('[data-dos-keys]');
   const picker = root.querySelector<HTMLInputElement>('[data-dos-import]')!;
+  const gamePicker = root.querySelector<HTMLInputElement>('[data-pc-file]');
+  const external = JSON.parse(root.dataset.cdnArchive ?? 'null') as CdnArchive | null;
   const report = gameAnalytics(game);
   const cacheKey = new URL('./' + backupName, location.href).href;
   let session: DosSession | undefined;
@@ -62,6 +65,7 @@ export function mountDosPlayer(root: HTMLElement, game: DosGameId) {
   let pending: Promise<void> | undefined;
   let loop: number | undefined;
   let runtime: ReturnType<typeof loadDosRuntime> | undefined;
+  let localGame: File | undefined;
   const storageReady = (async () => {
     try {
       cache = await window.caches?.open(storageName);
@@ -123,10 +127,38 @@ export function mountDosPlayer(root: HTMLElement, game: DosGameId) {
     void audio?.close().catch(() => {});
   }
 
+  if (gamePicker && external) {
+    notice.textContent = '请选择开始游戏或本地资源。';
+    gamePicker.disabled = false;
+    gamePicker.addEventListener('change', () => {
+      const file = gamePicker.files?.[0];
+      if (!file) return;
+      gamePicker.value = '';
+      localGame = file.size === external.bytes ? file : undefined;
+      notice.textContent = localGame ? '已选择本地资源，点击开始游戏。' : '资源大小与当前版本不符。';
+    });
+  }
+
+  async function loadArchive(signal: AbortSignal) {
+    if (!external) return downloadArchive(root.dataset.archive!, notice);
+    if (!localGame) return downloadCdnArchive(external, notice, signal);
+    notice.textContent = '正在校验本地资源…';
+    try {
+      return await verifyArchive(await localGame.arrayBuffer(), external);
+    } catch (error) {
+      localGame = undefined;
+      throw error;
+    }
+  }
+
   launch.addEventListener('click', async () => {
+    if (launch.disabled) return;
     launch.disabled = picker.disabled = true;
-    notice.textContent = '正在下载原作…';
-    report('game_start_attempt', { source: 'bundled' });
+    if (gamePicker) gamePicker.disabled = true;
+    const source = localGame ? 'local' : 'bundled';
+    notice.textContent = localGame ? '正在读取本地资源…' : '正在下载原作…';
+    report('game_start_attempt', { source });
+    const archiveController = new AbortController();
     let gain: GainNode | undefined;
     try {
       if (typeof AudioContext !== 'undefined') {
@@ -140,7 +172,7 @@ export function mountDosPlayer(root: HTMLElement, game: DosGameId) {
         runtime = undefined;
         throw error;
       });
-      const [engine, archive] = await Promise.all([runtime, downloadArchive(root.dataset.archive!, notice), storageReady]);
+      const [engine, archive] = await Promise.all([runtime, loadArchive(archiveController.signal), storageReady]);
       const bundles = Object.keys(slots).length ? [archive, zipSync(slots, { level: 1 })] : [archive];
       notice.textContent = '正在解压原作…';
       session = await engine.dosboxWorker(bundles, {
@@ -169,12 +201,15 @@ export function mountDosPlayer(root: HTMLElement, game: DosGameId) {
       canvas.focus({ preventScroll: true });
       notice.textContent = '运行中';
       loop = window.setInterval(() => { void persist(); }, 7000);
-      report('game_ready', { source: 'bundled' });
-    } catch {
+      report('game_ready', { source });
+    } catch (error) {
       stop();
-      notice.textContent = '加载失败，请重试。';
+      notice.textContent = external && error instanceof Error ? error.message : '加载失败，请重试。';
       launch.disabled = picker.disabled = false;
-      report('game_load_error', { source: 'bundled', reason: 'engine' });
+      if (gamePicker) gamePicker.disabled = false;
+      report('game_load_error', { source, reason: 'engine' });
+    } finally {
+      archiveController.abort();
     }
   });
 

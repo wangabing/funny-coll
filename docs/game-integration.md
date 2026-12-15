@@ -34,6 +34,25 @@
 - 街机按[游戏配置](../src/arcade/cabinet.ts)和[归档配置](../src/arcade/archives.ts)增加机型、键位、ROM 与 BIOS 规则。按[恐龙快打页面](../src/pages/dino/index.astro)和[播放器页面](../src/pages/dino/player.astro)建立两个路由。如条目上线自动加载，在[发布工作流](../.github/workflows/pages.yml)配置资源目录，并在[发布资源用例](../tests/browser/release.spec.ts)和[街机回归](../tests/browser/arcade.spec.ts)覆盖该条目。
 - DOS 复用游戏配置、PC 播放器及原档管理。SFC 配置卡带、动作键与 SRAM 存档，复用超任内核。[DOS 配置](../src/dos/games.ts) · [DOS 浏览器入口](../src/dos/browser.ts) · [SFC 归档](../src/arcade/archives.ts) · [SFC 浏览器入口](../src/arcade/player.ts)
 
+## 超过 50 MB 的游戏资源
+
+按单文件的字节数判断，超过 50,000,000 字节的游戏资源由 CDN 提供。Pages 构建检查 `games/` 中的单文件大小。DOS、仙剑和共用街机播放器读到 CDN 配置后显示资源大小、下载链接和本地选包入口。点击开始才下载游戏包。经过 SHA-256 校验的网络资源写入浏览器缓存，缓存不可用时可直接运行或选本地包。线上包和本地包进入同一个游戏与存档流程。
+
+1. 把验收过的游戏 ZIP 上传到 CDN，使用包含版本号或摘要的固定 HTTPS URL。为站点域名开启 CORS，使用 `Content-Type: application/zip` 和 `Content-Disposition: attachment`，这样玩家点下载可以直接保存。以实际 URL 验证下载、CORS 和国内网络表现。国内节点的域名备案和 HTTPS 出网额度以服务商条款为准。[七牛对象存储计费](https://www.qiniu.com/prices/kodo) · [CORS](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS)
+2. 在 GitHub Actions 仓库变量 `GAME_CDN_ARCHIVES` 中登记资源，键为原始的站内相对路径，值包含 URL、字节数与 SHA-256。大 ZIP 放在 CDN，不放入 `public/games/`。街机 CDN ZIP 会从发布路由中移除，BIOS 和内核继续由小站提供。Windows 原程序接入时先用实际游戏验证播放器的读取与启动能力。[发布配置](../.github/workflows/pages.yml) · [Windows 原作实测](windows-classic-rpg.md#网络资源实查与原作初测)
+
+```json
+{
+  "games/jinyong/dos.zip": {
+    "url": "https://cdn.example.com/jinyong/v1/dos.zip",
+    "bytes": 50595288,
+    "sha256": "填写实际文件的64位小写SHA-256"
+  }
+}
+```
+
+运行 `node scripts/verify-cdn-archives.mjs` 可在 Chromium 对照三个播放器的跨域加载、重访缓存、保存 ZIP 和本地启动。脚本用原版资源和测试填充构建大于 50 MB 的 ZIP，结束时关闭本机服务。真实 CDN 提供商与 Windows 大包另做上线验收。[浏览器复测脚本](../scripts/verify-cdn-archives.mjs)
+
 ## 接入演练
 
 在提交 `1ff4c87` 的干净检出中安装锁定依赖，临时增加一个原生条目。复用了项目已有封面，创建独立路由，在首页目录登记后，从首页分别用键盘和触屏打开页并启动，确认进入对局状态。两种路径的检查还覆盖五款现有游戏和街机版本缓存。演练条目只存在于临时检出。
