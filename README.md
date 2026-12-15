@@ -3,7 +3,7 @@
 
 现有项目包括[俄罗斯方块](/tetris/)、[魂斗罗（美版）](/contra/)、[超级马里奥](/mario/)、[拳皇97](/kof97/)、[恐龙快打](/dino/)、[三国志 II](/wofa/)和[仙剑奇侠传](/pal/)。
 
-开发新条目前可查阅[小游戏资源指南](docs/game-resources.md)。
+开发新条目前可查阅[小游戏资源指南](docs/game-resources.md)和[游戏接入与验收](docs/game-integration.md)。
 
 ## 本地开发
 
