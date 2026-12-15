@@ -3,14 +3,15 @@ import Icon from './Icon.astro';
 import GameBackLink from './GameBackLink.astro';
 
 interface Props {
-  slug: 'angry-birds' | 'pvz';
+  slug: 'angry-birds' | 'pvz' | 'mir2';
   title: string;
   version: string;
   cover: string;
   frame: string;
   resolution: readonly [number, number];
+  fluid?: boolean;
 }
-const { slug, title, version, cover, frame, resolution: [width, height] } = Astro.props;
+const { slug, title, version, cover, frame, resolution: [width, height], fluid } = Astro.props;
 const base = import.meta.env.BASE_URL;
 ---
 <main class="shell frame-game" data-frame-game={slug}>
@@ -19,14 +20,14 @@ const base = import.meta.env.BASE_URL;
     <div><h1>{title}</h1><p>{version}</p></div>
   </header>
   <section class="frame-console" data-frame-console aria-label={title} style={`--game-width: ${width}; --game-height: ${height};`}>
-    <div class="frame-screen" data-frame-screen>
+    <div class:list={['frame-screen', { 'frame-screen-fluid': fluid }]} data-frame-screen>
       <iframe
         hidden
         title={title}
         width={width}
         height={height}
         allow="autoplay"
-        sandbox="allow-scripts allow-same-origin"
+        sandbox={fluid ? 'allow-scripts allow-same-origin allow-forms allow-modals' : 'allow-scripts allow-same-origin'}
         data-game-src={base + frame}
       ></iframe>
       <div class="frame-launch" data-frame-launch>
@@ -49,7 +50,7 @@ const base = import.meta.env.BASE_URL;
   import { gameAnalytics } from '../game/analytics';
 
   for (const root of document.querySelectorAll<HTMLElement>('[data-frame-game]')) {
-    const slug = root.dataset.frameGame as 'angry-birds' | 'pvz';
+    const slug = root.dataset.frameGame as 'angry-birds' | 'pvz' | 'mir2';
     const track = gameAnalytics(slug);
     const cabinet = root.querySelector<HTMLElement>('[data-frame-console]')!;
     const screen = root.querySelector<HTMLElement>('[data-frame-screen]')!;
@@ -64,7 +65,7 @@ const base = import.meta.env.BASE_URL;
     const fit = () => {
       frame.style.transform = `scale(${screen.clientWidth / Number(frame.width)})`;
     };
-    new ResizeObserver(fit).observe(screen);
+    if (!screen.classList.contains('frame-screen-fluid')) new ResizeObserver(fit).observe(screen);
 
     const sendMute = () => frame.contentWindow?.postMessage({
       type: 'game-audio',
@@ -173,6 +174,7 @@ const base = import.meta.env.BASE_URL;
     border-radius: var(--radius-sm);
   }
   .frame-screen iframe { display: block; border: 0; transform-origin: top left; }
+  .frame-screen-fluid iframe { width: 100%; height: 100%; }
   .frame-launch { position: absolute; inset: 0; display: grid; place-items: center; }
   .frame-launch img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.55); }
   .frame-start, .frame-toolbar button { display: inline-flex; align-items: center; gap: var(--space-8); min-height: 44px; border-radius: var(--radius-sm); font-weight: var(--weight-lg); }
@@ -193,5 +195,9 @@ const base = import.meta.env.BASE_URL;
     .frame-game { padding-inline: var(--space-8); padding-block: var(--space-16); }
     .frame-console { padding: var(--space-8); }
     .frame-toolbar button { font-size: var(--type-sm); }
+    .frame-screen-fluid { aspect-ratio: 4 / 5; }
+    .frame-console:fullscreen .frame-screen-fluid, .frame-console[data-expanded] .frame-screen-fluid {
+      max-width: calc((100dvh - 84px) * 4 / 5);
+    }
   }
 </style>

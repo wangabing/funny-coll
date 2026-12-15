@@ -85,6 +85,10 @@ export const finalFantasy6 = {
   slug: 'final-fantasy-6', title: '最终幻想 VI', category: '经典角色扮演', cover: 'games/final-fantasy-6/cover.webp',
 } as const;
 
+export const mir2 = {
+  slug: 'mir2', title: '热血传奇', category: '单机角色扮演', cover: 'games/mir2/cover.webp',
+} as const;
+
 export const games = [
   { slug: 'tetris', title: '俄罗斯方块', category: '经典小游戏', cover: 'tetris-cover.svg' },
   contra,
@@ -105,4 +109,5 @@ export const games = [
   jinyong,
   chronoTrigger,
   finalFantasy6,
+  mir2,
 ] as const;
