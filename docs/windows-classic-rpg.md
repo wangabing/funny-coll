@@ -1,6 +1,12 @@
-# 三款 Windows 经典 RPG 的版本与网页运行
+# 三款 Windows 经典 RPG 的网页接入归档
 
-2026-12-15 核对发行商商店、社区源码和 Boxedwine 公共构建。已从网络取得《天之痕》2.03 和《秦殇》1.30 社区整理包，《轩辕剑叁》本传的可用样本待取得。按《天之痕》《轩辕剑叁》《秦殇》的顺序验收。[原顺序与已有接入](classic-rpg-games.md#第-20-项接入与验收) · [小站验收模板](game-integration.md)
+2026-12-15 归档。三款均暂缓上线，等小站积累更成熟的接入方案后再评估。[经典 RPG 接入进度](classic-rpg-games.md#第-20-项接入与验收) · [小站验收模板](game-integration.md)
+
+| 游戏 | 核对的资源规格 | 已验证到的节点 |
+| --- | --- | --- |
+| 《天之痕》 | v2.03 完整 ZIP 为 1,497,605,851 字节，约 1.50 GB。 | 桌面 Chromium 播放原版开场，走到伏魔山陈辅要求陈靖仇跟上。首战和刷新读档待验。 |
+| 《轩辕剑叁》 | 台湾纪念 DVD 1.02DVD 原盘镜像为 3,039,821,824 字节，约 3.04 GB。Steam DVD DLC 的下载大小待查。 | 已核对光盘编目，安装样本和浏览器运行待验。[原盘编目](http://redump.org/disc/100052/) |
+| 《秦殇》 | 简中 v1.30 原整理包为 1,233,393,103 字节，约 1.23 GB。完整影音应用 ZIP 约 1.22 GB，启动对照包约 837 MB。 | 浏览器打开游戏窗口，取证时画布仍为黑屏。主菜单、扶苏开局和存读档待验。[测试包与图形对照](prince-of-qin.md#首次验证与公开接入) |
 
 ## 1. 轩辕剑叁外传：天之痕
 
@@ -27,7 +33,7 @@
 
 Boxedwine 的公开试玩页列出同一构建的单线程解释器、单线程 JIT 和两种多线程启动方式，并有 1997 年《帝国时代》试玩（DirectDraw）及 2001 年《马克思·佩恩》试玩（Direct3D 8）。这两款试玩可分别验证运行环境的两类图形路径。源代码还记载，公开构建站默认仅保留每分支最近五次构建。复测应留存通过验证的构建和文件系统摘要。[上游公开试玩](https://boxedwine.org/builds/demos/) · [试玩清单](https://boxedwine.org/builds/demos/apps/demos.json) · [构建保留规则](https://github.com/danoon2/Boxedwine/blob/c9b338ba43cf0c14329dfbda154d29c9c0eed16f/tools/jenkins/instructions.md#jenkins-publish-script)
 
-26R2 的 Web 启动器支持为不同应用归档分别保存 Wine 可写目录和 D: 盘到 IndexedDB。首轮在同源静态环境用单线程解释器或单线程 JIT，记录首访下载量、可操作时间、开场音频、中文渲染与原作存档刷新读回。每个版本用独立存档标识。多线程构建需要跨源隔离响应头，真机也要验证音频和内存。按实际载荷评估 Pages 单站 1 GB 上限。尚未取得三款原作样本，确认可执行文件、中文开局、首战和续玩后再选入库版本。[Boxedwine Web 构建说明](https://github.com/danoon2/Boxedwine/blob/c9b338ba43cf0c14329dfbda154d29c9c0eed16f/docs/How-To-Build-Boxedwine.md) · [Web 存储说明](https://github.com/danoon2/Boxedwine/blob/c9b338ba43cf0c14329dfbda154d29c9c0eed16f/tools/jenkins/instructions.md#local-build-site) · [Pages 限制](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)
+26R2 的 Web 启动器支持为不同应用归档分别保存 Wine 可写目录和 D: 盘到 IndexedDB。复测时使用独立的存档标识，从游戏内保存进度后刷新，再从原作菜单读回。多线程构建需要跨源隔离响应头。[Boxedwine Web 构建说明](https://github.com/danoon2/Boxedwine/blob/c9b338ba43cf0c14329dfbda154d29c9c0eed16f/docs/How-To-Build-Boxedwine.md) · [Web 存储说明](https://github.com/danoon2/Boxedwine/blob/c9b338ba43cf0c14329dfbda154d29c9c0eed16f/tools/jenkins/instructions.md#local-build-site)
 
 ## 单线程浏览器实测
 
@@ -41,13 +47,11 @@ Boxedwine 的公开试玩页列出同一构建的单线程解释器、单线程 
 | 《帝国时代》试玩 | 使用上游 `gdi,winxp` 配置，显示 DirectDraw 试玩主菜单。 | 124,875,766 字节。 |
 | 《马克思·佩恩》试玩 | 显示 D3D8 启动器，WineD3D 日志确认启用 WebGL 模式。点 Play 切换到 640×480，22 秒后取证画面仍为黑屏，可玩场景待验证。 | 236,360,522 字节。 |
 
-获得各作样本后，按原顺序验证简繁文字、开局、首战和原作第一槽刷新读回，以实际发布体积决定公开资源的交付方式。
-
 ## 网络资源实查与原作初测
 
 | 游戏 | 取得的资源 | 浏览器初测 |
 | --- | --- | --- |
-| 《天之痕》 | GitHub Release `tianzhihen-203` 的 `TianZhiHen-2.03-HDD.zip`，1,497,605,851 字节。完整 SHA-256 `d555c15514cd21a60755debbbe408090479a45e8a3e6137251b143d495c54b18` 与发布记录一致，314 项 ZIP 条目通过校验。包内有 32 位 `swd3e.exe`、地图与动画。来源清单指向 Internet Archive 的藏经阁 DVD 合集，说明文件也注明整理来源。[GitHub Release](https://github.com/kunruiw1991/tianzhihen-online/releases/tag/tianzhihen-203) · [DVD 合集档案](https://archive.org/details/dvd_20210501) | Boxedwine 26R2 #14 单线程在同源子路径，使用 `gdi,winxp`、640×480、16 位色及工作目录 `C:\files\MAINDIR\swd3e`，显示繁中菜单。鼠标点击「開始遊戲」后出现 `RoleDataBase init Failed.`。包内 `Env.dat` 记录了原安装位置 `E:\SWD3E\swd3e\` 和光驱 `D:\`，路径配置和数据库读取待交叉验证。本机预览传输约 1.60 GB。 |
+| 《天之痕》 | GitHub Release `tianzhihen-203` 的 `TianZhiHen-2.03-HDD.zip`，1,497,605,851 字节。完整 SHA-256 `d555c15514cd21a60755debbbe408090479a45e8a3e6137251b143d495c54b18` 与发布记录一致，314 项 ZIP 条目通过校验。包内有 32 位 `swd3e.exe`、地图与动画。来源清单指向 Internet Archive 的藏经阁 DVD 合集，说明文件也注明整理来源。[GitHub Release](https://github.com/kunruiw1991/tianzhihen-online/releases/tag/tianzhihen-203) · [DVD 合集档案](https://archive.org/details/dvd_20210501) | Boxedwine 26R2 #14 单线程在同源子路径，使用 `gdi,winxp`、640×480、16 位色及工作目录 `C:\files\MAINDIR\swd3e`，显示繁中菜单。鼠标点击「開始遊戲」后出现 `RoleDataBase init Failed.`。包内 `Env.dat` 记录了原安装位置 `e:\SWD3E\swd3e\` 和光驱 `D:\`，路径配置和数据库读取待交叉验证。本机预览传输约 1.60 GB。 |
 | 《轩辕剑叁》 | 已核对台湾纪念 DVD `1.02DVD` 的 Redump 光盘档案。3322 和多多的下载镜像返回 404，游民星空下载已关闭，91 单机的历史地址连接超时，IT 猫扑返回 403。已检查的 GitHub 项目提供资料、补丁或重写说明，尚未从其中取得可用的本传安装件。Steam 免费 DVD DLC 需要本体。[台湾 DVD 编目](http://redump.org/disc/100052/) · [3322](https://www.32r.com/soft/33271.html) · [多多软件站](https://www.ddooo.com/softdown/119013.htm) · [游民星空档案](https://www.gamersky.com/Soft/200805/13972.shtml) · [Steam DVD DLC](https://store.steampowered.com/app/2543420/?l=schinese) | 待取得游戏资源。 |
 | 《秦殇》 | 完整取得 2004 年简中 v1.30 社区整理包，ZIP 逐项校验通过。第三波发行的早期简中双碟已找到上传条目，附件待取得。[版本、来源与摘要](prince-of-qin.md#简中原盘与可下载样本) | 使用保留开局资源的启动样本。D3D8/WebGL 的 16 位色配置报告像素格式不匹配。32 位色以及 16 位 GDI 模式都打开程序窗口，取证时仍未显示游戏菜单。 |
 
@@ -55,18 +59,27 @@ Boxedwine 的公开试玩页列出同一构建的单线程解释器、单线程 
 
 ## 包体与本机兼容性复测
 
-| 游戏 | 核对的资源规格 |
-| --- | --- |
-| 《天之痕》 | v2.03 完整 ZIP 为 1,497,605,851 字节，约 1.50 GB。 |
-| 《秦殇》 | 简中 v1.30 原整理包为 1,233,393,103 字节，约 1.23 GB。保留完整影音的应用 ZIP 约 1.22 GB，启动对照包约 837 MB。[应用 ZIP 核对](prince-of-qin.md#首次验证与公开接入) |
-| 《轩辕剑叁》 | 台湾纪念 DVD 1.02DVD 原盘镜像为 3,039,821,824 字节，约 3.04 GB。Steam DVD DLC 下载大小未取得。按用户决定暂停实施。[原盘编目](http://redump.org/disc/100052/) |
+### 《天之痕》原作复现
 
-《天之痕》将安装目录放到应用 ZIP 根部，保留原始条目，将 `Env.dat` 的安装路径从 `E:\SWD3E\swd3e\` 调整为 `C:\files\swd3e\`。305 个文件中仅该配置的 CRC 改变。仍用 Boxedwine 26R2 #14 单线程、640×480、GDI 16 位，Chromium 从「開始遊戲」进入「起、承、轉、結」，原先的角色数据库初始化错误解除。同源首次传输约 1.60 GB。
+1. 校验完整来源 ZIP，在副本中去掉 `MAINDIR/` 这一级，让 `swd3e/swd3e.exe` 位于应用 ZIP 根目录下的 `swd3e/`。将 `swd3e/Env.dat` 从字节偏移 46 开始的 16 字节路径字段从 `e:\SWD3E\swd3e\` 改为等长的 `c:\files\swd3e\`，含结尾空字节。实测副本的 305 个文件中仅该配置的 CRC 改变。启动后从「開始遊戲」进入「起、承、轉、結」，此前的角色数据库初始化报错解除。
+2. 命名确认后的文件跟踪显示原程序读取 `E:\swd3e\Video\op.BIK`。把原 `MAINDIR/video/` 下的 31 个影片文件移到 `swd3e/Video/`，并在 Wine 覆盖 ZIP 中添加 `home/username/.wine/dosdevices/e(_colon_).link`，内容为 `/home/username/.wine/dosdevices/c:/files`。E 盘由此指向同一应用 ZIP 的挂载根目录，原版开场影片恢复播放。
+3. 设置 `LC_ALL=zh_TW.UTF-8` 后，乱码变为缺字。测试覆盖 ZIP 增加 Windows 字体目录中的本机 Arial Unicode MS，并在 Wine `system.reg` 的字体列表、字体替代与字体链接中配置该字体。角色姓名、过场字卡和陈辅对白恢复可读。恢复评估时用可再发布的繁中字体验证同一场景。
+4. 在同源子路径用固定的 Boxedwine #14 与 Wine 系统包启动。以下地址使用本次测试文件名。
 
-以键盘从「起」进入角色命名，「承」打开原版读档界面。确认命名后，跟踪定位到 `E:\swd3e\Video\op.BIK` 打开失败。将完整影片移入 `swd3e/Video/`，再通过 Wine 文件系统覆盖包把 E 盘指向应用挂载根目录，原版开场影片恢复播放，随后进入伏魔山师徒对白。
+```text
+/funny-coll/windows/boxedwine.html?app=sky203-layout.zip&overlay=sky-font-test.zip&p=swd3e.exe&w=c%3A%2Ffiles%2Fswd3e&registry=gdi%2Cwinxp&resolution=640x480&bpp=16&wine-override=nomono&env=%22LC_ALL:zh_TW.UTF-8%22
+```
 
-原 Wine 环境将繁中字节显示成乱码。设置 `LC_ALL=zh_TW.UTF-8` 后，文字位置正确但缺少字形。加入本机的 Arial Unicode MS 和 Wine 字体映射后，角色名字、过场字幕和陈辅对白可读。公开版本还需用可再发布字体复测。测试用应用 ZIP 为 1,503,400,377 字节，完整环境首次传输约 1.62 GB。
+从「開始遊戲」进入标题第二层，在「起」按空格并确认默认命名。播放原版影片后可按 Esc 进入伏魔山，实测走到陈辅要求陈靖仇跟上。「承」可打开原版读档界面。首战、新档写入和刷新读回尚待验证。
 
-实测走到陈辅在林间要求陈靖仇跟上。随后确认、点地与菜单按键未推进到首战，游戏内存档和刷新读回待验证。复测时用 `p=swd3e.exe`、`w=c:/files/swd3e`、`registry=gdi,winxp`、`resolution=640x480`、`bpp=16`、`wine-override=nomono`。覆盖包将 `home/username/.wine/dosdevices/e(_colon_).link` 指向 `/home/username/.wine/dosdevices/c:/files`，影片与游戏资源共用同一份应用 ZIP。
+影片重排后的应用 ZIP 为 1,503,400,377 字节，SHA-256 为 `1e8d1e0f43a229791cae8ba00d27ae44af8da451a4e3cbaa64ebe8e6e7ffd4f3`。包含字体与运行时的本机首访同源响应共 1,620,184,591 字节。
 
-《秦殇》用完整影音和随包主程序备份仍为黑屏，另用随包的 cnc-ddraw 对照同样停在黑屏。公开站仍待两作符合开局、首战和刷新读档的验收条件。[秦殇复测](prince-of-qin.md#完整影音与原程序对照)
+### 《轩辕剑叁》安装与复测起点
+
+台湾纪念 DVD 档案 Redump `100052` 的镜像 SHA-1 为 `f741304ef99bb52af431d90b33c74088497d93cd`，可用于同版实体盘镜像核对。使用 Steam 时记录本体 `1638230` 与 DVD DLC `2543420` 的实际安装版本。取得安装件后先核对完整安装目录、启动程序和存档，再用同一单线程环境从赛特的威尼斯新档验证影片、首战和第一槽刷新读回。浏览器参数待目标版本实测后确定。[台湾纪念 DVD](http://redump.org/disc/100052/) · [Steam DVD DLC](https://store.steampowered.com/app/2543420/?l=schinese)
+
+## 恢复评估时的验证顺序
+
+- 《天之痕》从已复现的伏魔山对白继续，补测方向与点地控制、首战和原作存档。《秦殇》先用同一简中整理包做原生 Windows 对照，再按启动、显示模式、图形设备初始化和主菜单逐段比较。《轩辕剑叁》先取得并校验可独立启动的中文安装目录。[秦殇复测](prince-of-qin.md#完整影音与原程序对照)
+- 用首访字节数、可操作时间、峰值内存和重访续玩比较整包与未来的按需读取方案。当前 CDN 和本地选包流程已在 DOS、仙剑和街机播放器验证，Windows 的 GB 级归档缓存、浏览器内存和移动端运行仍待实测。[大文件交付与复测](game-integration.md#超过-50-mb-的游戏资源)
+- 接入方案成熟后，用同一版本资源从合集走中文开局、首战、原作存档及刷新读回，再决定首发版本及交付方式。两款实测完整应用 ZIP 各自超过当前 Pages 的 1 GB 站点上限。[经典游戏验收](game-integration.md#经典游戏接入与验收) · [Pages 限制](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)

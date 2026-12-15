@@ -1,6 +1,6 @@
 # 《秦殇》原版资源与网页接入评估
 
-2026-12-15 更新资源核查。目标是在有趣小站运行 2002 年的 Windows 简体中文单机原作。
+2026-12-15 归档。目标版本为 2002 年 Windows 简体中文单机原作，当前暂缓上线。[三款 Windows 游戏归档](windows-classic-rpg.md)
 
 已找到第三波简中双碟的存档记录和能返回游戏文件的中文硬盘整理包。优先核对原盘或能追溯到原盘的安装目录，使用现有 Boxedwine 构建测试开局和存档。[浏览器运行基线](windows-classic-rpg.md#单线程浏览器实测)
 
@@ -38,7 +38,7 @@
 
 Boxedwine 提供单线程和多线程 Web 构建。多线程要求跨源隔离响应头，正式站首页本次 HTTP 200 响应未见这些头。可先在本机用单线程构建验证游戏；如需多线程或 AudioWorklet，再评估能配置对应响应头的播放器托管。[Boxedwine 构建说明](https://github.com/danoon2/Boxedwine/blob/master/docs/How-To-Build-Boxedwine.md)
 
-原作的实际首屏传输量尚未测量。社区对 GOG 版安装目录的盘点约为 3 GiB，其中约 1.18 GiB 为附带的旧安装器。GitHub Pages 发布站点上限 1 GB，月带宽软限制 100 GB。若完整下载历史试玩档案标注的 231 MB，8 Mbps 下单下载约需 4 分钟。应按可玩首关测量实际资源量，再决定是否需要单独托管游戏文件。[安装目录盘点](https://github.com/vs-sr-dev/pc-princeofqin-doc/blob/main/docs/01-overview.md) · [Pages 限制](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) · [本站首局测量](performance-baseline.md)
+社区对 GOG 版安装目录的盘点约为 3 GiB，其中约 1.18 GiB 为附带的旧安装器。GitHub Pages 发布站点上限 1 GB，月带宽软限制 100 GB。若完整下载历史试玩档案标注的 231 MB，8 Mbps 下仅下载约需 4 分钟。简中 v1.30 的本机传输统计见下文，可玩首关的用量待实测。[安装目录盘点](https://github.com/vs-sr-dev/pc-princeofqin-doc/blob/main/docs/01-overview.md) · [Pages 限制](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)
 
 ## 首次验证与公开接入
 
@@ -62,3 +62,5 @@ Boxedwine 提供单线程和多线程 Web 构建。多线程要求跨源隔离�
 使用完整影音 ZIP，换回整理包随附的 `poq.exe.bak` 和 `EasyRPG116.dll.bak`。对比两份应用 ZIP 的 3,371 个文件条目，只有这两个文件的 CRC 改变。Chromium 使用同一 Boxedwine 构建、640×480、WebGL 32 位色和 Windows XP 预设，窗口出现后继续等待 33 秒，取证时画布仍是黑屏。全部同源响应约 1.32 GB，打开页面至取证约 65 秒。
 
 整理包说明中的窗口补丁会改动两处启动分支。另用打过窗口补丁的主程序、整理包自带的 cnc-ddraw 及其 GDI 渲染做对照，Wine 的 DirectDraw 加载顺序设为原生优先，窗口出现 33 秒后仍为黑屏。两轮均未显示游戏菜单。扶苏开局、首战和刷新读档待验证。下一步需要在兼容的 Windows 环境确认该整理包能正常开局，供浏览器图形和启动问题对照。
+
+复测入口为 `boxedwine.html`，使用 `p=poq.exe`、`w=c:/files`、`registry=gl,winxp`、`resolution=640x480`、`bpp=32` 和 `wine-override=nomono`。备份对照包将 `poq.exe.bak` 与 `EasyRPG116.dll.bak` 还原为相应文件名。cnc-ddraw 对照将 `ddraw.dll`、`ddraw.ini` 放回归档根目录，设置 `renderer=gdi`、窗口居中及游戏请求的原始尺寸。启动时以 `env=%22WINEDLLOVERRIDES:ddraw=n,b%22` 指定 DirectDraw 加载顺序。两个完整应用对照在同源预览中分别传输 1,323,485,120 和 1,323,794,517 字节，截图分别在打开页面约 65.4 和 65.2 秒取得。这个时间是黑屏取证时点。

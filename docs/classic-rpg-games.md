@@ -44,7 +44,7 @@
 
 ## 第 20 项接入与验收
 
-余下三款 Windows 游戏的版本、资料需求及同源单线程测试见[Windows 经典 RPG 续接](windows-classic-rpg.md)。
+余下三款 Windows 游戏暂缓上线，实测节点和复测步骤已归档。[Windows 经典 RPG 网页接入归档](windows-classic-rpg.md)
 
 2026-12-14 的专项探索已用保留完整 DOS 启动链的两份本机对照样本进入开场对白，并核对了黄金纪念版的安装路线。[《枫之舞》和《轩辕剑贰》的实现探索](xuanyuan-dos.md)
 
@@ -55,9 +55,9 @@
 | 3 | 金庸群侠传 DOS 版已接入 | 实际运行繁体中文原程序。390×844 Chromium 用触屏进入标题、输入注音姓名、接受初始属性、进入竹屋并触发开场对白。画面、音频、触控和改键复用站内控件。原作存档写入和导入提供浏览器支持，连续存读流程待复验。[页面](../src/pages/jinyong/index.astro) · [浏览器实现](../src/dos/browser.ts) |
 | 4 | 时空之轮日版 SFC 已接入 | 日版原卡的 SHA-1 与 No-Intro 一致。实走原版战斗模式、命名和千年祭序章。原机语言为日文，站内提供中文提示。[站内页面](../src/pages/chrono-trigger/index.astro) · [卡带目录](https://yikm.cc/fcgame/24815/) |
 | 5 | 最终幻想 VI 日版 SFC 已接入 | 日版原卡的 SHA-1 与 No-Intro 一致。实走原版标题、新游戏和魔大戦序章，已显示纳尔谢实机画面。日文原机和中文开局提示。[站内页面](../src/pages/final-fantasy-6/index.astro) · [卡带目录](https://yikm.cc/fcgame/25053/) |
-| 6 | 天之痕 Windows 版待原作安装资源 | 已定位四碟编目及 Steam 发行。Boxedwine 26R1.0 Web 发行大小为 122,244,710 字节，两次下载后仅取得约 25 MiB。原作安装件与可完成首段的 Windows 网页环境仍待取得。 |
-| 7 | 轩辕剑叁 Windows 版待原作安装资源 | Steam 路线需要本体与 1999 DVD DLC。仍需可启动的安装目录或安装包，并在 Windows 网页环境验证威尼斯开局。 |
-| 8 | 秦殇 Windows 版待原作安装资源 | 中文试玩的原下载已关闭。仍需可启动的简中游戏目录或安装包，及支持目标图形接口的 Windows 网页环境。 |
+| 6 | 天之痕 Windows 版暂缓 | 1.50 GB 完整 v2.03 ZIP 已校验。浏览器播放原版开场并走到伏魔山繁中对白，首战和刷新读档待验。 |
+| 7 | 轩辕剑叁 Windows 版暂缓 | 台湾纪念 DVD 镜像编目为 3.04 GB。Steam 路线需要本体与 DVD DLC，可独立启动的安装目录及威尼斯开局待验。 |
+| 8 | 秦殇 Windows 版暂缓 | 1.23 GB 简中 v1.30 整理包已校验，浏览器黑屏。恢复评估时先用相同的包对照原生 Windows 启动。 |
 
 《金庸群侠传》直接使用调研时校验的 DOS ZIP。本机与发布包使用 js-dos v8.5.4 发行所带 emulators v8.5.3 DOSBox worker。发行 ZIP 的 SHA-256 为 `6cd8a379556ada7da8a6a49d3ba2fde1783ce3e481c1cd645e13ebc83419a5b8`。游戏 ZIP 约 24.9 MiB。《时空之轮》《最终幻想 VI》的英文卡带建议本轮改为已核实的 SFC 日版，卡带字节保留原样并打包为 ZIP。两款均使用已有 EmulatorJS 4.2.3 / Snes9x，回归分别导出 8,192 字节 SRAM。[js-dos 发行](https://github.com/caiiiycuk/js-dos/releases/tag/v8.5.4) · [DOS 内核固定源码](https://github.com/caiiiycuk/emulators/tree/e6f4e5449a5b17ae3ea0fdccfd453c8d299e9ea5) · [开源许可证](../public/dos/8.5.4/LICENSE)
 
