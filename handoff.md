@@ -2,10 +2,8 @@
 
 ## 最新检查点
 
-- 2026-12-15 用户第 4 项要求评估经典网游《传奇》做成单机版并接入小站的可行性。以《热血传奇》Mir 2 的 1.76 怀旧体验为评估基准，正在核对原版依赖、社区引擎和小站静态部署，产出独立评估报告。
-  - 已核对 Astro 静态产物、超过 50 MB 的 CDN 和本地选包规则，以及浏览器直连 TCP 的限制。已找到使用独立服务端的网页移植和纯静态 Canvas 候选，下一步验证静态候选的断网玩法与读档。[接入模板](docs/game-integration.md#超过-50-mb-的游戏资源) · [浏览器网络文档](https://emscripten.org/docs/porting/networking.html#emscripten-websockets-api)
-  - 本机 Chromium 隔离实测静态候选可断网选法师、入古墓并击杀第一只怪。刷新后恢复职业、38 经验、击杀数和金币，位置回比奇出生点。报告已有路线、资源、范围和工期，正在补实测及来源记录。[评估报告](docs/legend-of-mir2.md)
-  - 用户补充要求明确后端、持久化、SQLite 和现有部署的适用范围。正在核对 Pages 的发布边界、浏览器 SQLite WASM 的前提及服务端持久化的条件。[评估报告](docs/legend-of-mir2.md)
+- 2026-12-15 用户第 4 项要求评估《传奇》单机版接入小站，并明确后端、存档、SQLite 和现有部署。以《热血传奇》1.76「重装在线」为怀旧基准。报告建议先做比奇至兽人古墓的浏览器单机试玩，现有 Pages 可部署，IndexedDB 保存本机进度。浏览器 SQLite WASM 可作为选项，跨设备云存档可用另行部署的 API 与持久盘 SQLite，保留原服务端则还需要游戏引擎与网关。[评估报告](docs/legend-of-mir2.md)
+  - Chromium 已在断网且从本机提供静态 HTML 的条件下完成选角、古墓首战和刷新续玩。恢复职业、38 经验、击杀数和金币，位置回比奇出生点。已核对正式站 GitHub HTTPS 响应，本机 SQLite WAL 跨进程读回、事务回滚与完整性检查通过。完成评估，原作资源、手机真机、浏览器 SQLite 与云端 API 待后续原型验证。
 
 - 2026-12-15 用户询问 Codex 客户端为何未出现 GPT‑6.3。本机 CLI 与 npm、GitHub 最新正式版一致，官方更新日志确认 GPT‑6.3 Astra 于 12 月 11 日开始分批开放。已核对默认配置与缓存，当前服务商的账号权限待确认。详细环境记录见 `handoff.local.md`。[CLI 发布](https://github.com/openai/codex/releases/tag/rust-v0.177.4) · [官方更新日志](https://help.openai.com/en/articles/6825453-chatgpt-release-notes)
 
