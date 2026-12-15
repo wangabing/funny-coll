@@ -1,6 +1,6 @@
 # 三款 Windows 经典 RPG 的版本与网页运行
 
-2026-12-15 核对发行商商店、社区源码和 Boxedwine 公共构建。按《天之痕》《轩辕剑叁》《秦殇》的顺序验收。仓库、既有测试样本、默认 Steam 游戏库和下载目录中未识别出三款 Windows 原作的安装包或安装目录。三作开局及刷新存档待实测。[原顺序与已有接入](classic-rpg-games.md#第-20-项接入与验收) · [小站验收模板](game-integration.md)
+2026-12-15 核对发行商商店、社区源码和 Boxedwine 公共构建。已从网络取得《天之痕》2.03 和《秦殇》1.30 社区整理包，《轩辕剑叁》本传的可用样本待取得。按《天之痕》《轩辕剑叁》《秦殇》的顺序验收。[原顺序与已有接入](classic-rpg-games.md#第-20-项接入与验收) · [小站验收模板](game-integration.md)
 
 ## 1. 轩辕剑叁外传：天之痕
 
@@ -41,4 +41,14 @@ Boxedwine 的公开试玩页列出同一构建的单线程解释器、单线程 
 | 《帝国时代》试玩 | 使用上游 `gdi,winxp` 配置，显示 DirectDraw 试玩主菜单。 | 124,875,766 字节。 |
 | 《马克思·佩恩》试玩 | 显示 D3D8 启动器，WineD3D 日志确认启用 WebGL 模式。点 Play 切换到 640×480，22 秒后取证画面仍为黑屏，可玩场景待验证。 | 236,360,522 字节。 |
 
-三款原作的文件和实际首访量待确认。取得可启动的完整游戏包后，按原顺序验证简繁文字、开局、首战和原作第一槽刷新读回，再决定公开资源的交付方式。
+获得各作样本后，按原顺序验证简繁文字、开局、首战和原作第一槽刷新读回，以实际发布体积决定公开资源的交付方式。
+
+## 网络资源实查与原作初测
+
+| 游戏 | 取得的资源 | 浏览器初测 |
+| --- | --- | --- |
+| 《天之痕》 | GitHub Release `tianzhihen-203` 的 `TianZhiHen-2.03-HDD.zip`，1,497,605,851 字节。完整 SHA-256 `d555c15514cd21a60755debbbe408090479a45e8a3e6137251b143d495c54b18` 与发布记录一致，314 项 ZIP 条目通过校验。包内有 32 位 `swd3e.exe`、地图与动画。来源清单指向 Internet Archive 的藏经阁 DVD 合集，说明文件也注明整理来源。[GitHub Release](https://github.com/kunruiw1991/tianzhihen-online/releases/tag/tianzhihen-203) · [DVD 合集档案](https://archive.org/details/dvd_20210501) | Boxedwine 26R2 #14 单线程在同源子路径，使用 `gdi,winxp`、640×480、16 位色及工作目录 `C:\files\MAINDIR\swd3e`，显示繁中菜单。鼠标点击「開始遊戲」后出现 `RoleDataBase init Failed.`。包内 `Env.dat` 记录了原安装位置 `E:\SWD3E\swd3e\` 和光驱 `D:\`，路径配置和数据库读取待交叉验证。本机预览传输约 1.60 GB。 |
+| 《轩辕剑叁》 | 已核对台湾纪念 DVD `1.02DVD` 的 Redump 光盘档案。3322 和多多的下载镜像返回 404，游民星空下载已关闭，91 单机的历史地址连接超时，IT 猫扑返回 403。已检查的 GitHub 项目提供资料、补丁或重写说明，尚未从其中取得可用的本传安装件。Steam 免费 DVD DLC 需要本体。[台湾 DVD 编目](http://redump.org/disc/100052/) · [3322](https://www.32r.com/soft/33271.html) · [多多软件站](https://www.ddooo.com/softdown/119013.htm) · [游民星空档案](https://www.gamersky.com/Soft/200805/13972.shtml) · [Steam DVD DLC](https://store.steampowered.com/app/2543420/?l=schinese) | 待取得游戏资源。 |
+| 《秦殇》 | 完整取得 2004 年简中 v1.30 社区整理包，ZIP 逐项校验通过。第三波发行的早期简中双碟已找到上传条目，附件待取得。[版本、来源与摘要](prince-of-qin.md#简中原盘与可下载样本) | 使用保留开局资源的启动样本。D3D8/WebGL 的 16 位色配置报告像素格式不匹配。32 位色以及 16 位 GDI 模式都打开程序窗口，取证时仍未显示游戏菜单。 |
+
+《天之痕》完整包与《秦殇》完整应用 ZIP 各自已超过 GitHub Pages 的 1 GB 站点上限。两作兼容性仍需通过中文新档、首战和刷新读档验收。[Pages 限制](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)
