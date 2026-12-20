@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 416 234">
+  <defs>
+    <pattern id="block" width="56" height="56" patternUnits="userSpaceOnUse">
+      <rect width="56" height="56" fill="#638185"/>
+      <path d="M1 55V1H55Z" fill="#fffef4"/><path d="M1 55H55V1Z" fill="#91adab"/>
+      <rect x="6" y="6" width="44" height="44" fill="#d2e3db"/>
+    </pattern>
+    <pattern id="open" width="56" height="56" patternUnits="userSpaceOnUse">
+      <rect width="56" height="56" fill="#ebf1e5" stroke="#a8bdb6" stroke-width="2"/>
+    </pattern>
+    <g id="flag"><path d="M2-18h5v28h8v5h5v5h-39v-5h6v-5H2Z" fill="#1a3e49"/><path d="M2-18V4L-19-6Z" fill="#db3d27"/></g>
+    <path id="one" d="M-3-17h8v27h7v7h-24v-7h8V-5h-8v-7h5v-3h4z" fill="#145fab"/>
+    <path id="two" d="M-13-11h5v-6H9v5h5V2H6v5h-8v4h16v7h-28V6h7V1H0v-5h6v-6H-5v5h-8Z" fill="#158052"/>
+  </defs>
+  <g transform="translate(12 -23)">
+    <rect x="-56" width="504" height="280" fill="url(#block)"/>
+    <path d="M-56 0H112V56H224V112H168V168H280V224H224V280H-56Z" fill="url(#open)"/>
+    <use xlink:href="#one" x="84" y="28"/><use xlink:href="#one" x="140" y="84"/>
+    <use xlink:href="#two" x="196" y="84"/><use xlink:href="#flag" x="196" y="28"/>
+    <use xlink:href="#two" x="140" y="140"/><use xlink:href="#flag" x="196" y="140"/>
+    <use xlink:href="#one" x="140" y="196"/><use xlink:href="#two" x="196" y="196"/>
+    <use xlink:href="#one" x="252" y="196"/><use xlink:href="#one" x="196" y="252"/>
+    <path d="M300 87v93l23-21 19 37 16-8-18-35 33-1Z" stroke="#193443" stroke-width="6" fill="#fff"/>
+  </g>
+</svg>

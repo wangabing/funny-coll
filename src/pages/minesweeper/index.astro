@@ -1,0 +1,27 @@
+---
+import ClassicGame from '../../components/ClassicGame.astro';
+import { minesweeper } from '../../data/games';
+---
+<ClassicGame game={minesweeper} subtitle="机房里的课间十分钟">
+  <div class="choices">
+    <button aria-pressed="true">初级 · 10 雷</button>
+    <button aria-pressed="false">中级 · 22 雷</button>
+  </div>
+  <div class="strip">
+    <span>余雷 <b id="left"></b></span>
+    <button id="reset">重开</button>
+    <span>秒 <b id="clock">000</b></span>
+  </div>
+  <div class="grid" id="board" aria-label="雷区" role="group"></div>
+  <div class="strip">
+    <span role="status"></span>
+    <button id="flag" aria-pressed="false"><i class="pennant"></i>插旗</button>
+  </div>
+  <Fragment slot="guide">
+    点任意一格，第一步和周围一圈都安全。数字表示相邻八格的雷数。右键、长按或切换到插旗模式，标记疑似有雷的格子。再次标记可拔旗。
+    旗数对上后，点数字可翻开周围其余格子，插错旗也可能触雷。用方向键移动，空格翻开，F 键插旗。翻开所有安全格就赢了。
+  </Fragment>
+</ClassicGame>
+<script>
+  import '../../classics/mine-player';
+</script>

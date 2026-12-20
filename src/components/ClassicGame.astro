@@ -1,0 +1,28 @@
+---
+import Site from '../layouts/Site.astro';
+import GameBackLink from './GameBackLink.astro';
+import Icon from './Icon.astro';
+import '../styles/classics.css';
+interface Props {
+  game: { title: string; slug: string };
+  subtitle: string;
+}
+const { game, subtitle } = Astro.props;
+---
+<Site title={game.title + ' | 有趣小站'}>
+  <main class:list={['classic', game.slug]}>
+    <header>
+      <GameBackLink />
+      <div><h1>{game.title}</h1><small>{subtitle}</small></div>
+      <button id="sound" aria-label="音效" title="音效" aria-pressed="false">
+        <Icon name="sound" hidden /><Icon name="muted" />
+      </button>
+    </header>
+    <div class="case"><slot /></div>
+    <details>
+      <summary>开局提示</summary>
+      <slot name="guide" />
+    </details>
+    <noscript>请开启 JavaScript 后刷新页面游玩。</noscript>
+  </main>
+</Site>

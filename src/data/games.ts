@@ -89,6 +89,10 @@ export const mir2 = {
   slug: 'mir2', title: '热血传奇', category: '单机角色扮演', cover: 'games/mir2/cover.webp',
 } as const;
 
+export const snake = { slug: 'snake', title: '贪吃蛇', category: '复古掌机', cover: 'games/snake/cover.svg' } as const;
+export const minesweeper = { slug: 'minesweeper', title: '扫雷', category: '经典益智', cover: 'games/minesweeper/cover.svg' } as const;
+export const gomoku = { slug: 'gomoku', title: '五子棋', category: '人机与双人', cover: 'games/gomoku/cover.svg' } as const;
+
 export const games = [
   { slug: 'tetris', title: '俄罗斯方块', category: '经典小游戏', cover: 'tetris-cover.svg' },
   contra,
@@ -97,6 +101,9 @@ export const games = [
   dino,
   wofa,
   pal,
+  snake,
+  minesweeper,
+  gomoku,
   tank,
   island,
   dkc,

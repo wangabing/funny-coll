@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 416 234">
+  <defs>
+    <pattern id="lcd" width="24" height="24" patternUnits="userSpaceOnUse">
+      <rect width="22" height="22" fill="#ccdf99"/>
+    </pattern>
+    <g id="scale" fill="#253d29">
+      <path d="M0 0h22v22H0z"/>
+      <path fill="#ccdf99" d="M4 4h14v14H4z"/>
+      <path d="M7 7h8v8H7z"/>
+    </g>
+    <g id="row">
+      <use xlink:href="#scale"/>
+      <use xlink:href="#scale" x="24"/>
+      <use xlink:href="#scale" x="48"/>
+      <use xlink:href="#scale" x="72"/>
+    </g>
+  </defs>
+  <rect width="416" height="234" fill="#b9d48b"/>
+  <rect width="416" height="234" fill="url(#lcd)"/>
+  <use xlink:href="#row" x="24" y="168"/>
+  <use xlink:href="#scale" x="96" y="144"/>
+  <use xlink:href="#scale" x="96" y="120"/>
+  <use xlink:href="#scale" x="96" y="96"/>
+  <use xlink:href="#row" x="96" y="72"/>
+  <use xlink:href="#scale" x="168" y="96"/>
+  <use xlink:href="#row" x="168" y="120"/>
+  <path fill="#253d29" d="M264 112h37v38h-37z"/>
+  <path fill="#ccdf99" d="M284 118h9v8h-9zm0 18h9v8h-9z"/>
+  <path fill="#233f29" d="M300 129h14v-5h6v6h-5v3h5v6h-6v-5h-14zm38-15h41v8h6v23h-6v6h-38v-6h-8v-23h5zm16-3V96h8v5h5v11zm14-3V97h12v-6h8v12h-8v5z"/>
+  <path fill="#ccdf99" d="M342 122h8v8h-8z"/>
+  <path fill="#253d29" d="M16 30h5v6h-5zm8-6h5v12h-5zm8-6h5v18h-5zm8-6h5v24h-5zm314 2h40v19h-40zM394 19h4v10h-4z"/>
+  <path fill="#ccdf99" d="M358 18h8v11h-8zm11 0h8v11h-8zm11 0h9v11h-9z"/>
+</svg>

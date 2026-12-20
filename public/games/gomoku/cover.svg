@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 416 234">
+  <defs>
+    <linearGradient id="wood" x2="1" y2="1"><stop stop-color="#f7d395"/><stop offset=".85" stop-color="#da9643"/></linearGradient>
+    <pattern id="grain" width="200" height="12" patternUnits="userSpaceOnUse">
+      <path d="M0 2q60 3 100 0t100 0M0 7h200" stroke="#a96b2a" opacity=".19" fill="none"/>
+    </pattern>
+    <pattern id="grid" width="52" height="52" patternUnits="userSpaceOnUse"><path d="M52 0H0V52" stroke="#764824" stroke-width="3" fill="none"/></pattern>
+    <radialGradient id="black" cx=".31" cy=".24" r=".72"><stop stop-color="#626776"/><stop offset=".45" stop-color="#232128"/><stop offset="1" stop-color="#121017"/></radialGradient>
+    <radialGradient id="white" cx=".29" cy=".24" r=".75"><stop stop-color="white"/><stop offset=".7" stop-color="#faf5e8"/><stop offset="1" stop-color="#c8c0b5"/></radialGradient>
+    <g id="piece"><circle cy="4" r="24" fill="#5a351f" opacity=".5"/><circle r="24"/></g>
+  </defs>
+  <rect width="416" height="234" fill="url(#wood)"/>
+  <g transform="translate(208 117) rotate(-12)">
+    <rect x="-260" y="-190" width="520" height="380" fill="url(#grain)"/>
+    <rect x="-260" y="-190" width="520" height="380" fill="url(#grid)"/>
+    <g fill="url(#black)">
+      <use xlink:href="#piece" x="-104" y="52"/><use xlink:href="#piece" x="-52"/><use xlink:href="#piece" y="-52"/><use xlink:href="#piece" x="52" y="-104"/><use xlink:href="#piece" x="104" y="52"/>
+    </g>
+    <g fill="url(#white)">
+      <use xlink:href="#piece" y="52"/><use xlink:href="#piece"/><use xlink:href="#piece" x="52"/><use xlink:href="#piece" x="-104" y="-52"/><use xlink:href="#piece" x="104" y="-52"/>
+    </g>
+    <circle r="6" fill="#df4233"/>
+  </g>
+</svg>

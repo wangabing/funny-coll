@@ -1,0 +1,35 @@
+---
+import ClassicGame from '../../components/ClassicGame.astro';
+import Icon from '../../components/Icon.astro';
+import { snake } from '../../data/games';
+import { columns, rows } from '../../classics/snake';
+---
+<ClassicGame game={snake} subtitle="口袋里的小时光">
+  <div class="lcd">
+    <div class="strip"><span>得分 <b id="score">000</b></span><span>最高 <b id="best">000</b></span></div>
+    <canvas width={columns * 20} height={rows * 20} aria-label="贪吃蛇，向右吃第一颗果子"></canvas>
+    <div class="strip"><span role="status"></span><span class="battery" aria-hidden="true"></span></div>
+  </div>
+  <div class="snake-controls">
+    <div class="pad">
+      {['上','左','右','下'].map((label, i) => {
+        const dir = ['up','left','right','down'][i];
+        return <button data-dir={dir} aria-label={'向' + label}><Icon name={dir} /></button>;
+      })}
+    </div>
+    <div class="snake-keys">
+      <button id="start" class="primary">开始</button>
+      <div class="actions">
+        <button id="speed" aria-label="切换速度">标准</button>
+        <button id="reset" aria-label="重玩" title="重玩"><Icon name="reset" /></button>
+      </div>
+    </div>
+  </div>
+  <Fragment slot="guide">
+    按开始后先直走，吃到第一颗果子就向上转。别碰墙，也别咬到自己的尾巴。
+    用方向键或滑动屏幕转弯，空格键可暂停和继续。点速度键可以换挡。
+  </Fragment>
+</ClassicGame>
+<script>
+  import '../../classics/snake-player';
+</script>

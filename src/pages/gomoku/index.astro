@@ -1,0 +1,26 @@
+---
+import ClassicGame from '../../components/ClassicGame.astro';
+import { gomoku } from '../../data/games';
+---
+<ClassicGame game={gomoku} subtitle="和同桌下一盘">
+  <div class="choices">
+    <button aria-pressed="true">人机对弈</button>
+    <button aria-pressed="false">同屏双人</button>
+  </div>
+  <div class="strip">
+    <span class="turn"><i id="stone"></i><span role="status"></span></span>
+    <span id="moves"></span>
+  </div>
+  <div class="grid" id="board" aria-label="十五路棋盘" role="group"></div>
+  <div class="actions">
+    <button id="undo" disabled>悔棋</button>
+    <button id="reset" class="primary">重新开局</button>
+  </div>
+  <Fragment slot="guide">
+    黑棋先走。点棋盘交叉处落子，或用方向键移动、空格落子。第一手可以下在正中央的星位。横、竖、斜连成五颗或更多即获胜，无禁手。
+    小红点是最后一手。人机模式下你执黑，悔棋会退回你的上一手。切换模式会重新开局。
+  </Fragment>
+</ClassicGame>
+<script>
+  import '../../classics/gomoku-player';
+</script>
