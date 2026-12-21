@@ -31,7 +31,21 @@ export const dd2 = {
   cartridge: 'games/dd2/double-dragon-ii.nes', cartridgeTitle: '双截龙2：复仇（日版）',
 } as const;
 
+export const chipDale = {
+  slug: 'chip-dale', title: '松鼠大战', cartridgeTitle: '松鼠大战 · FC',
+} as const;
+
+export const bomberman2 = {
+  slug: 'bomberman-2', title: '炸弹人 II', cartridgeTitle: '炸弹人 II · FC',
+} as const;
+
+export const snowbros = {
+  slug: 'snowbros', title: '雪人兄弟', category: '街机动作', cover: 'games/snowbros/cover.svg',
+} as const;
+
 export const nesGames = { contra, mario, tank, island, dd2 } as const;
+export type NesGame = typeof nesGames[keyof typeof nesGames] | typeof chipDale | typeof bomberman2;
+export const fileGames = [chipDale, bomberman2, snowbros] as const;
 
 export const dkc = {
   slug: 'dkc', title: '超级大金刚', category: '超任平台跳跃', cover: 'games/dkc/cover.webp',

@@ -1,5 +1,5 @@
 import { Controller, NES, type ButtonKey, type ControllerId } from 'jsnes';
-import type { nesGames } from '../data/games';
+import type { NesGame } from '../data/games';
 import { gameAnalytics } from '../game/analytics';
 import { createAudio, sampleRate } from './audio';
 import { MAX_ROM_BYTES, validateRom } from './cartridge';
@@ -13,7 +13,7 @@ const pictureSizeKey = 'funny-coll:nes:picture-size';
 const littleEndian = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1;
 
 export async function mountPlayer(root: HTMLElement) {
-  const track = gameAnalytics(root.dataset.game as keyof typeof nesGames);
+  const track = gameAnalytics(root.dataset.game as NesGame['slug']);
   const select = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
   const canvas = select<HTMLCanvasElement>('canvas');
   const context = canvas.getContext('2d', { alpha: false });
@@ -43,7 +43,7 @@ export async function mountPlayer(root: HTMLElement) {
   const nativeFullscreen = typeof root.requestFullscreen === 'function' && document.fullscreenEnabled;
   const pressed = new Map<string, { target: readonly [ControllerId, ButtonKey]; frame: number; release: boolean }>();
   let nes: NES | undefined;
-  let phase: 'loading' | 'unavailable' | 'playing' | 'paused' | 'error' = 'loading';
+  let phase: 'waiting' | 'loading' | 'unavailable' | 'playing' | 'paused' | 'error' = 'loading';
   let run = 0;
   let previous: number | undefined;
   let elapsed = 0;
@@ -139,13 +139,14 @@ export async function mountPlayer(root: HTMLElement) {
 
   function sync() {
     root.dataset.phase = phase;
-    status.textContent = { loading: '加载中', unavailable: '载入失败', playing: '运行中', paused: '已暂停', error: '运行失败' }[phase];
+    status.textContent = { waiting: '等待卡带', loading: '加载中', unavailable: '载入失败', playing: '运行中', paused: '已暂停', error: '运行失败' }[phase];
     noticePanel.hidden = phase === 'playing';
     notice.textContent = {
+      waiting: '选择本机卡带，仅在浏览器中运行',
       loading: '正在读取卡带', unavailable: '卡带载入失败',
       playing: '', paused: '已暂停', error: '卡带无法运行',
     }[phase];
-    openPrimary.hidden = phase !== 'unavailable' && phase !== 'error';
+    openPrimary.hidden = phase !== 'waiting' && phase !== 'unavailable' && phase !== 'error';
     retry.hidden = phase !== 'unavailable';
     const pauseLabel = phase === 'paused' ? '继续' : '暂停';
     pause.setAttribute('aria-label', pauseLabel);
@@ -230,6 +231,7 @@ export async function mountPlayer(root: HTMLElement) {
       if (version !== fileVersion) return;
       track('game_load_error', { stage: 'local_cartridge' });
       status.textContent = error instanceof Error ? error.message : '无法打开卡带。';
+      if (phase === 'waiting') notice.textContent = status.textContent;
     }
   });
   function changePause() {
@@ -377,5 +379,9 @@ export async function mountPlayer(root: HTMLElement) {
     }
   }
   retry.addEventListener('click', () => void loadStartup());
-  await loadStartup();
+  if (root.dataset.startupCart) await loadStartup();
+  else {
+    phase = 'waiting';
+    sync();
+  }
 }

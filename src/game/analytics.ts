@@ -1,6 +1,6 @@
-import type { games } from '../data/games';
+import type { games, fileGames } from '../data/games';
 
-type Game = typeof games[number]['slug'];
+type Game = typeof games[number]['slug'] | typeof fileGames[number]['slug'];
 type GameEvent = 'game_ready' | 'game_load_error' | 'game_start' | 'game_start_attempt';
 
 export function gameAnalytics(game: Game) {

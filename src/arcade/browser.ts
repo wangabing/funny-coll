@@ -133,6 +133,7 @@ export function mountArcade(root: HTMLElement) {
     if (event.data?.type === 'arcade-started') {
       connectCabinet(frame.contentWindow as CabinetWindow);
       cover.hidden = true;
+      root.querySelector('[data-local-note]')?.setAttribute('hidden', '');
       guide.hidden = false;
       if (saveTools) saveTools.hidden = false;
       report('运行中');

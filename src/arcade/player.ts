@@ -1,4 +1,4 @@
-import { arcadeEmulatorScript, arcadeGameManagerScript, type CabinetWindow, type VideoMode } from './cabinet';
+import { arcadeEmulatorScript, arcadeGameManagerScript, padStride, type CabinetWindow, type VideoMode } from './cabinet';
 
 type SaveFileSystem = {
   writeFile(path: string, bytes: Uint8Array): void;
@@ -96,7 +96,7 @@ export function mountArcadePlayer(host: HTMLElement) {
               manager.FS.syncfs(false, error => error ? reject(error) : resolve());
             });
             scope.arcadeCabinet = {
-              input: (id, down) => manager.simulateInput(0, id, Number(down)),
+              input: (id, down) => manager.simulateInput(Math.floor(id / padStride), id % padStride, Number(down)),
               pause: paused => paused ? engine.pause() : engine.play(),
               sound: (volume, unlock) => {
                 if (unlock) void engine.Module?.AL?.currentCtx?.audioCtx?.resume().catch(() => {});

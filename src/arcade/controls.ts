@@ -1,5 +1,5 @@
 import { dpadSector } from '../input/dpad';
-import { arcadeKeys, videoModes, type ArcadeGameId, type CabinetWindow, type VideoMode } from './cabinet';
+import { arcadeKeys, padStride, videoModes, type ArcadeGameId, type CabinetWindow, type VideoMode } from './cabinet';
 
 const allowedKey = /^(Key[A-Z]|Digit[0-9]|Arrow(Up|Down|Left|Right)|Numpad[0-9]|Space|Enter)$/;
 const sectors = [[7], [7, 5], [5], [5, 6], [6], [6, 4], [4], [4, 7]];
@@ -66,7 +66,7 @@ export function mountCabinet(root: HTMLElement, game: ArcadeGameId, onStart: () 
         if (!heldAt.has(id)) {
           heldAt.set(id, performance.now());
           api()?.input(id, true);
-          if (id === 3 && frame) onStart();
+          if ((id === 3 || id === padStride + 3) && frame) onStart();
         }
       } else if (heldAt.has(id)) {
         clearTimeout(releases.get(id));

@@ -1,4 +1,4 @@
-import { chronoTrigger, dino, dkc, finalFantasy6, kof97, mslug, wofa } from '../data/games';
+import { chronoTrigger, dino, dkc, finalFantasy6, kof97, mslug, snowbros, wofa } from '../data/games';
 
 export const arcadeEngine = 'arcade/4.2.3/';
 export const arcadeCore = 'fbneo-legacy-wasm.data';
@@ -33,6 +33,10 @@ const snesActions = [
 ] as const;
 
 export const arcadeGames = {
+  snowbros: {
+    ...snowbros, subtitle: 'SNOW BROS.', platform: 'TOAPLAN', board: '街机', year: 1990,
+    actions: attackAndJump,
+  },
   kof97: {
     ...kof97, subtitle: "THE KING OF FIGHTERS '97", platform: 'NEO GEO', board: 'MVS', year: 1997,
     actions: [
@@ -74,7 +78,18 @@ export type ArcadeGameId = keyof typeof arcadeGames;
 export const cabinetHasSaves = (id: ArcadeGameId) => id === 'chrono-trigger' || id === 'final-fantasy-6';
 export const cabinetCoreName = (id: ArcadeGameId) => arcadeGames[id].board === 'SFC' ? 'snes9x' : 'fbneo';
 export const cabinetCommands = (id: ArcadeGameId) => cabinetCoreName(id) === 'fbneo' ? arcadeCommands : consoleCommands;
-export const arcadeKeys = (id: ArcadeGameId) => [...directions, ...arcadeGames[id].actions, ...cabinetCommands(id)];
+// Keep each player's RetroPad IDs (0–15) in a separate range for key remapping.
+export const padStride = 16;
+const secondKeys: Record<number, string> = {
+  4: 'KeyW', 5: 'KeyS', 6: 'KeyA', 7: 'KeyD', 0: 'KeyG', 8: 'KeyF', 2: 'KeyQ', 3: 'KeyE',
+};
+export function arcadeKeys(id: ArcadeGameId) {
+  const first = [...directions, ...arcadeGames[id].actions, ...cabinetCommands(id)];
+  if (id !== 'snowbros') return first;
+  return [...first, ...first.map(key => ({
+    id: key.id + padStride, label: '2P ' + key.label, code: secondKeys[key.id],
+  }))];
+}
 export const cabinetCore = (id: ArcadeGameId) => cabinetCoreName(id) + '-legacy-wasm.data';
 
 export const videoModes = ['pixel', 'smooth', 'crt'] as const;

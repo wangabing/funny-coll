@@ -1,13 +1,13 @@
 ---
 import Site from '../layouts/Site.astro';
 import Icon from './Icon.astro';
-import type { nesGames } from '../data/games';
+import type { NesGame } from '../data/games';
 import { keyLabel, keyShortcut, padButtons, players } from '../nes/bindings';
 import '../styles/nes.css';
 
 interface Props {
-  game: typeof nesGames[keyof typeof nesGames];
-  cartridge: string;
+  game: NesGame;
+  cartridge?: string;
 }
 const { game, cartridge } = Astro.props;
 const base = import.meta.env.BASE_URL;
@@ -15,7 +15,7 @@ const button = (id: number) => padButtons.find(({ button }) => button === id)!;
 ---
 <Site title={game.title + ' | 有趣网站合集'}>
   <main class="nes-page">
-    <section class="nes-console" aria-labelledby="nes-title" data-nes data-game={game.slug} data-phase="loading" data-startup-cart={base + cartridge}>
+    <section class="nes-console" aria-labelledby="nes-title" data-nes data-game={game.slug} data-phase="loading" data-startup-cart={cartridge ? base + cartridge : undefined}>
       <header class="nes-header">
         <a class="nes-tool" href={base} title="返回合集" aria-label="返回合集"><Icon name="back" /></a>
         <div class="nes-title"><h1 id="nes-title">{game.title}</h1></div>
@@ -24,7 +24,7 @@ const button = (id: number) => padButtons.find(({ button }) => button === id)!;
         <div class="nes-screen">
           <canvas width="256" height="240" aria-label="红白机游戏画面" role="img" tabindex="-1"></canvas>
           <div class="nes-notice" data-notice-panel>
-            <p data-notice>正在读取卡带</p>
+            <p data-notice>{cartridge ? '正在读取卡带' : '请选择本机的 .nes 卡带'}</p>
             <button type="button" data-retry hidden>重试加载</button>
             <button type="button" data-open-primary hidden>选择 .nes 卡带</button>
           </div>

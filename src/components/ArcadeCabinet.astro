@@ -82,7 +82,7 @@ const consoleGame = cabinetCoreName(id) !== 'fbneo';
       </dialog>
     </div>
     <details class="arcade-guide" hidden data-arcade-guide>
-      {consoleGame || id === 'mslug' ? <><summary>开局提示</summary><p><slot /></p></> : <>
+      {consoleGame || id === 'mslug' || id === 'snowbros' ? <><summary>开局提示</summary><p><slot /></p></> : <>
         <summary>先投币，再开始。用方向选人，按{game.actions[0].label}确认。</summary>
         <p>键盘投币 <kbd data-guide-key="2"></kbd>，开始 <kbd data-guide-key="3"></kbd>，选人用方向键（<kbd data-guide-key="6"></kbd> / <kbd data-guide-key="7"></kbd>），确认 <kbd data-guide-key="0"></kbd>。</p>
       </>}
@@ -95,6 +95,7 @@ const consoleGame = cabinetCoreName(id) !== 'fbneo';
       <p aria-live="polite" data-save-status></p>
     </details>}
     {external && <GameArchiveDownload archive={external} />}
+    {id === 'snowbros' && !directory && <p class="arcade-guide" data-local-note>请选本机的初代街机压缩包，保留 ZIP 格式。文件只在浏览器中读取。</p>}
     <form class="arcade-launch" hidden={Boolean(directory) && !external} data-arcade-form>
       <label><span>{external ? '选择本地资源' : <>游戏 <code>{archives.game.name}</code></>}</span><input name="game" type="file" accept=".zip" required /></label>
       {archives.bios && !external && <label><span>BIOS <code>{archives.bios.name}</code></span><input name="bios" type="file" accept=".zip" required /></label>}

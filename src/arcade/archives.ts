@@ -45,6 +45,13 @@ export type ArcadeArchive = {
 };
 
 export const arcadeArchives: Record<ArcadeGameId, { game: ArcadeArchive; bios?: ArcadeArchive }> = {
+  snowbros: {
+    game: {
+      name: 'snowbros.zip', label: '游戏', maxMB: 4,
+      members: { 'sn6.bin': 0x20000, 'sn5.bin': 0x20000, 'sbros-1.41': 0x80000, 'sbros-4.29': 0x8000 },
+      missing: '初代街机版所需文件',
+    },
+  },
   kof97: {
     game: { name: 'kof97.zip', label: '游戏', maxMB: 64, members: program, missing: '原版 MVS（NGM-2320）所需的游戏文件' },
     bios: neoGeoArchive,
