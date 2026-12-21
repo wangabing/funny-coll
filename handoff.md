@@ -2,10 +2,15 @@
 
 ## 2026-12-21 第一批经典游戏接入和上线
 
+- 用户补充要求将资源分工写入规范，授权由用户处理，接入方主动查找仓库已有资料、网络和 GitHub 的可靠来源并负责落地。正核对资源指南、历史目录和公开发布记录，同步复测发布阻塞项。
 - 用户要求实现[第一批](docs/classic-game-queue.md)《松鼠大战》《雪人兄弟》《炸弹人 II》并上线试玩。当前先检查游戏文件、两类播放器、线上版本和发布流程。项目现有资源目录尚未找到三款对应文件。
 - 远端 main 和当前仓库均未发现对应游戏文件，正式站有 23 款。已向用户请求两份 FC 卡带和街机归档。先实现三个独立的本机文件试玩页，保留原合集，按 [FBNeo 驱动](https://github.com/finalburnneo/FBNeo/blob/master/src/burn/drv/pst90s/d_hyperpac.cpp)校验街机文件并接入第二套键位。
 - [松鼠大战](src/pages/chip-dale/index.astro)、[炸弹人 II](src/pages/bomberman-2/index.astro)选择本机卡带，避免空请求。[雪人兄弟](src/pages/snowbros/index.astro)已接入 ZIP 目录检查、独立双人键位与原创雪景封面。首轮 Astro 检查无诊断，接着验证文件导入、双人输入和发布路径。
 - [播放器回归](tests/browser/first-batch.spec.ts)在本机通过。17 项单测全过，模拟器相关测试 30 项通过、6 项按环境跳过，两种部署路径各 31 项发布测试通过。使用测试卡、合成 ZIP 与模拟键位接口，未验证原作关卡。[独立文件入口和待验项目](docs/classic-game-queue.md#第一批的文件试玩页)已整理，下一步推送并验证线上入口。
+- 已将[播放器改动 5af7bcc](https://github.com/wangabing/funny-coll/commit/5af7bcc2d394fb8017f8618104760cdceec9a499)推送至 main，[Pages 发布任务](https://github.com/wangabing/funny-coll/actions/runs/50736684059)已启动，待检查正式域名下的桌面与窄屏页面。
+- [部署复测脚本](scripts/verify-first-batch.mjs)已在本地预览通过。Chromium 桌面和 320 px 触屏模拟均完成文件选择、FC 测试卡渲染和暂停、街机缺件拦截、返回 23 款合集与《俄罗斯方块》开局。等待发布后在正式站复测。
+- 首次发布在 /funny-coll 的[《传奇》桌面回归](tests/browser/mir2.spec.ts)中断。原测试在本地 4 次中有 2 次同样报错，点击被怪物遮挡的装备时又打了一只怪。等待地面露出或绕行仍有失败，最终只在测试中固定西荒原十只怪的初始位置，增加恰好击杀三只的检查，游戏代码未改。完整流程连续 4 次通过，准备重新发布。
+- 已把用户负责授权、接入方主动找资源至上线的分工写入[项目规范](AGENTS.md#游戏资源与上线)与[资源指南](docs/game-resources.md)。已追溯指南旧版索引，查到两款 FC 名称的候选记录。仓库可达历史中只有此前五款 FC 文件，公开发布附件为空。接着核对公开版本目录和发行渠道。
 
 ## 2026-12-21 《神鞭》与 AI 时代的生活
 

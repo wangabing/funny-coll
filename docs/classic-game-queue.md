@@ -27,6 +27,8 @@
 
 [播放器测试](../tests/browser/first-batch.spec.ts)用项目自制测试卡核对 FC 文件导入、错误恢复、渲染和暂停，用合成 ZIP 和模拟输入接口核对街机缺件提示、两人按键分发与释放。可运行 `pnpm exec playwright test tests/browser/first-batch.spec.ts` 复测。这些结果只覆盖播放器。取得游戏文件后仍需实际走完上表中的场景，再更新状态。
 
+用 Node 24 运行 `node scripts/verify-first-batch.mjs` 可在正式域名[复测三个文件入口](../scripts/verify-first-batch.mjs)。桌面与 320 px 触屏模拟分别检查文件选择、FC 测试卡渲染及暂停、街机压缩包缺件提示、返回合集与已有游戏开局。也可在命令末尾加带尾斜杠的本机预览网址。
+
 ## 如何看这张表
 
 - 首批同时考察合作闯关、连锁清场和对战。先试《松鼠大战》，可以沿用[红白机播放器](../src/nes/player.ts)的两套键位。FC 卡带的具体版本与映射兼容性仍需逐款确认。

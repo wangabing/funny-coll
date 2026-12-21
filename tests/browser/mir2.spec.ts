@@ -51,6 +51,10 @@ test.beforeEach(async ({ page }) => {
     const response = await route.fetch();
     const script = await response.text();
     await route.fulfill({ response, body: script + String.raw`
+      if (window.westField) {
+        const randomPosition = freeAround;
+        freeAround = (...args) => window.westField.shift() ?? randomPosition(...args);
+      }
       window.readMir2World = () => {
         const anchor = ({ x, y }, offset = 0) => ({
           x: ((x + .5) * CW - G.camX) * zoom * scale,
@@ -82,6 +86,14 @@ test('Mir2 desktop reaches the tomb, defeats the boss and resumes there', async 
   await page.route('**/games/mir2/rules.mjs', async route => {
     const response = await route.fetch();
     await route.fulfill({ response, body: (await response.text()).replace('random = Math.random', 'random = () => 0.1') });
+  });
+  // worldClick gives monsters priority over loot. Use a repeatable west field
+  // layout so that a fourth monster cannot spawn on the item being clicked.
+  // All ten monsters still move, attack and drop items under the game rules.
+  await page.addInitScript(() => {
+    Object.assign(window, { westField: [
+      [14, 8], [15, 7], [16, 8], [9, 3], [10, 4], [20, 3], [21, 4], [9, 11], [21, 11], [21, 10],
+    ] });
   });
   const game = await openGame(page);
   await game.getByRole('button', { name: '新建角色' }).click();
@@ -116,6 +128,7 @@ test('Mir2 desktop reaches the tomb, defeats the boss and resumes there', async 
   expect(loot).toBeTruthy();
   await mapClick(game, loot!);
   await expect.poll(async () => (await state(game)).drops.length, { timeout: 12000 }).toBeLessThan(3);
+  expect((await state(game)).fieldKills).toBe(3);
   await game.getByRole('button', { name: '背包', exact: true }).click();
   await expect(game.getByRole('dialog')).toContainText(loot!.name!);
   await game.getByRole('button', { name: '装备' + loot!.name }).click();
