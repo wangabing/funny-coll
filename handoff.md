@@ -1,5 +1,12 @@
 # funny-coll 工作交接
 
+## 2026-12-21 发布第一批自动加载功能
+
+- 用户要求上线试玩。当前核对提交 4c48f12、远端 main 与发布资源，再按 Pages 流程发布并从正式域名复测。三款原作仍无入库文件，发布范围为播放器自动加载与回退，不将测试数据发布为游戏。
+- 默认连接恢复后，main 从 dd938bb 快进至 [4c48f12](https://github.com/wangabing/funny-coll/commit/4c48f12a622933f2621da09cc533fb79f6f02bba)，[Pages 工作流](https://github.com/wangabing/funny-coll/actions/runs/50788905818)已启动。发布前桌面、320 px 触屏模拟均通过旧版文件入口测试，待部署后重测。
+- 根路径和 /funny-coll 两条检查、构建产物检查及部署任务均成功。接下来从正式域名运行[浏览器复测](scripts/verify-first-batch.mjs)。
+- 部署后从[小站](https://fun.xiaozhan.info/)在 Chromium 桌面 1366×900 和触屏模拟 320×568 复测通过。[松鼠大战](https://fun.xiaozhan.info/chip-dale/)与[炸弹人 II](https://fun.xiaozhan.info/bomberman-2/)能导入自制测试卡、显示画面和暂停，[雪人兄弟](https://fun.xiaozhan.info/snowbros/)能拦截缺件 ZIP，三页均可返回。首页保留 23 项，《俄罗斯方块》可开局。三款原作文件未随站发布，无法直接开局，原作关卡和双人未验，未做手机真机验证。
+
 ## 2026-12-21 第一批游戏打开页面自动加载
 
 - 用户确认线下合约已处理，希望三款原作随站发布，打开页面直接启动。当前资源目录仍无对应的用户上传文件。先核对已有播放器和构建流程，为用户提供的资源接入按款自动加载和缺件回退，使用自制数据验证。不会从第三方合集复制受保护的文件。
