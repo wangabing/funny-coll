@@ -1,12 +1,10 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { validateRom } from './cartridge';
 
 // Only the explicit public cartridge can enable automatic startup.
-export function bundledCartridge(slug: string) {
-  const cartridge = `games/${slug}/${slug}.nes`;
+export function bundledCartridge(cartridge: string) {
   const filename = resolve('public', cartridge);
-  if (!existsSync(filename)) return;
   try {
     validateRom(readFileSync(filename));
   } catch (cause) {

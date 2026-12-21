@@ -25,6 +25,12 @@ const shaders: Record<VideoMode, string> = { pixel: 'disabled', smooth: '2xScale
 
 export function mountArcadePlayer(host: HTMLElement) {
   const base = host.dataset.engine!;
+  // The bundled core requests a screen wake lock without handling denial.
+  // The iframe can keep playing when battery saver or browser policy refuses it.
+  window.addEventListener('unhandledrejection', event => {
+    const error = event.reason;
+    if (error?.name === 'NotAllowedError' && /wake lock/i.test(error.message)) event.preventDefault();
+  });
   let loading = false;
   type GameFiles = { gameUrl: File; biosUrl?: File };
   let provideGameFiles!: (files: GameFiles) => void;

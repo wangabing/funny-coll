@@ -155,6 +155,7 @@ test-results/
 
 # Private research and local cartridge files
 /.local-assets/
+/resources/snowbros.zip
 /docs/prompt.md
 *.local.md
 /replica/screens/

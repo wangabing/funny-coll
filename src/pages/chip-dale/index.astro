@@ -2,9 +2,10 @@
 import NesConsole from '../../components/NesConsole.astro';
 import { chipDale } from '../../data/games';
 import { bundledCartridge } from '../../nes/asset-config';
-const cartridge = bundledCartridge(chipDale.slug);
+const cartridge = bundledCartridge(chipDale.cartridge);
 ---
 <NesConsole game={chipDale} cartridge={cartridge}>
-  {!cartridge && '选择《松鼠大战》初代的 NTSC 卡带。'}标题页用 SELECT 选人数，START 确认。靠近木箱按 B 搬起，再按 B 投出，A 跳跃。
-  默认一号用方向键、X 和 Z，二号用 WASD、G 和 F。可在「按键设置」里调整。
+  标题画面单人按 START（回车），再按 START 确认角色。双人先按 SELECT（右 Shift）切换到 2 PLAYERS，再按 START。对话出现后按 START 跳过。
+  向右走到木箱旁，按 B 举起，再按 B 扔向机器狗，按 A 跳跃。两人靠得太近时也能举起同伴。
+  一号用方向键、X 举箱、Z 跳，二号用 WASD、G 举箱、F 跳。
 </NesConsole>

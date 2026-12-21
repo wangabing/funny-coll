@@ -1,6 +1,6 @@
 # 小站经典游戏候选表
 
-2026-12-21。保留[贪吃蛇、扫雷和五子棋](pocket-classics.md)，近期优先挑有多关推进、同屏配合或反复挑战价值的作品。以下为建议验证顺序，每次先试一款。十款均未完成本站实机验证。
+2026-12-21。保留[贪吃蛇、扫雷和五子棋](pocket-classics.md)，近期优先挑有多关推进、同屏配合或反复挑战价值的作品。以下为建议验证顺序，每次先试一款。第一批已入库，后续七款仍待验证。
 
 | 顺序 | 批次 | 游戏 | 平台 | 值得重玩的地方 | 预计接入难度 | 首次试玩要走到哪里 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -17,25 +17,25 @@
 
 ## 第一批的文件试玩页
 
-构建时按款匹配正式资源。两款 FC 使用各自目录内与目录同名的卡带，构建时校验格式。街机沿用发布目录与 ZIP 预检。已入库的游戏在打开页面时直接加载，下载失败保留重试和本机导入。未入库的游戏只显示文件入口，避免无效请求。[浏览器测试](../tests/browser/first-batch.spec.ts)和[复测脚本](../scripts/verify-first-batch.mjs)按入库状态检查实际下载内容与启动结果。
+2026-12-21。三款均使用用户提供的授权文件，从[首页](../src/data/games.ts)打开便自动加载。首页共 26 款，封面从这三个版本的原作标题画面截取，按 16:9 排版，保留像素和配色。下载失败时仍能重试或从本机导入。
 
-用户自备文件时可以通过下列独立入口在浏览器中读取，文件不会上传。三个游戏的原作文件均未随站点发布，暂不列入首页即点即玩清单。
-
-| 入口 | 文件 | 还需验证 |
+| 入口 | 版本 | 实测进度 |
 | --- | --- | --- |
-| [松鼠大战](https://fun.xiaozhan.info/chip-dale/) | 初代 NTSC 的 .nes 卡带 | 搬箱、投掷与双人换区 |
-| [雪人兄弟](https://fun.xiaozhan.info/snowbros/) | FBNeo 街机初代 snowbros.zip | 双人投币、滚雪球与过层 |
-| [炸弹人 II](https://fun.xiaozhan.info/bomberman-2/) | 第二代 NTSC 的 .nes 卡带 | 首关出口、双人结算和重开 |
+| [松鼠大战](https://fun.xiaozhan.info/chip-dale/) | 初代美版 FC | 单人选角、进入第一关，双人移动、跳跃和搬举 |
+| [雪人兄弟](https://fun.xiaozhan.info/snowbros/) | 初代 FBNeo 街机 | 两人投币开局、推雪球、清场进入 FLOOR 2 |
+| [炸弹人 II](https://fun.xiaozhan.info/bomberman-2/) | 美版 FC | 普通模式进入 AREA 1-1 和放弹，VS 模式进入双人场地并完成首轮 |
 
-[播放器测试](../tests/browser/first-batch.spec.ts)用项目自制测试卡核对 FC 文件导入、错误恢复、渲染和暂停，用合成 ZIP 和模拟输入接口核对街机缺件提示、两人按键分发与释放。可运行 `pnpm exec playwright test tests/browser/first-batch.spec.ts` 复测。这些结果只覆盖播放器。取得游戏文件后仍需实际走完上表中的场景，再更新状态。
-
-用 Node 24 运行 `node scripts/verify-first-batch.mjs` 可在正式域名[复测三个文件入口](../scripts/verify-first-batch.mjs)。桌面与 320 px 触屏模拟分别检查文件选择、FC 测试卡渲染及暂停、街机压缩包缺件提示、返回合集与已有游戏开局。也可在命令末尾加带尾斜杠的本机预览网址。
-
-2026-12-21 [发布成功](https://github.com/wangabing/funny-coll/actions/runs/50738540217)。正式域名的两种视口均通过上述检查，首页保持 23 项。未做手机真机及三款原作的关卡验证。
+[浏览器回归](../tests/browser/first-batch.spec.ts)检查入库字节、真实启动、渲染和下载损坏时的恢复。模拟内核仅用于核对按键分发。Node 24 下运行 `node scripts/verify-first-batch.mjs` [复测正式站](../scripts/verify-first-batch.mjs)，也可传入带尾斜杠的预览地址。桌面与窄屏触控分别从首页进入，逐字节核对封面和游戏，检查 FC 首关特征、暂停和返回。设置 `PLAYTEST_DIR` 可在本机保留画面。触屏为浏览器模拟。
 
 ## 第一批的版本核对
 
-查过仓库历史中的资源指南、主分支历史文件、项目发布附件和公开目录。旧指南记录的 FC 目录及其分支指向同一提交。两款 FC 均有日美版目录记录，另有《松鼠大战》续作，需按数据区分。项目已有 5 款 FC 卡带，公开发布附件为空。按下表检查工作区中的 17 个 ZIP 和 74 个大小相符的候选项，未命中。第三方目录只核对元数据，未复制原作。
+三份发布文件与用户放入 resources 的文件逐字节一致。以下是完整文件 SHA-256。
+
+| 发布路径 | 字节数 | SHA-256 |
+| --- | ---: | --- |
+| `public/games/chip-dale/chip-dale.nes` | 262160 | `b44ad2bd58d681e13eaa3b1bb6aa411be7cdf6bd79ab774492264c1a3c3e25a3` |
+| `release-assets/snowbros/snowbros.zip` | 289681 | `ea79d22fdbdd4690828f3532f78ef73fb6b6f00e1f7f1af3d82f1604e6392396` |
+| `public/games/bomberman-2/bomberman-2.nes` | 131088 | `8744b50f4e00f2b0f6333669ef4b1945f851fc70f697446d14b0c96cac90f462` |
 
 FC 参考 [Libretro 收录的 No-Intro NES 清单](https://github.com/libretro/libretro-database/blob/2e90a30e1d9c97d254d4a8cf1a73c0c92a33c6d8/metadat/no-intro/Nintendo%20-%20Nintendo%20Entertainment%20System.dat)的无头数据。对 iNES 文件跳过 16 字节文件头及标记存在时的 512 字节训练数据，再按下表比对。正式入库另记完整文件的 SHA-256。
 
@@ -53,10 +53,6 @@ FC 参考 [Libretro 收录的 No-Intro NES 清单](https://github.com/libretro/l
 | sbros-1.41 | 524288 | `16F06B3A` |
 | sbros-4.29 | 32768 | `E6EAB4E4` |
 
-发行目录另见 [Capcom 迪士尼合集](https://store.steampowered.com/app/525040/)、[KONAMI 炸弹人合集](https://www.konami.com/games/bomberman/collection/us/en/)和 [Snow Bros Classic Collection](https://store.steampowered.com/app/3233400/)。商品条目仅作选版线索。《雪人兄弟》仅核对到商店搜索结果，详情页请求超时。尚未核实这些渠道提供可独立加载的对应文件。
+## 后续批次
 
-## 如何看这张表
-
-- 首批同时考察合作闯关、连锁清场和对战。先试《松鼠大战》，可以沿用[红白机播放器](../src/nes/player.ts)的两套键位。FC 卡带的具体版本与映射兼容性仍需逐款确认。
-- 街机四作的英文名称均能在本站 [FBNeo 内核](../public/arcade/4.2.3/cores/fbneo-legacy-wasm.data)中检出。名称只能作为初筛线索。[街机输入](../src/arcade/player.ts)已为《雪人兄弟》接入两套键盘操作，实际双人对局需另验。两款 PGM 游戏还要核对版本、配套文件和组合键。
-- 接入难度是基于现有播放器的估计。仓库的[游戏目录](../src/data/games.ts)尚未收录这十款，也未核实匹配的游戏包。下一款先做本机试玩，记录具体版本、走到的关卡和阻塞，再决定是否上线。若双人尚未验证，单列单人结果。
+[游戏目录](../src/data/games.ts)已收录第一批。剩余七款逐个记录原作版本、实际进度与阻塞。PGM 游戏还需核对系统文件、组合键和内核支持情况。双人和单人分别记录结果。

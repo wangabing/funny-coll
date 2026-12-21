@@ -32,20 +32,21 @@ export const dd2 = {
 } as const;
 
 export const chipDale = {
-  slug: 'chip-dale', title: '松鼠大战', cartridgeTitle: '松鼠大战 · FC',
+  slug: 'chip-dale', title: '松鼠大战', category: '双人合作闯关', cover: 'games/chip-dale/cover.webp',
+  cartridge: 'games/chip-dale/chip-dale.nes', cartridgeTitle: '松鼠大战（初代美版）',
 } as const;
 
 export const bomberman2 = {
-  slug: 'bomberman-2', title: '炸弹人 II', cartridgeTitle: '炸弹人 II · FC',
+  slug: 'bomberman-2', title: '炸弹人 II', category: '迷宫闯关与对战', cover: 'games/bomberman-2/cover.webp',
+  cartridge: 'games/bomberman-2/bomberman-2.nes', cartridgeTitle: '炸弹人 II（美版）',
 } as const;
 
 export const snowbros = {
-  slug: 'snowbros', title: '雪人兄弟', category: '街机动作', cover: 'games/snowbros/cover.svg',
+  slug: 'snowbros', title: '雪人兄弟', category: '双人街机动作', cover: 'games/snowbros/cover.webp',
 } as const;
 
-export const nesGames = { contra, mario, tank, island, dd2 } as const;
-export type NesGame = typeof nesGames[keyof typeof nesGames] | typeof chipDale | typeof bomberman2;
-export const fileGames = [chipDale, bomberman2, snowbros] as const;
+export const nesGames = { contra, mario, tank, island, dd2, chipDale, bomberman2 } as const;
+export type NesGame = typeof nesGames[keyof typeof nesGames];
 
 export const dkc = {
   slug: 'dkc', title: '超级大金刚', category: '超任平台跳跃', cover: 'games/dkc/cover.webp',
@@ -109,6 +110,9 @@ export const gomoku = { slug: 'gomoku', title: '五子棋', category: '人机与
 
 export const games = [
   { slug: 'tetris', title: '俄罗斯方块', category: '经典小游戏', cover: 'tetris-cover.svg' },
+  chipDale,
+  snowbros,
+  bomberman2,
   contra,
   mario,
   kof97,
