@@ -29,6 +29,30 @@
 
 用 Node 24 运行 `node scripts/verify-first-batch.mjs` 可在正式域名[复测三个文件入口](../scripts/verify-first-batch.mjs)。桌面与 320 px 触屏模拟分别检查文件选择、FC 测试卡渲染及暂停、街机压缩包缺件提示、返回合集与已有游戏开局。也可在命令末尾加带尾斜杠的本机预览网址。
 
+2026-12-21 [发布成功](https://github.com/wangabing/funny-coll/actions/runs/50738540217)。正式域名的两种视口均通过上述检查，首页保持 23 项。未做手机真机及三款原作的关卡验证。
+
+## 第一批的版本核对
+
+查过仓库历史中的资源指南、主分支历史文件、项目发布附件和公开目录。旧指南记录的 FC 目录及其分支指向同一提交。两款 FC 均有日美版目录记录，另有《松鼠大战》续作，需按数据区分。项目已有 5 款 FC 卡带，公开发布附件为空。按下表检查工作区中的 17 个 ZIP 和 74 个大小相符的候选项，未命中。第三方目录只核对元数据，未复制原作。
+
+FC 参考 [Libretro 收录的 No-Intro NES 清单](https://github.com/libretro/libretro-database/blob/2e90a30e1d9c97d254d4a8cf1a73c0c92a33c6d8/metadat/no-intro/Nintendo%20-%20Nintendo%20Entertainment%20System.dat)的无头数据。对 iNES 文件跳过 16 字节文件头及标记存在时的 512 字节训练数据，再按下表比对。正式入库另记完整文件的 SHA-256。
+
+| 原版 | 数据字节数 | 美版 SHA-1 | 日版 SHA-1 |
+| --- | ---: | --- | --- |
+| 松鼠大战初代 | 262144 | `BD21B1C548F183A136B1357A283E46F73702D08D` | `F42C43693C6819160E20DD06776AC75BE3544DAB` |
+| 炸弹人 II | 131072 | `2E401097B7B6F5DE5B0F88E6A97C5675BD916801` | `CD665ACEA15A4542A9E4CF16A7CA2CE53C88726D` |
+
+《雪人兄弟》按 [FBNeo 街机初代驱动](https://github.com/finalburnneo/FBNeo/blob/77a1f547dfbecd9ab2d3fdf2c53304ff20171a7c/src/burn/drv/pst90s/d_hyperpac.cpp)中 `SnowbrosRomDesc` 核对。下列 CRC32 用于版本检查，网页选包时的[预检](../src/arcade/archives.ts)只检查文件名、成员和大小。
+
+| ZIP 成员 | 字节数 | CRC32 |
+| --- | ---: | --- |
+| sn6.bin | 131072 | `4899DDCF` |
+| sn5.bin | 131072 | `AD310D3F` |
+| sbros-1.41 | 524288 | `16F06B3A` |
+| sbros-4.29 | 32768 | `E6EAB4E4` |
+
+发行目录另见 [Capcom 迪士尼合集](https://store.steampowered.com/app/525040/)、[KONAMI 炸弹人合集](https://www.konami.com/games/bomberman/collection/us/en/)和 [Snow Bros Classic Collection](https://store.steampowered.com/app/3233400/)。商品条目仅作选版线索。《雪人兄弟》仅核对到商店搜索结果，详情页请求超时。尚未核实这些渠道提供可独立加载的对应文件。
+
 ## 如何看这张表
 
 - 首批同时考察合作闯关、连锁清场和对战。先试《松鼠大战》，可以沿用[红白机播放器](../src/nes/player.ts)的两套键位。FC 卡带的具体版本与映射兼容性仍需逐款确认。
