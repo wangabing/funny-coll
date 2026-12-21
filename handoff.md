@@ -12,6 +12,8 @@
 - 补测 JSNES 双人输入，《炸弹人 II》VS MODE 实走五胜，出现 WINNER PLAYER 2，选择 CONTINUE 后 READY 计分归零。《松鼠大战》已两人前进到机器狗与花盆一段。单人炸弹人首关出口与松鼠双人换区尚未验证。
 - 首轮线上检查拦截首页排序，390×844 首屏只显示约两成《拳皇97》。把它调到三款新游戏之后，扩展[首屏检查](tests/browser/acceptance.spec.ts)同时要求五个入口完整可见，待本机复测再发布。
 - 两种发布路径的首屏检查均已通过，原有的《拳皇97》入口与三款新作均完整显示，首页不会预载游戏包。再次推送并验证部署。
+- 首页顺序修正已随 [2c66769](https://github.com/wangabing/funny-coll/commit/2c66769115ac8e93949ef45389f9be35cec46ed6) 推送，[GitHub Actions](https://github.com/wangabing/funny-coll/actions/runs/50801058431) 两条路径的检查均成功。待正式部署完成后核对源文件与线上内容。
+- [正式部署成功](https://github.com/wangabing/funny-coll/actions/runs/50801058431)。从[首页](https://fun.xiaozhan.info/)进入[松鼠大战](https://fun.xiaozhan.info/chip-dale/)、[雪人兄弟](https://fun.xiaozhan.info/snowbros/)、[炸弹人 II](https://fun.xiaozhan.info/bomberman-2/)，桌面 1366×900、320×568 触屏模拟共六次自动启动、实机首关截图、按键、暂停及返回均通过。三份线上游戏与三张经典封面逐字节匹配入库版本。首页 26 项。未做手机真机验证。
 
 ## 2026-12-21 查询测试文件与候选地址
 
