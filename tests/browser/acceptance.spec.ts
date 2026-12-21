@@ -147,7 +147,9 @@ test('the mobile catalog exposes a featured game and an arcade in the first view
   await page.goto('./');
   const featured = page.getByRole('link', { name: '俄罗斯方块 轻量推荐' });
   await expect(featured).toBeInViewport({ ratio: 1 });
-  await expect(page.getByRole('link', { name: /拳皇97/ })).toBeInViewport({ ratio: 1 });
+  for (const title of ['松鼠大战', '雪人兄弟', '炸弹人 II', '拳皇97']) {
+    await expect(page.getByRole('link', { name: new RegExp(title) })).toBeInViewport({ ratio: 1 });
+  }
   await page.keyboard.press('Tab');
   await expect(featured).toBeFocused();
   await expect(featured).toHaveCSS('outline-style', 'solid');

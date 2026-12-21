@@ -23,7 +23,7 @@
 | --- | --- | --- |
 | [松鼠大战](https://fun.xiaozhan.info/chip-dale/) | 初代美版 FC | 单人选角、进入第一关，双人移动、跳跃和搬举 |
 | [雪人兄弟](https://fun.xiaozhan.info/snowbros/) | 初代 FBNeo 街机 | 两人投币开局、推雪球、清场进入 FLOOR 2 |
-| [炸弹人 II](https://fun.xiaozhan.info/bomberman-2/) | 美版 FC | 普通模式进入 AREA 1-1 和放弹，VS 模式进入双人场地并完成首轮 |
+| [炸弹人 II](https://fun.xiaozhan.info/bomberman-2/) | 美版 FC | 普通模式进入 AREA 1-1 和放弹，VS 模式达到五胜，显示 WINNER PLAYER 2，选择 CONTINUE 后重开 |
 
 [浏览器回归](../tests/browser/first-batch.spec.ts)检查入库字节、真实启动、渲染和下载损坏时的恢复。模拟内核仅用于核对按键分发。Node 24 下运行 `node scripts/verify-first-batch.mjs` [复测正式站](../scripts/verify-first-batch.mjs)，也可传入带尾斜杠的预览地址。桌面与窄屏触控分别从首页进入，逐字节核对封面和游戏，检查 FC 首关特征、暂停和返回。设置 `PLAYTEST_DIR` 可在本机保留画面。触屏为浏览器模拟。
 
