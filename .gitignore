@@ -165,6 +165,8 @@ test-results/
 !/public/games/tank/battle-city.nes
 !/public/games/island/adventure-island.nes
 !/public/games/dd2/double-dragon-ii.nes
+!/public/games/chip-dale/chip-dale.nes
+!/public/games/bomberman-2/bomberman-2.nes
 
 # Turbo Repo (https://turborepo.dev/)
 .turbo

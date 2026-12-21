@@ -34,6 +34,7 @@ export function arcadeAssetDir(id: ArcadeGameId) {
   const released = resolve('release-assets', id);
   if (arcadeCdnArchive(id) && !import.meta.env.DEV) return publish ?? released;
   if (cabinetCoreName(id) === 'snes9x' || id === 'mslug') return publish ?? released;
+  if (id === 'snowbros' && existsSync(resolve(released, arcadeArchives[id].game.name))) return publish ?? released;
   if (!import.meta.env.DEV) return publish;
 
   const configured = process.env[`${prefix}_LOCAL_ASSET_DIR`] ?? publish;

@@ -1,34 +1,68 @@
+import { existsSync, readFileSync } from 'node:fs';
 import { zipSync } from 'fflate';
 import { expect, test } from './fixtures';
 import { makeDemo } from '../../src/nes/demo';
 
 for (const [slug, title] of [['chip-dale', '松鼠大战'], ['bomberman-2', '炸弹人 II']]) {
-  test('published ' + title + ' 本地文件入口、错误恢复与测试卡运行', async ({ page, baseURL }) => {
+  test('published ' + title + ' 随站加载或本机导入、错误恢复', async ({ page, baseURL }) => {
     await page.setViewportSize({ width: 320, height: 568 });
+    const path = 'games/' + slug + '/' + slug + '.nes';
+    const file = 'public/' + path;
+    const bundled = existsSync(file);
+    const url = new URL(path, baseURL).href;
     const romRequests: string[] = [];
     page.on('request', r => { if (r.url().endsWith('.nes') || r.method() !== 'GET') romRequests.push(r.url()); });
+    const request = bundled && page.waitForResponse(url);
     await page.goto('./' + slug + '/');
     await expect(page.getByRole('heading', { name: title })).toBeVisible();
-    await expect(page.getByRole('status')).toHaveText('等待卡带');
-    await expect(page.locator('[data-open-primary]')).toBeInViewport();
-    const picker = page.locator('[data-file]');
-    await picker.setInputFiles({ name: 'empty.nes', mimeType: 'application/octet-stream', buffer: Buffer.from([1, 2]) });
-    await expect(page.locator('[data-notice]')).toContainText('iNES');
-    await picker.setInputFiles({ name: 'demo.nes', mimeType: 'application/octet-stream', buffer: Buffer.from(makeDemo()) });
+    if (request) {
+      expect((await (await request).body()).equals(readFileSync(file))).toBe(true);
+      await expect(page.locator('[data-notice-panel]')).toBeHidden();
+    } else {
+      await expect(page.getByRole('status')).toHaveText('等待卡带');
+      await expect(page.locator('[data-open-primary]')).toBeInViewport();
+      const picker = page.locator('[data-file]');
+      await picker.setInputFiles({ name: 'empty.nes', mimeType: 'application/octet-stream', buffer: Buffer.from([1, 2]) });
+      await expect(page.locator('[data-notice]')).toContainText('iNES');
+      await picker.setInputFiles({ name: 'demo.nes', mimeType: 'application/octet-stream', buffer: Buffer.from(makeDemo()) });
+    }
     await expect(page.getByRole('status')).toHaveText('运行中');
     await expect.poll(() => page.locator('canvas').evaluate(canvas =>
       new Set(new Uint32Array(canvas.getContext('2d')!.getImageData(0, 0, 256, 240).data.buffer)).size,
     )).toBeGreaterThan(5);
     await page.getByRole('button', { name: '暂停' }).click();
     await expect(page.getByRole('status')).toHaveText('已暂停');
-    expect(romRequests).toEqual([]);
+    expect(romRequests).toEqual(bundled ? [url] : []);
+    if (bundled) {
+      await page.route(url, route => route.fulfill({ body: Buffer.from([1]) }), { times: 1 });
+      await page.reload();
+      await expect(page.locator('[data-open-primary]')).toBeVisible();
+      await page.locator('[data-retry]').click();
+      await expect(page.getByRole('status')).toHaveText('运行中');
+    }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
     await page.getByRole('link', { name: '返回合集' }).click();
     await expect(page).toHaveURL(baseURL!);
   });
 }
 
+const snowArchive = 'release-assets/snowbros/snowbros.zip';
+if (existsSync(snowArchive)) {
+  test('published 雪人兄弟随站 ZIP 自动下载和内核启动', async ({ page }) => {
+    const download = page.waitForResponse(r => new URL(r.url()).pathname.endsWith('/games/snowbros/snowbros.zip'));
+    await page.goto('./snowbros/');
+    expect((await (await download).body()).equals(readFileSync(snowArchive))).toBe(true);
+    await expect(page.locator('[data-arcade-form]')).toBeHidden();
+    await expect(page.getByRole('status')).toHaveText('运行中', { timeout: 20000 });
+    await expect(page.frameLocator('iframe').locator('canvas').first()).toBeVisible();
+  });
+}
+
 test('published 雪人兄弟本机 ZIP 缺件提示和双人按键分发', async ({ page }) => {
+  if (existsSync(snowArchive)) {
+    // Exercise the local recovery path after a corrupt download.
+    await page.route('**/games/snowbros/snowbros.zip*', route => route.fulfill({ body: Buffer.from([1]) }));
+  }
   await page.goto('./snowbros/');
   const game = page.locator('input[name=game]');
   const submit = page.locator('[data-arcade-start]');

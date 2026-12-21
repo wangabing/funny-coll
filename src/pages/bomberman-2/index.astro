@@ -1,9 +1,11 @@
 ---
 import NesConsole from '../../components/NesConsole.astro';
 import { bomberman2 } from '../../data/games';
+import { bundledCartridge } from '../../nes/asset-config';
+const cartridge = bundledCartridge(bomberman2.slug);
 ---
-<NesConsole game={bomberman2}>
-  选择《炸弹人 II》的 NTSC 卡带。单人选 NORMAL，双人同屏选 VS，按 START 确认。
+<NesConsole game={bomberman2} cartridge={cartridge}>
+  {!cartridge && '选择《炸弹人 II》的 NTSC 卡带。'}单人选 NORMAL，双人同屏选 VS，按 START 确认。
   按 A 放弹，离开爆炸的直线范围，躲到墙后。单人模式炸开砖墙找出口，清除敌人再进门。
   默认一号用方向键和 Z，二号用 WASD 和 F。
 </NesConsole>
