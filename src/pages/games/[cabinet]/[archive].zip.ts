@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import type { GetStaticPaths, APIRoute } from 'astro';
 import { arcadeArchives, checkArcadeArchive, type ArcadeArchive } from '../../../arcade/archives';
 import { arcadeAssetDir, arcadeCdnArchive } from '../../../arcade/asset-config';
+import { arcadeArchiveBytes } from '../../../arcade/asset-bytes';
 import type { ArcadeGameId } from '../../../arcade/cabinet';
 
 export const getStaticPaths = (() => Object.entries(arcadeArchives).flatMap(([cabinet, { game, bios, sharedBios }]) => {
@@ -17,10 +18,13 @@ export const getStaticPaths = (() => Object.entries(arcadeArchives).flatMap(([ca
 })) satisfies GetStaticPaths;
 
 export const GET: APIRoute<{ directory: string; spec: ArcadeArchive }> = async ({ props: { directory, spec } }) => {
-  const bytes = await readFile(resolve(directory, spec.name)).catch(() => {
+  const cabinet = Object.entries(arcadeArchives).find(([, archives]) => archives.game === spec)?.[0] as ArcadeGameId | undefined;
+  const bytes = cabinet ? arcadeArchiveBytes(cabinet, directory) : await readFile(resolve(directory, spec.name)).catch(() => {
     throw new Error(`Arcade asset directory is missing ${spec.name}.`);
   });
-  const file = new File([bytes], spec.name, { type: 'application/zip' });
+  const body = new ArrayBuffer(bytes.byteLength);
+  new Uint8Array(body).set(bytes);
+  const file = new File([body], spec.name, { type: 'application/zip' });
   await checkArcadeArchive(file, spec);
   return new Response(file, { headers: { 'Content-Type': file.type } });
 };

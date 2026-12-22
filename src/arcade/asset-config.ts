@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { cabinetCore, cabinetCoreName, arcadeEngine, arcadeGames, type ArcadeGameId } from './cabinet';
 import { arcadeArchives } from './archives';
 import { cdnArchive } from '../game/cdn-config';
+import { arcadeArchiveBytes } from './asset-bytes';
 
 export const arcadeAssets = (id: ArcadeGameId) => `games/${id}/`;
 
@@ -23,9 +24,10 @@ export function arcadeVersions(id: ArcadeGameId, directory: string) {
   const files: [string, string][] = names.map(name => [name, resolve(directory, name)]);
   const core = cabinetCore(id);
   files.push([core, resolve('public', arcadeEngine, 'cores', core)]);
-  return Object.fromEntries(files.filter(([, path]) => existsSync(path)).map(([name, path]) => [
-    name, createHash('sha256').update(readFileSync(path)).digest('hex'),
+  const versions = Object.fromEntries(files.filter(([, path]) => existsSync(path)).map(([name, path]) => [
+    name, createHash('sha256').update(name === game.name ? arcadeArchiveBytes(id, directory) : readFileSync(path)).digest('hex'),
   ]));
+  return versions;
 }
 
 export function arcadeAssetDir(id: ArcadeGameId) {
@@ -33,7 +35,8 @@ export function arcadeAssetDir(id: ArcadeGameId) {
   const publish = process.env[`${prefix}_PUBLISH_ASSET_DIR`];
   const released = resolve('release-assets', id);
   if (id === 'ssriders' || id === 'twinspri') {
-    return publish ?? (existsSync(resolve(released, arcadeArchives[id].game.name)) ? released : undefined);
+    const directories = [publish && resolve(publish), released, resolve('resources')].filter((path): path is string => Boolean(path));
+    return directories.find(directory => existsSync(resolve(directory, arcadeArchives[id].game.name)));
   }
   if (arcadeCdnArchive(id) && !import.meta.env.DEV) return publish ?? released;
   if (cabinetCoreName(id) === 'snes9x' || id === 'mslug' || id === 'snowbros') return publish ?? released;

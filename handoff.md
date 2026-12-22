@@ -1,9 +1,30 @@
 # funny-coll 工作交接
 
+## 2026-12-22 三款原作入库自动加载与可玩性验收
+
+- 用户将三款资源放入 `resources/`，要求打开自动加载并测试可玩性与体验。已按[小游戏体验规范](.codex/skills/funny-coll-game-ux/SKILL.md)接入资源发现、版本校验、开局操作和复测脚本。
+- `resources/21950_gun-smoke-usa.zip` 解出 Gun.Smoke 美版 `131088` 字节 `.nes`，校验通过。自动入口为 `/games/gunsmoke/gunsmoke.nes`，发布副本为 `public/games/gunsmoke/gunsmoke.nes`。
+- `resources/twinspri.zip` 的 9 个 MVS 成员校验通过，发布副本为 `release-assets/twinspri/twinspri.zip`。继续复用已入库的 `release-assets/mslug/neogeo.zip` BIOS。
+- 发现 `resources/ssridersebd.zip` 只有两个 EBD 程序文件和 `.nv`，单独不能启动。已取得并核对 FBNeo 父集 `ssriders.zip`，实现启动时合并父集共用文件。发布副本为包含 10 个必需成员的 `release-assets/ssriders/ssridersebd.zip`。
+- 新增 `src/arcade/asset-bytes.ts` 处理 EBD 父集合并与稳定摘要，`src/nes/gun-smoke-asset.ts` 和 `src/pages/games/gunsmoke/gunsmoke.nes.ts` 处理 resources ZIP 解包及自动入口。`resources/` 仍作为本机输入，正式构建优先使用发布目录。
+- 新增[原作复测脚本](scripts/verify-shooters.mjs)，桌面 1366×900 和触屏模拟 320×568 均通过三款的自动加载、投币或 START、移动、射击、暂停、恢复和返回。
+- `pnpm check` 通过，Node 23 下用 `node --experimental-strip-types --test tests/*.test.ts` 验证单测 20/20。直接运行 `pnpm test` 因当前 Node 23 不识别 `.ts` 扩展而失败，项目要求 Node 24。
+- 根路径和正确构建后的 `/funny-coll` Chromium 全站回归各 74 项通过、40 项条件跳过。三款射击浏览器回归 6/6 通过，根路径生产构建 40 页成功。
+- 尚未部署正式站。完整原作首关、双人一局、手机真机和正式域名复测仍待补验。工作区原始 `resources/` 文件保持本机状态，发布副本已加入工作区但尚未提交。
+
+## 2026-12-22 直接下载链接回复
+
+- 用户明确要求直接可下载的文件链接。本轮将已核对为 HTTP 200 的三条 ZIP 直链直接发出。
+- 《日落骑士》EBD 街机 ZIP：https://filesus3.retrogames.cc/rom/19/new/ssridersebd.zip，201076 字节。
+- 《荒野大镖客》Gun.Smoke 美版 ZIP：https://files6.retrogames.cc/MndKa1p4bHI3NVZwbXBScENaVnNaaGxoMjJla2xkWFgwdGh4VzhZL29zT3RNcUttNjJkQWxVQ1ZVd1N2TVg4N1pUYS9RcTQ9/21950_gun-smoke-usa.zip，72180 字节，下载后需解压出 `.nes` 文件。
+- 《Twinkle Star Sprites》Neo Geo MVS ZIP：https://filesus3.retrogames.cc/rom/19/new/twinspri.zip，9071838 字节，小站复用已有 `neogeo.zip` BIOS。
+- 本轮未下载二进制、未改代码、未部署。用户放入资源后再核对实际校验值和原作首关。
+
 ## 2026-12-22 三款原作下载地址核查
 
 - 用户要求自行下载三款原作。已核对三款的锁定版本和文件名。Vimm [Gun.Smoke 美版页面](https://vimm.net/vault/392)显示 128 KB、完整文件 CRC32 `FC48FC3C`，页面提示下载暂时离线。Vimm 的 Sunset Riders 结果只有 SNES/Genesis 版本，未命中街机 EBD。Vimm 的 Twinkle Star Sprites 结果是 Dreamcast、Saturn、WiiWare 和 PS2，未命中 Neo Geo MVS。
 - 只读检查发现 Myrient 目录已显示“2026-03-31 关闭”，不能再作为下载地址。未找到可验证的日落骑士 EBD ZIP、Twinkle Star Sprites MVS ZIP 直链。已核对[FBNeo 驱动与成员 CRC](docs/classic-game-queue.md#射击游戏版本依据)，本轮只回复可核对的页面和缺口，不下载文件、不改代码。
+- 后续从 Retrogames 嵌入页解析到三个直接文件 URL，并用 HEAD 核对均返回 200。日落骑士 EBD ZIP 为 201076 字节，Twinkle Star Sprites ZIP 为 9071838 字节，Gun.Smoke 美版 ZIP 为 72180 字节。链接和压缩大小已发给用户。Gun.Smoke 需要解压出 `.nes` 文件，Twinkle Star Sprites 沿用小站现有 Neo Geo BIOS。未下载二进制。
 
 ## 2026-12-22 三款射击游戏接入
 

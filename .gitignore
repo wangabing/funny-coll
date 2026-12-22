@@ -157,7 +157,9 @@ test-results/
 /.local-assets/
 /resources/snowbros.zip
 /resources/ssridersebd.zip
+/resources/ssriders.zip
 /resources/twinspri.zip
+/resources/21950_gun-smoke-usa.zip
 /docs/prompt.md
 *.local.md
 /replica/screens/

@@ -1,13 +1,11 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { validateRom } from './cartridge';
-import { validateGunSmoke } from './gunsmoke';
 import { gunsmoke } from '../data/games';
+import { readGunSmokeCartridge } from './gun-smoke-asset';
 
 export function gunSmokeCartridge() {
-  const filename = resolve('public', gunsmoke.cartridge);
-  if (!existsSync(filename)) return;
-  validateGunSmoke(readFileSync(filename));
+  if (!readGunSmokeCartridge()) return;
   return gunsmoke.cartridge;
 }
 
