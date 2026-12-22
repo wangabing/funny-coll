@@ -1,5 +1,10 @@
 # funny-coll 工作交接
 
+## 2026-12-22 三款原作下载地址核查
+
+- 用户要求自行下载三款原作。已核对三款的锁定版本和文件名。Vimm [Gun.Smoke 美版页面](https://vimm.net/vault/392)显示 128 KB、完整文件 CRC32 `FC48FC3C`，页面提示下载暂时离线。Vimm 的 Sunset Riders 结果只有 SNES/Genesis 版本，未命中街机 EBD。Vimm 的 Twinkle Star Sprites 结果是 Dreamcast、Saturn、WiiWare 和 PS2，未命中 Neo Geo MVS。
+- 只读检查发现 Myrient 目录已显示“2026-03-31 关闭”，不能再作为下载地址。未找到可验证的日落骑士 EBD ZIP、Twinkle Star Sprites MVS ZIP 直链。已核对[FBNeo 驱动与成员 CRC](docs/classic-game-queue.md#射击游戏版本依据)，本轮只回复可核对的页面和缺口，不下载文件、不改代码。
+
 ## 2026-12-22 三款射击游戏接入
 
 - 用户确认先做[建议的三款](docs/classic-game-queue.md#经典射击与对战)。采用《日落骑士》双人合作街机 EBD、《荒野大镖客》NES 美版及《Twinkle Star Sprites》Neo Geo MVS。先排查现有游戏文件和播放器，再接入版本校验、开局指引与双人操作，按实际可用资源验收。之前的 8181 网络排查被中止，未作改动。
