@@ -1,5 +1,12 @@
 # funny-coll 工作交接
 
+## 2026-12-22 经典射击与对战选型
+
+- 用户想了解适合小站的经典射击、对战游戏，特别提到牛仔。先对照[资源指南](docs/game-resources.md)、[已有候选](docs/classic-game-queue.md)和[首页目录](src/data/games.ts)，再核对版本、玩家模式与接入难点。本轮提供推荐。
+- 已查首页 26 款、入库文件、仓库历史及 GitHub Releases，未找到候选原作。站内 FBNeo 内核含《日落骑士》双人版和《Twinkle Star Sprites》条目，[街机双人键位](src/arcade/cabinet.ts)仅给《雪人兄弟》启用。[红白机](src/nes/bindings.ts)已有双人按键，JSNES 3.1.0 提供光枪接口。接着查上游版本与玩法。
+- [版本对照](https://www.hardcoregaming101.net/sunset-riders/)确认《日落骑士》世嘉 MD 版新增双人对决，街机 EBD 版适合合作。已核对内核条目和上游驱动，MD 美版的大小、CRC 与 No-Intro 一致。三款 NES 的无头摘要与 Nestopia 的板型记录匹配，准备将选型依据补入候选表。
+- [六款推荐与验证目标](docs/classic-game-queue.md#经典射击与对战)已整理，优先建议《日落骑士》《荒野大镖客》和《Twinkle Star Sprites》。对战按本地双人评估。已检查五个卡带目录条目、三个 FBNeo 驱动标识和文档内部链接，差异格式检查通过。此次只做选型，尚未取得游戏文件、试玩或部署。后续优先区分《日落骑士》的 MD 对战与街机合作。
+
 ## 2026-12-22 《信徒》再写
 
 - 用户补充“做自己的信徒，不要活在过去的框框里”。以《信徒》为题另拟本机稿，保留听歌、读《亵渎》的个人记忆，重点写人如何走出旧有的自我认识。先核对能落笔的近况，再校读全文。保留[已发稿](docs/writing/2026-12-22-xintu-yu-xiedu.md)和前次重写稿。

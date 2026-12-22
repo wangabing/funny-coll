@@ -56,3 +56,22 @@ FC 参考 [Libretro 收录的 No-Intro NES 清单](https://github.com/libretro/l
 ## 后续批次
 
 [游戏目录](../src/data/games.ts)已收录第一批。剩余七款逐个记录原作版本、实际进度与阻塞。PGM 游戏还需核对系统文件、组合键和内核支持情况。双人和单人分别记录结果。
+
+## 经典射击与对战
+
+2026-12-22 补充选型。双人按同一台电脑、两组按键评估。建议先试《日落骑士》《荒野大镖客》和《Twinkle Star Sprites》，分别覆盖牛仔题材、单人追赏和双人对战。下表只核对了版本资料与现有播放器能力，尚未取得这些版本的游戏文件或实测对局。
+
+| 游戏与版本 | 玩法 | 预计难度及首次验证目标 |
+| --- | --- | --- |
+| [日落骑士 Sunset Riders](https://www.hardcoregaming101.net/sunset-riders/) · 街机 EBD / 世嘉 MD 美版 | 街机双人合作追捕通缉犯，MD 另有双人对决 | 街机中等，双人投币后合打首领。MD 较高，先验证播放器能否识别机种，再打完一场对决 |
+| [荒野大镖客 Gun.Smoke](https://www.hardcoregaming101.net/gun-smoke/) · NES 美版 | 单人俯视射击，搜通缉令、买马、换枪 | 较低，验证斜射、双键直射，拿到通缉令后打首领 |
+| [Twinkle Star Sprites](https://store.steampowered.com/app/366280/TWINKLE_STAR_SPRITES/) · Neo Geo MVS | 两人各守半屏，连锁消敌给对手送攻击 | 中等，沿用 Neo Geo BIOS 加载流程，双人打完一局并重开 |
+| 西部枪手 Wild Gunman · NES 世界版 Rev 1 | 单人等信号，和电脑比拔枪 | 中等，JSNES 3.1.0 提供光枪接口，小站需接入鼠标和触屏，验证抢先开枪、命中和脱靶 |
+| [金属战士 Metal Warriors](https://www.hardcoregaming101.net/metal-warriors/) · SFC 美版 | 两人分屏驾驶机甲对射，可离机换乘 | 中等偏高，沿用 Snes9x，补全两套互不冲突的按键，换机并决出胜负 |
+| 赤色要塞 Jackal · NES 美版 | 双人开吉普车，救人并突围 | 较低，沿用原第二批计划，双车救人、送到直升机并过首关 |
+
+### 射击游戏版本依据
+
+- 站内 FBNeo 构建可查到以下三个驱动标识。[街机按键配置](../src/arcade/cabinet.ts)目前只为《雪人兄弟》启用第二组按键。[日落骑士街机版](https://github.com/finalburnneo/FBNeo/blob/77a1f547dfbecd9ab2d3fdf2c53304ff20171a7c/src/burn/drv/konami/d_tmnt.cpp#L1634)选 `ssridersebd`，需核对与父集共用的文件。[Twinkle Star Sprites](https://github.com/finalburnneo/FBNeo/blob/77a1f547dfbecd9ab2d3fdf2c53304ff20171a7c/src/burn/drv/neogeo/d_neogeo.cpp#L12346)选 `twinspri`，需另验 `neogeo.zip`。
+- [MD 美版驱动](https://github.com/finalburnneo/FBNeo/blob/77a1f547dfbecd9ab2d3fdf2c53304ff20171a7c/src/burn/drv/megadrive/d_megadrive.cpp#L27915)的 `md_ssridersu` 与 [No-Intro MD 目录](https://github.com/libretro/libretro-database/blob/2e90a30e1d9c97d254d4a8cf1a73c0c92a33c6d8/metadat/no-intro/Sega%20-%20Mega%20Drive%20-%20Genesis.dat)均列 524288 字节、CRC32 `AC30C297`。小站尚无 MD 接入先例。街机版和 MD 版的玩法及验收结果需分别记录。
+- 按[上文 NES 目录](#第一批的版本核对)的无头 SHA-1 匹配 [Nestopia 板型库](https://github.com/0ldsk00l/nestopia/blob/cd7edbe785cc17f55bb2c332fd96fc26d758f8e5/NstDatabase.xml)。《荒野大镖客》《赤色要塞》均为 Mapper 2，分别为 131072 字节、CRC32 `A8784932` 和 `1D5B03A5`。《西部枪手》为 Mapper 0 加光枪，24576 字节、CRC32 `5112DC21`。[No-Intro 超任目录](https://github.com/libretro/libretro-database/blob/2e90a30e1d9c97d254d4a8cf1a73c0c92a33c6d8/metadat/no-intro/Nintendo%20-%20Super%20Nintendo%20Entertainment%20System.dat)列《金属战士》2097152 字节、CRC32 `F2AB92D4`。
