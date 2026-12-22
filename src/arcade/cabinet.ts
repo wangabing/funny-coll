@@ -1,4 +1,4 @@
-import { chronoTrigger, dino, dkc, finalFantasy6, kof97, mslug, snowbros, wofa } from '../data/games';
+import { chronoTrigger, dino, dkc, finalFantasy6, kof97, mslug, snowbros, ssriders, twinspri, wofa } from '../data/games';
 
 export const arcadeEngine = 'arcade/4.2.3/';
 export const arcadeCore = 'fbneo-legacy-wasm.data';
@@ -33,8 +33,25 @@ const snesActions = [
 ] as const;
 
 export const arcadeGames = {
+  ssriders: {
+    ...ssriders, subtitle: 'SUNSET RIDERS · 2P EBD', platform: 'KONAMI', board: '街机', year: 1991,
+    secondPad: true,
+    actions: [
+      { id: 0, label: '射击', name: '射击', code: 'KeyX' },
+      { id: 8, label: '跳跃', name: '跳跃', code: 'KeyZ' },
+    ],
+  },
+  twinspri: {
+    ...twinspri, subtitle: '双人弹幕对战', platform: 'NEO GEO', board: 'MVS', year: 1996,
+    secondPad: true,
+    actions: [
+      { id: 0, label: '射击', name: '射击', code: 'KeyX' },
+      { id: 8, label: '炸弹', name: '炸弹', code: 'KeyZ' },
+    ],
+  },
   snowbros: {
     ...snowbros, subtitle: 'SNOW BROS.', platform: 'TOAPLAN', board: '街机', year: 1990,
+    secondPad: true,
     actions: attackAndJump,
   },
   kof97: {
@@ -85,7 +102,7 @@ const secondKeys: Record<number, string> = {
 };
 export function arcadeKeys(id: ArcadeGameId) {
   const first = [...directions, ...arcadeGames[id].actions, ...cabinetCommands(id)];
-  if (id !== 'snowbros') return first;
+  if (!('secondPad' in arcadeGames[id])) return first;
   return [...first, ...first.map(key => ({
     id: key.id + padStride, label: '2P ' + key.label, code: secondKeys[key.id],
   }))];

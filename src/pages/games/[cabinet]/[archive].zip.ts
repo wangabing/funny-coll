@@ -5,11 +5,11 @@ import { arcadeArchives, checkArcadeArchive, type ArcadeArchive } from '../../..
 import { arcadeAssetDir, arcadeCdnArchive } from '../../../arcade/asset-config';
 import type { ArcadeGameId } from '../../../arcade/cabinet';
 
-export const getStaticPaths = (() => Object.entries(arcadeArchives).flatMap(([cabinet, { game, bios }]) => {
+export const getStaticPaths = (() => Object.entries(arcadeArchives).flatMap(([cabinet, { game, bios, sharedBios }]) => {
   const directory = arcadeAssetDir(cabinet as ArcadeGameId);
   if (!directory) return [];
   const archives = arcadeCdnArchive(cabinet as ArcadeGameId) ? [] : [game];
-  if (bios) archives.push(bios);
+  if (bios && !sharedBios) archives.push(bios);
   return archives.map(spec => ({
     params: { cabinet, archive: spec.name.slice(0, -4) },
     props: { directory, spec },

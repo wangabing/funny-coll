@@ -19,7 +19,7 @@ export function arcadeCdnArchive(id: ArcadeGameId) {
 export function arcadeVersions(id: ArcadeGameId, directory: string) {
   const { game, bios } = arcadeArchives[id];
   const names = arcadeCdnArchive(id) ? [] : [game.name];
-  if (bios) names.push(bios.name);
+  if (bios && !arcadeArchives[id].sharedBios) names.push(bios.name);
   const files: [string, string][] = names.map(name => [name, resolve(directory, name)]);
   const core = cabinetCore(id);
   files.push([core, resolve('public', arcadeEngine, 'cores', core)]);
@@ -32,6 +32,9 @@ export function arcadeAssetDir(id: ArcadeGameId) {
   const prefix = id.toUpperCase();
   const publish = process.env[`${prefix}_PUBLISH_ASSET_DIR`];
   const released = resolve('release-assets', id);
+  if (id === 'ssriders' || id === 'twinspri') {
+    return publish ?? (existsSync(resolve(released, arcadeArchives[id].game.name)) ? released : undefined);
+  }
   if (arcadeCdnArchive(id) && !import.meta.env.DEV) return publish ?? released;
   if (cabinetCoreName(id) === 'snes9x' || id === 'mslug' || id === 'snowbros') return publish ?? released;
   if (!import.meta.env.DEV) return publish;

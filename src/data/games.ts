@@ -45,7 +45,20 @@ export const snowbros = {
   slug: 'snowbros', title: '雪人兄弟', category: '双人街机动作', cover: 'games/snowbros/cover.webp',
 } as const;
 
-export const nesGames = { contra, mario, tank, island, dd2, chipDale, bomberman2 } as const;
+export const gunsmoke = {
+  slug: 'gunsmoke', title: '荒野大镖客', category: '西部双枪射击', cover: 'games/gunsmoke/cover.svg',
+  cartridge: 'games/gunsmoke/gunsmoke.nes', cartridgeTitle: 'Gun.Smoke（美版）',
+} as const;
+
+export const ssriders = {
+  slug: 'ssriders', title: '日落骑士', category: '双人西部闯关', cover: 'games/ssriders/cover.svg',
+} as const;
+
+export const twinspri = {
+  slug: 'twinspri', title: 'Twinkle Star Sprites', category: '双人弹幕对战', cover: 'games/twinspri/cover.svg',
+} as const;
+
+export const nesGames = { contra, mario, tank, island, dd2, chipDale, bomberman2, gunsmoke } as const;
 export type NesGame = typeof nesGames[keyof typeof nesGames];
 
 export const dkc = {
@@ -135,4 +148,7 @@ export const games = [
   chronoTrigger,
   finalFantasy6,
   mir2,
+  ssriders,
+  gunsmoke,
+  twinspri,
 ] as const;

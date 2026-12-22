@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { existsSync } from 'node:fs';
 import { arcadeArchives } from '../../src/arcade/archives';
 import { arcadeGames, type ArcadeGameId } from '../../src/arcade/cabinet';
 import { dosGames } from '../../src/dos/games';
@@ -21,12 +22,15 @@ test.describe('published Pages artifact', () => {
       const archives = Object.hasOwn(arcadeGames, game.slug) ? arcadeArchives[game.slug as ArcadeGameId] : undefined;
       const cover = arcade ? `games/${game.slug}/classic-cover.jpg` : game.cover;
       const resources = [cover];
-      if (archives) {
-        resources.push(`games/${game.slug}/${archives.game.name}`);
-        if (archives.bios) resources.push(`games/${game.slug}/${archives.bios.name}`);
-      }
       const nes = Object.values(nesGames).find(entry => entry.slug === game.slug);
-      if (nes) resources.push(nes.cartridge);
+      const localOnly = game.slug === 'gunsmoke' ? !existsSync('public/' + nes!.cartridge)
+        : (game.slug === 'ssriders' || game.slug === 'twinspri') &&
+          !existsSync((process.env[game.slug.toUpperCase() + '_PUBLISH_ASSET_DIR'] ?? 'release-assets/' + game.slug) + '/' + archives!.game.name);
+      if (archives && !localOnly) {
+        resources.push(`games/${game.slug}/${archives.game.name}`);
+        if (archives.bios) resources.push(`games/${archives.sharedBios ?? game.slug}/${archives.bios.name}`);
+      }
+      if (nes && !localOnly) resources.push(nes.cartridge);
       if (game.slug === pal.slug) resources.push('games/pal/dos.zip');
       if (Object.hasOwn(dosGames, game.slug)) {
         resources.push(`games/${game.slug}/dos.zip`, 'dos/8.5.4/emulators.js', 'dos/8.5.4/wdosbox.wasm');
@@ -44,6 +48,14 @@ test.describe('published Pages artifact', () => {
       const response = await page.goto(url(game.slug + '/'));
       expect(response?.ok(), `${game.title} 直接访问失败`).toBe(true);
       await expect(page.getByRole('heading', { name: game.title, exact: true })).toBeVisible();
+      if (localOnly) {
+        await expect(page.getByRole('button', { name: '玩原创练习' })).toBeVisible();
+        await expect(page.getByRole('status')).toHaveText(nes ? '等待卡带' : '等待本机文件');
+        return;
+      }
+      if (game.slug === 'ssriders' || game.slug === 'twinspri') {
+        await expect(page.getByRole('status')).toHaveText('运行中', { timeout: 25000 });
+      }
       if (game.slug === 'tetris') {
         await page.getByRole('button', { name: '开始', exact: true }).click();
         await expect(page.getByRole('status')).toHaveText('对局中');

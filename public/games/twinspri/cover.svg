@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="832" height="468" viewBox="0 0 416 234">
+  <defs>
+    <radialGradient id="nebula"><stop stop-color="#684bb9"/><stop offset="1" stop-color="#16163e"/></radialGradient>
+    <path id="spark" d="M0 -12L3 -3L10 0L3 3L0 13L-3 3L-10 0L-3 -3Z"/>
+    <pattern id="sky" width="105" height="71" patternUnits="userSpaceOnUse">
+      <use href="#spark" x="37" y="30" fill="#c3affe"/><circle cx="94" cy="18" r="2" fill="#fff"/><circle cx="14" cy="61" r="2" fill="#afd8f9"/>
+    </pattern>
+    <g id="rocket" stroke="#151538" stroke-width="5" stroke-linejoin="round">
+     <path fill="#ff8e37" d="M-13 12L0 65L13 12Z"/><path fill="#ffed88" stroke="none" d="M-7 24L0 49L7 24Z"/>
+     <path fill="currentColor" d="M-16 -6L-44 27L-40 40L0 22L40 40L44 27L16 -6Z"/>
+     <path fill="white" d="M0 -58L21 -12L16 22H-16L-21 -12Z"/>
+     <path fill="currentColor" d="M0 -29L11 -5L0 1L-11 -5Z"/>
+    </g>
+  </defs>
+  <path fill="url(#nebula)" d="M0 0H416V234H0Z"/><path fill="url(#sky)" d="M0 0H416V234H0Z"/>
+  <g fill="none" stroke-width="3"><ellipse transform="rotate(-22 208 117)" cx="208" cy="117" rx="203" ry="58" stroke="#48daed"/><ellipse transform="rotate(22 208 117)" cx="208" cy="117" rx="203" ry="58" stroke="#ff87c2"/></g>
+  <use href="#rocket" color="#47edfb" transform="translate(91 135) rotate(33) scale(1.22)"/>
+  <use href="#rocket" color="#ff618b" transform="translate(325 135) rotate(-33) scale(1.22)"/>
+  <path fill="#ffc453" stroke="#fff1a5" stroke-width="5" d="M208 48L225 90L268 93L235 122L245 168L208 143L171 168L181 122L148 93L191 90Z"/>
+  <use href="#spark" transform="translate(208 109) scale(2)" fill="#fff9cc"/>
+</svg>

@@ -156,6 +156,8 @@ test-results/
 # Private research and local cartridge files
 /.local-assets/
 /resources/snowbros.zip
+/resources/ssridersebd.zip
+/resources/twinspri.zip
 /docs/prompt.md
 *.local.md
 /replica/screens/
@@ -168,6 +170,7 @@ test-results/
 !/public/games/dd2/double-dragon-ii.nes
 !/public/games/chip-dale/chip-dale.nes
 !/public/games/bomberman-2/bomberman-2.nes
+!/public/games/gunsmoke/gunsmoke.nes
 
 # Turbo Repo (https://turborepo.dev/)
 .turbo

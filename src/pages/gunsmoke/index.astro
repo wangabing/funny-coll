@@ -1,0 +1,9 @@
+---
+import NesConsole from '../../components/NesConsole.astro';
+import { gunsmoke } from '../../data/games';
+import { gunSmokeCartridge } from '../../nes/asset-config';
+---
+<NesConsole game={gunsmoke} cartridge={gunSmokeCartridge()}>
+  美版单人游戏。按 START 开始，方向键移动。B 向左前方射击，A 向右前方射击。
+  同时按 A 和 B 可直射，触屏可按「直射」一键完成。沿路打木桶找通缉令，也可在商店购买。拿到通缉令才能挑战这一关的首领。
+</NesConsole>

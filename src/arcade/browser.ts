@@ -79,6 +79,7 @@ export function mountArcade(root: HTMLElement) {
   const game = form.querySelector<HTMLInputElement>('[name="game"]')!;
   const bios = form.querySelector<HTMLInputElement>('[name="bios"]');
   const assets = root.dataset.assets;
+  const shared = root.dataset.sharedBios && JSON.parse(root.dataset.sharedBios) as { url: string; version: string };
   const external = JSON.parse(root.dataset.cdnArchive ?? 'null') as CdnArchive | null;
   const versions: Record<string, string> = JSON.parse(root.dataset.versions ?? '{}');
   const track = gameAnalytics(id);
@@ -87,6 +88,24 @@ export function mountArcade(root: HTMLElement) {
   let active = false;
   let source = 'bundled';
   const connectCabinet = mountCabinet(root, id, () => track('game_start_attempt', { source }));
+  const range = root.querySelector<HTMLButtonElement>('[data-range]');
+  range?.addEventListener('click', async () => {
+    if (active || frame || (id !== 'ssriders' && id !== 'twinspri')) return;
+    range.disabled = true;
+    const module = await import('../range/adapters').catch(() => undefined);
+    if (active || frame) return;
+    if (!module) { report('练习加载失败，请重试。'); return; }
+    const canvas = document.createElement('canvas');
+    canvas.tabIndex = -1;
+    screen.append(canvas);
+    connectCabinet(undefined, true, module.arcadeRange(canvas, id));
+    status.textContent = '原创练习';
+    root.querySelector('[data-range-launch]')!.setAttribute('hidden', '');
+    root.querySelector('[data-local-note]')!.setAttribute('hidden', '');
+    root.querySelector('[data-exit-range]')!.removeAttribute('hidden');
+    form.hidden = cover.hidden = true;
+    canvas.focus({ preventScroll: true });
+  });
 
   function report(message: string) {
     clearTimeout(timer);
@@ -94,6 +113,7 @@ export function mountArcade(root: HTMLElement) {
     active = false;
     status.textContent = message;
     start.disabled = false;
+    if (range) range.disabled = false;
   }
 
   function fail(message: string, stage: string, failedSource = source) {
@@ -101,7 +121,7 @@ export function mountArcade(root: HTMLElement) {
     frame?.remove();
     frame = undefined;
     cover.hidden = false;
-    guide.hidden = true;
+    guide.hidden = !range;
     if (saveTools) saveTools.hidden = true;
     form.hidden = false;
     retry.hidden = !assets;
@@ -133,6 +153,8 @@ export function mountArcade(root: HTMLElement) {
     if (event.data?.type === 'arcade-started') {
       connectCabinet(frame.contentWindow as CabinetWindow);
       cover.hidden = true;
+      root.querySelector('[data-range-launch]')?.setAttribute('hidden', '');
+      if (range) form.hidden = true;
       root.querySelector('[data-local-note]')?.setAttribute('hidden', '');
       guide.hidden = false;
       if (saveTools) saveTools.hidden = false;
@@ -183,6 +205,7 @@ export function mountArcade(root: HTMLElement) {
   async function launch(load: (controller: AbortController) => Promise<[File, File?]>, auto: boolean) {
     if (active) return;
     active = true;
+    if (range) range.disabled = true;
     retry.hidden = true;
     if (auto || external) form.hidden = true;
     start.disabled = true;
@@ -202,7 +225,15 @@ export function mountArcade(root: HTMLElement) {
       stage = 'archive';
       if (auto) status.textContent = '检查游戏文件中';
       await checkArcadeArchive(archives[0], specs.game);
-      if (specs.bios && archives[1]) await checkArcadeArchive(archives[1], specs.bios);
+      if (specs.bios) {
+        if (!archives[1] && shared) {
+          status.textContent = '读取 Neo Geo BIOS';
+          archives[1] = await fetchArcadeFile(shared.url, specs.bios, archiveController, shared.version)
+            .catch(() => { throw Error('站内 BIOS 加载失败，可选择本机 neogeo.zip。'); });
+        }
+        if (!archives[1]) throw Error('请提供 ' + specs.bios.name);
+        await checkArcadeArchive(archives[1], specs.bios);
+      }
       if (prepared) {
         status.textContent = '准备模拟器内核中';
         await prepared;
@@ -237,7 +268,7 @@ export function mountArcade(root: HTMLElement) {
     event.preventDefault();
     const rom = game.files?.[0];
     const system = bios?.files?.[0];
-    if (!rom || (!external && specs.bios && !system) || start.disabled) return;
+    if (!rom || (!external && specs.bios && !system && !shared) || start.disabled) return;
     void launch(async controller => {
       if (!external) return [rom, system];
       if (rom.size !== external.bytes) throw Error('资源大小与当前版本不符。');
@@ -265,7 +296,7 @@ export function mountArcade(root: HTMLElement) {
           if (status.textContent !== message) status.textContent = message;
         });
       };
-      return Promise.all([download('game', specs.game), specs.bios && download('bios', specs.bios)]);
+      return Promise.all([download('game', specs.game), specs.bios && !shared ? download('bios', specs.bios) : undefined]);
     }, true);
   }
 

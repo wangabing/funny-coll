@@ -3,6 +3,7 @@ import type { NesGame } from '../data/games';
 import { gameAnalytics } from '../game/analytics';
 import { createAudio, sampleRate } from './audio';
 import { MAX_ROM_BYTES, validateRom } from './cartridge';
+import { validateGunSmoke } from './gunsmoke';
 import { dpadKeys, dpadSector, sectorKeys } from './dpad';
 import { createInput } from './input';
 import { mountSettings } from './settings';
@@ -37,12 +38,14 @@ export async function mountPlayer(root: HTMLElement) {
   const sound = select<HTMLButtonElement>('[data-sound]');
   const fullscreen = select<HTMLButtonElement>('[data-fullscreen]');
   const dpad = select('[data-dpad]');
+  const straight = root.querySelector<HTMLButtonElement>('[data-straight]');
+  const practice = root.querySelector<HTMLButtonElement>('[data-range]');
   const sizes = [...root.querySelectorAll<HTMLButtonElement>('[data-size-option]')];
   const buttons = new Map([...root.querySelectorAll<HTMLButtonElement>('[data-button]')].map(button =>
     [Number(button.dataset.button) as ButtonKey, button]));
   const nativeFullscreen = typeof root.requestFullscreen === 'function' && document.fullscreenEnabled;
   const pressed = new Map<string, { target: readonly [ControllerId, ButtonKey]; frame: number; release: boolean }>();
-  let nes: NES | undefined;
+  let nes: Pick<NES, 'buttonUp' | 'buttonDown' | 'frame' | 'reset'> | undefined;
   let phase: 'waiting' | 'loading' | 'unavailable' | 'playing' | 'paused' | 'error' = 'loading';
   let run = 0;
   let previous: number | undefined;
@@ -77,7 +80,7 @@ export async function mountPlayer(root: HTMLElement) {
     if (pending) { pending.release = false; return; }
     pressed.set(source, { target, frame: frameNumber, release: false });
     input.down(source, target);
-    if (target[0] === 1 && target[1] === Controller.BUTTON_START) track('game_start_attempt', { source: cartridgeSource });
+    if (cartridgeSource !== 'practice' && target[0] === 1 && target[1] === Controller.BUTTON_START) track('game_start_attempt', { source: cartridgeSource });
   }
 
   function padUp(source: string) {
@@ -140,6 +143,7 @@ export async function mountPlayer(root: HTMLElement) {
   function sync() {
     root.dataset.phase = phase;
     status.textContent = { waiting: '等待卡带', loading: '加载中', unavailable: '载入失败', playing: '运行中', paused: '已暂停', error: '运行失败' }[phase];
+    if (cartridgeSource === 'practice' && phase === 'playing') status.textContent = '原创练习';
     noticePanel.hidden = phase === 'playing';
     notice.textContent = {
       waiting: '选择本机卡带，仅在浏览器中运行',
@@ -147,6 +151,11 @@ export async function mountPlayer(root: HTMLElement) {
       playing: '', paused: '已暂停', error: '卡带无法运行',
     }[phase];
     openPrimary.hidden = phase !== 'waiting' && phase !== 'unavailable' && phase !== 'error';
+    if (practice) {
+      practice.hidden = phase !== 'waiting';
+      select('[data-exit-range]').hidden = cartridgeSource !== 'practice';
+      if (phase === 'waiting') notice.textContent = '原作需美版 NES 卡带，也可先练习三向射击。';
+    }
     retry.hidden = phase !== 'unavailable';
     const pauseLabel = phase === 'paused' ? '继续' : '暂停';
     pause.setAttribute('aria-label', pauseLabel);
@@ -160,6 +169,7 @@ export async function mountPlayer(root: HTMLElement) {
     fullscreen.disabled = false;
     open.disabled = false;
     for (const button of buttons.values()) button.disabled = phase !== 'playing';
+    if (straight) straight.disabled = phase !== 'playing';
   }
 
   function stop() {
@@ -198,7 +208,8 @@ export async function mountPlayer(root: HTMLElement) {
   }
 
   function load(data: Uint8Array, name: string, source = 'local') {
-    validateRom(data);
+    if (root.dataset.game === 'gunsmoke') validateGunSmoke(data);
+    else validateRom(data);
     const next = new NES({ onFrame: draw, onAudioSample: audio.push, sampleRate });
     next.loadROM(data);
     stop();
@@ -212,6 +223,24 @@ export async function mountPlayer(root: HTMLElement) {
     schedule();
     track('game_ready', { source });
   }
+
+  practice?.addEventListener('click', async () => {
+    practice.disabled = true;
+    const module = await import('../range/adapters').catch(() => undefined);
+    if (nes) return;
+    if (!module) {
+      notice.textContent = '练习加载失败，请重试。';
+      practice.disabled = false;
+      return;
+    }
+    nes = module.nesRange(canvas, audio.push);
+    cartridgeSource = 'practice';
+    cart.textContent = '三向靶场';
+    phase = 'playing';
+    sync();
+    canvas.focus({ preventScroll: true });
+    schedule();
+  });
 
   open.addEventListener('click', () => file.click());
   openPrimary.addEventListener('click', () => file.click());
@@ -317,21 +346,27 @@ export async function mountPlayer(root: HTMLElement) {
     });
   }
 
-  for (const [key, button] of buttons) {
+  function bindAction(button: HTMLButtonElement, keys: ButtonKey[]) {
     button.addEventListener('pointerdown', (event) => {
       if (event.button !== 0 || (event.pointerType === 'touch' && dpad.contains(button))) return;
       button.setPointerCapture(event.pointerId);
-      padDown(`pointer:${event.pointerId}`, [1, key]);
+      for (const key of keys) padDown(`pointer:${event.pointerId}:${key}`, [1, key]);
     });
     for (const eventName of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) {
-      button.addEventListener(eventName, (event) => padUp(`pointer:${event.pointerId}`));
+      button.addEventListener(eventName, (event) => {
+        for (const key of keys) padUp(`pointer:${event.pointerId}:${key}`);
+      });
     }
     button.addEventListener('click', (event) => {
       if (event.detail) return;
-      padDown(`control:${key}`, [1, key]);
-      padUp(`control:${key}`);
+      for (const key of keys) {
+        padDown(`control:${key}`, [1, key]);
+        padUp(`control:${key}`);
+      }
     });
   }
+  for (const [key, button] of buttons) bindAction(button, [key]);
+  if (straight) bindAction(straight, [Controller.BUTTON_A, Controller.BUTTON_B]);
   root.addEventListener('pointerdown', (event) => {
     clickedButton = event.target instanceof Element ? event.target.closest('button') : null;
   });

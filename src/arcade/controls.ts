@@ -1,5 +1,5 @@
 import { dpadSector } from '../input/dpad';
-import { arcadeKeys, padStride, videoModes, type ArcadeGameId, type CabinetWindow, type VideoMode } from './cabinet';
+import { arcadeKeys, padStride, videoModes, type ArcadeGameId, type Cabinet, type CabinetWindow, type VideoMode } from './cabinet';
 
 const allowedKey = /^(Key[A-Z]|Digit[0-9]|Arrow(Up|Down|Left|Right)|Numpad[0-9]|Space|Enter)$/;
 const sectors = [[7], [7, 5], [5], [5, 6], [6], [6, 4], [4], [4, 7]];
@@ -49,7 +49,8 @@ export function mountCabinet(root: HTMLElement, game: ArcadeGameId, onStart: () 
   let resumeAfterSettings = false;
   let capture: number | undefined;
   let joystick: { pointer: number; sector?: number } | undefined;
-  const api = () => frame?.arcadeCabinet;
+  let practice: Cabinet | undefined;
+  const api = () => practice ?? frame?.arcadeCabinet;
 
   function store() { try { localStorage.setItem(storageKey, JSON.stringify(preferences)); } catch { /* Optional. */ } }
 
@@ -265,18 +266,19 @@ export function mountCabinet(root: HTMLElement, game: ArcadeGameId, onStart: () 
   }
 
   renderPrefs();
-  return (next?: CabinetWindow, visible = Boolean(next)) => {
+  return (next?: CabinetWindow, visible = Boolean(next), range?: Cabinet) => {
     releaseAll();
     frame?.removeEventListener('keydown', key, true);
     frame?.removeEventListener('keyup', key, true);
     frame?.removeEventListener('blur', releaseAll);
     frame = next;
-    deck.disabled = !next;
+    practice = range;
+    deck.disabled = !api();
     deck.hidden = !visible;
-    if (!next) return;
-    next.addEventListener('keydown', key, true);
-    next.addEventListener('keyup', key, true);
-    next.addEventListener('blur', releaseAll);
+    if (!api()) return;
+    next?.addEventListener('keydown', key, true);
+    next?.addEventListener('keyup', key, true);
+    next?.addEventListener('blur', releaseAll);
     setPaused(false);
     api()?.sound(preferences.muted ? 0 : preferences.volume / 100);
     api()?.video(preferences.video);

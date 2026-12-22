@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="832" height="468" viewBox="0 0 416 234">
+ <defs>
+  <pattern id="plank" width="52" height="234" patternUnits="userSpaceOnUse">
+    <path fill="#58302c" d="M0 0H52V234H0Z"/><path fill="#864433" d="M4 0H50V234H4Z"/>
+    <path stroke="#b4643d" stroke-width="3" d="M7 0V234M21 12V76M38 124V196"/>
+    <path stroke="#693427" stroke-width="4" d="M46 0V234M32 42V110M20 138V206"/>
+  </pattern>
+  <g id="round">
+    <circle r="47" fill="#342333"/><circle r="43" fill="#f3b14e"/><circle r="36" fill="#5d3230"/>
+    <circle r="29" fill="#da5439"/><circle r="20" fill="#ffeab4"/><circle r="10" fill="#da5439"/>
+    <path fill="#211f26" d="M-18 -16L-13 -11L-7 -14L-10 -8L-5 -5L-13 -5L-16 1L-17 -6L-23 -7L-17 -10Z"/>
+  </g>
+ </defs>
+ <path fill="url(#plank)" d="M0 0H416V234H0Z"/>
+ <path stroke="#301d27" stroke-width="14" d="M0 15H416M0 219H416"/>
+ <path stroke="#f3a04c" stroke-width="2" d="M0 19H416M0 214H416"/>
+ <g fill="#e2964d"><circle cx="19" cy="14" r="4"/><circle cx="19" cy="220" r="4"/><circle cx="397" cy="14" r="4"/><circle cx="397" cy="220" r="4"/></g>
+ <use href="#round" transform="translate(67 131) rotate(-25)"/><use href="#round" transform="translate(349 130) rotate(52)"/>
+ <use href="#round" transform="translate(208 104) scale(1.6)"/>
+ <g stroke="#f5e6bb" stroke-width="7" fill="none"><circle cx="208" cy="104" r="85" stroke-dasharray="22 245" transform="rotate(-7.5 208 104)"/><path d="M208 9V38M208 173V202M106 104H139M277 104H310"/></g>
+ <g fill="#ffe098"><path d="M20 77L50 58L43 74L74 68L37 88L43 74Z"/><path d="M380 58L347 73L367 72L351 86L389 68L368 70Z"/></g>
+</svg>

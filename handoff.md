@@ -1,5 +1,17 @@
 # funny-coll 工作交接
 
+## 2026-12-22 三款射击游戏接入
+
+- 用户确认先做[建议的三款](docs/classic-game-queue.md#经典射击与对战)。采用《日落骑士》双人合作街机 EBD、《荒野大镖客》NES 美版及《Twinkle Star Sprites》Neo Geo MVS。先排查现有游戏文件和播放器，再接入版本校验、开局指引与双人操作，按实际可用资源验收。之前的 8181 网络排查被中止，未作改动。
+- 承接选型时对[资源指南](docs/game-resources.md)、上游和 Releases 的核查，再按文件名、卡带和 ZIP 成员 CRC 排查工程，未找到三份原作。已与 FBNeo 逐项核对[街机清单](src/arcade/archives.ts)的 10 和 9 个必需成员，现有 Neo Geo BIOS 预检通过，[美版卡带检查](src/nes/gunsmoke.ts)能拒绝其他游戏。接着接入页面与操作。
+- 已接入[日落骑士](src/pages/ssriders/index.astro)、[荒野大镖客](src/pages/gunsmoke/index.astro)与 [Twinkle Star Sprites](src/pages/twinspri/index.astro)的本机选包、入库后自动加载、开局提示、二号键位和触屏直射。缺原作时提供独立标记的[原创练习](src/range/game.ts)，不计作原作开局。Node 24 类型检查 100 个文件零报错。接着补原创封面与双路径测试。
+- 三张原创封面与根路径构建通过，Chromium [射击回归](tests/browser/shooters.spec.ts) 6/6 通过，已检查 320×568 触屏截图，练习能得分、暂停、继续和返回。接着验证完整计时结算、错误版本和全站回归。
+- 含[射击单测](tests/shooters.test.ts)的 20 项单测全通过。验证合成清单内容检查、双人协作、平局、30 秒计时结束及重开。继续跑浏览器全套与发布配置。
+- 根路径默认构建 40 页，全站 Chromium 74 项通过、40 项因配置条件跳过。接着核验 Pages 子路径及发布配置。
+- Pages 子路径默认构建 40 页，Chromium 同样 74 项通过、40 项条件跳过。修正练习加载失败时的重试与二号改键提示，类型检查再次通过。接着按[发布配置](.github/workflows/pages.yml)验证。
+- Pages 子路径在正式资源配置下的 44 项发布回归全部通过，三款新入口均按缺游戏文件检查。接着测试根路径发布构建。
+- 根路径正式配置的 44 项发布检查全部通过。已启动本机预览，三页响应均为 200，地址见本机交接。[接入与复测说明](docs/shooters.md)已补齐。缺三款原作，受保护的游戏内容未从第三方复制，原作首关、对局与手机真机仍未验收。本次仅本地实现及提交，未部署。
+
 ## 2026-12-22 经典射击与对战选型
 
 - 用户想了解适合小站的经典射击、对战游戏，特别提到牛仔。先对照[资源指南](docs/game-resources.md)、[已有候选](docs/classic-game-queue.md)和[首页目录](src/data/games.ts)，再核对版本、玩家模式与接入难点。本轮提供推荐。

@@ -1,5 +1,8 @@
 ---
 import Site from '../layouts/Site.astro';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import Icon from './Icon.astro';
 import GameBackLink from './GameBackLink.astro';
 import GameArchiveDownload from './GameArchiveDownload.astro';
@@ -16,11 +19,18 @@ const directory = arcadeAssetDir(id);
 const external = arcadeCdnArchive(id);
 const cover = gameCover(id, game.cover);
 const archives = arcadeArchives[id];
+const shared = archives.sharedBios;
+const sharedBios = shared && archives.bios && {
+  url: base + arcadeAssets(shared) + archives.bios.name,
+  version: createHash('sha256').update(readFileSync(resolve(arcadeAssetDir(shared)!, archives.bios.name))).digest('hex'),
+};
+const range = (id === 'ssriders' || id === 'twinspri') && !directory;
 const consoleGame = cabinetCoreName(id) !== 'fbneo';
 ---
 <Site title={game.title + " | 有趣网站合集"}>
   <main class="arcade shell" data-arcade data-game={id} data-player={base + id + '/player/'} data-assets={directory ? base + arcadeAssets(id) : undefined}
     data-cdn-archive={external && JSON.stringify(external)}
+    data-shared-bios={sharedBios && JSON.stringify(sharedBios)}
     data-core={directory ? base + arcadeEngine + 'cores/' + cabinetCore(id) : undefined} data-versions={directory ? JSON.stringify(arcadeVersions(id, directory)) : undefined}>
     <header class="arcade-header">
       <GameBackLink />
@@ -35,6 +45,7 @@ const consoleGame = cabinetCoreName(id) !== 'fbneo';
         <div class="arcade-monitor-foot">
           <p class="arcade-status" role="status" tabindex="-1" data-arcade-status>{external ? '请选择开始游戏或本地资源。' : directory ? '准备游戏中' : '等待本机文件'}</p>
           <button type="button" class="arcade-retry" hidden data-arcade-retry>{external ? '开始游戏' : '重试下载'}</button>
+          {range && <a href="./" data-exit-range hidden>退出练习</a>}
           <span>{game.year} / {game.board}</span>
         </div>
       </div>
@@ -81,8 +92,12 @@ const consoleGame = cabinetCoreName(id) !== 'fbneo';
         </section>
       </dialog>
     </div>
-    <details class="arcade-guide" hidden data-arcade-guide>
-      {consoleGame || id === 'mslug' || id === 'snowbros' ? <><summary>开局提示</summary><p><slot /></p></> : <>
+    {range && <div class="range-launch" data-range-launch>
+      <button type="button" data-range>玩原创练习</button>
+      <span>{id === 'ssriders' ? '双人合作打靶，跳起来打高处的靶子。' : '双人比拼，击碎星石得分。一个人也能练。'}</span>
+    </div>}
+    <details class="arcade-guide" hidden={!range} data-arcade-guide>
+      {Astro.slots.has('default') ? <><summary>开局提示</summary><p><slot /></p></> : <>
         <summary>先投币，再开始。用方向选人，按{game.actions[0].label}确认。</summary>
         <p>键盘投币 <kbd data-guide-key="2"></kbd>，开始 <kbd data-guide-key="3"></kbd>，选人用方向键（<kbd data-guide-key="6"></kbd> / <kbd data-guide-key="7"></kbd>），确认 <kbd data-guide-key="0"></kbd>。</p>
       </>}
@@ -96,9 +111,12 @@ const consoleGame = cabinetCoreName(id) !== 'fbneo';
     </details>}
     {external && <GameArchiveDownload archive={external} />}
     {id === 'snowbros' && !directory && <p class="arcade-guide" data-local-note>请选本机的初代街机压缩包，保留 ZIP 格式。文件只在浏览器中读取。</p>}
+    {range && <p class="arcade-guide" data-local-note>
+      原作需本机文件，仅在浏览器内读取。{shared ? '默认沿用站内 Neo Geo BIOS。' : '请选择含共用文件的双人 EBD 完整包。'}
+    </p>}
     <form class="arcade-launch" hidden={Boolean(directory) && !external} data-arcade-form>
       <label><span>{external ? '选择本地资源' : <>游戏 <code>{archives.game.name}</code></>}</span><input name="game" type="file" accept=".zip" required /></label>
-      {archives.bios && !external && <label><span>BIOS <code>{archives.bios.name}</code></span><input name="bios" type="file" accept=".zip" required /></label>}
+      {archives.bios && !external && <label><span>BIOS <code>{archives.bios.name}</code>{shared && '（可选）'}</span><input name="bios" type="file" accept=".zip" required={!shared} /></label>}
       <button type="submit" data-arcade-start disabled><Icon name="play" />启动</button>
     </form>
   </main>
