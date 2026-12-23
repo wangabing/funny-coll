@@ -130,8 +130,8 @@ test('Mir2 desktop reaches the tomb, defeats the boss and resumes there', async 
     const snapshot = await state(game);
     const remaining = snapshot.drops.find(drop => drop.name === loot!.name);
     if (remaining) await mapClick(game, remaining);
-    return snapshot.drops.length;
-  }, { timeout: 12000 }).toBeLessThan(4);
+    return snapshot.drops.some(drop => drop.name === loot!.name);
+  }, { timeout: 12000 }).toBe(false);
   expect((await state(game)).fieldKills).toBe(3);
   await game.getByRole('button', { name: '背包', exact: true }).click();
   await expect(game.getByRole('dialog')).toContainText(loot!.name!);
