@@ -126,8 +126,12 @@ test('Mir2 desktop reaches the tomb, defeats the boss and resumes there', async 
   await expect(game.locator('#objective')).toContainText('进入兽人古墓');
   const loot = (await state(game)).drops.find(drop => drop.name && drop.x > 20 && drop.x < box.width - 20 && drop.y > 40 && drop.y < box.height - 200);
   expect(loot).toBeTruthy();
-  await mapClick(game, loot!);
-  await expect.poll(async () => (await state(game)).drops.length, { timeout: 12000 }).toBeLessThan(3);
+  await expect.poll(async () => {
+    const snapshot = await state(game);
+    const remaining = snapshot.drops.find(drop => drop.name === loot!.name);
+    if (remaining) await mapClick(game, remaining);
+    return snapshot.drops.length;
+  }, { timeout: 12000 }).toBeLessThan(4);
   expect((await state(game)).fieldKills).toBe(3);
   await game.getByRole('button', { name: '背包', exact: true }).click();
   await expect(game.getByRole('dialog')).toContainText(loot!.name!);

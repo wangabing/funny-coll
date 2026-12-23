@@ -32,6 +32,6 @@
 
 ## 复测
 
-在 Node 24 下运行 `pnpm check`、`pnpm test` 和 `pnpm build`。浏览器回归使用 `pnpm test:browser tests/browser/shooters.spec.ts`，覆盖根路径与 `/funny-coll` 的自动加载、触屏命中、暂停及返回。[单测](../tests/shooters.test.ts)检查版本拦截、射击方向和练习结算。[浏览器用例](../tests/browser/shooters.spec.ts)检查三款入口与练习回退。[原作复测脚本](../scripts/verify-shooters.mjs)从首页走投币、开始、移动、射击、暂停和返回，支持桌面及 320 像素触屏模拟。
+在 Node 24 下运行 `pnpm check`、`pnpm test` 和 `pnpm build`。浏览器回归使用 `pnpm test:browser tests/browser/shooters.spec.ts tests/browser/shooters-full.spec.ts`，覆盖根路径与 `/funny-coll` 的自动加载、触屏命中、原作推进、二号输入、暂停及返回。[单测](../tests/shooters.test.ts)检查版本拦截、射击方向和练习结算。[浏览器用例](../tests/browser/shooters.spec.ts)检查三款入口与练习回退。[完整原作流程](../tests/browser/shooters-full.spec.ts)检查三款原作的代表性持续对局。[原作复测脚本](../scripts/verify-shooters.mjs)从首页走投币、开始、移动、射击、暂停和返回，支持桌面及 320 像素触屏模拟。
 
 三款均已完成浏览器自动加载和代表性可控流程。完整首关、双人一局、手机真机和正式站部署仍需分别补验，不能把当前浏览器模拟当作真机结果。

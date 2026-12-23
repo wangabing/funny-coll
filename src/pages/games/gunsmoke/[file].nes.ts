@@ -1,5 +1,13 @@
-import type { APIRoute } from 'astro';
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+import type { APIRoute, GetStaticPaths } from 'astro';
+import { gunsmoke } from '../../../data/games';
 import { readGunSmokeCartridge } from '../../../nes/gun-smoke-asset';
+
+export const getStaticPaths: GetStaticPaths = () => {
+  if (existsSync(resolve('public', gunsmoke.cartridge))) return [];
+  return [{ params: { file: 'gunsmoke' } }];
+};
 
 export const GET: APIRoute = () => {
   const data = readGunSmokeCartridge();
