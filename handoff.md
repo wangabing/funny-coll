@@ -3,12 +3,15 @@
 ## 2026-12-23 三款完整资源验收与正式部署
 
 - 用户要求完成剩余工作，测试三款完整版并部署上线。
-- 当前步骤先在本机构建中实走三款原作的标题、开局、代表性首关或对局、双人输入、暂停恢复和返回，再跑根路径与 `/funny-coll` 发布回归，最后推送 `main` 等待 Pages CI 和部署完成，并从正式域名复测。
+- GitHub Actions 已完成并成功部署 Pages：[run 51239546002](https://github.com/wangabing/funny-coll/actions/runs/51239546002)，提交为 `9a81e1d`。正式入口为 [日落骑士](https://fun.xiaozhan.info/ssriders/)、[Twinkle Star Sprites](https://fun.xiaozhan.info/twinspri/) 和 [荒野大镖客](https://fun.xiaozhan.info/gunsmoke/)。
+- 线上资源路由核对通过：`/games/ssriders/ssridersebd.zip`、`/games/twinspri/twinspri.zip`、共用 `/games/mslug/neogeo.zip` 与 `/games/gunsmoke/gunsmoke.nes` 均可访问，三页 HTML 的自动加载配置和资源摘要与发布版本一致。
+- 正式域名 Chromium 复测通过，桌面 1366×900 与 320×568 触屏各完成三款 3/3。六次均验证自动加载、投币或 START、开局、持续移动、射击、暂停恢复、返回合集，页面无脚本错误或 4xx/5xx 资源请求。
+- 本轮流程已完成：本机构建实走三款原作的标题、开局、代表性首关或对局、双人输入、暂停恢复和返回，根路径与 `/funny-coll` 发布回归通过，`main` 已部署，正式域名复测通过。后续仅剩用户在自己的手机和网络环境中体验触控与音频差异。
 - 资源发布副本和自动加载代码已在 `99ec3c3`。本轮不重新获取原作文件，沿用已校验并入库的三份发布资源。
 - 已新增 `tests/browser/shooters-full.spec.ts`。本机生产预览中三款完整流程 3/3 通过，覆盖持续推进、射击、二号输入、暂停恢复和返回。Node 24 `pnpm check` 通过，单测 20/20，根路径 Chromium 77 项通过、40 项跳过，`/funny-coll` Chromium 77 项通过、40 项跳过。
 - 子路径回归发现一个与本轮无关的 Mir2 掉落物时序断言偶发失败，已改为在掉落物仍存在时重试点击并等待数量减少，定向 2/2 和最终全套回归均通过。
 - 构建提示已清理。Gun.Smoke 备用端点只在没有发布 `.nes` 时生成，正式资源存在时不再与静态文件冲突。
-- 下一步提交本轮测试和稳定性修正，推送 `main`，等待 GitHub Pages 工作流的两条检查、构建制品和部署完成，再从 `https://fun.xiaozhan.info/` 复测三款入口。
+- 本轮无阻塞项。线上复测未覆盖真实 iOS/Android 设备和真实扬声器，当前结果基于 Chromium 桌面及触屏模拟。
 
 ## 2026-12-22 三款原作入库自动加载与可玩性验收
 
