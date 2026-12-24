@@ -115,8 +115,9 @@ test('F08-H1: sound preference can be enabled, disabled and restored', async ({ 
 
 test('catalog covers load with a stable aspect ratio on wide and narrow screens', async ({ page }) => {
   await page.goto('./');
-  const links = page.getByRole('main').getByRole('link');
+  const links = page.locator('main .entries a');
   await expect(links).not.toHaveCount(0);
+  await page.locator('main details').evaluateAll(details => details.forEach(detail => detail.setAttribute('open', '')));
   const covers = links.locator('img');
   await expect(covers).toHaveCount(await links.count());
   const sources = await covers.evaluateAll(async (nodes) => {
@@ -138,19 +139,21 @@ test('catalog covers load with a stable aspect ratio on wide and narrow screens'
   }
 });
 
-test('the mobile catalog exposes a featured game and an arcade in the first viewport', async ({ page }) => {
+test('the mobile catalog exposes category navigation and the first group', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const gameResources: string[] = [];
   page.on('request', request => {
     if (/\.(?:nes|zip|data)$|\/arcade\/|\/player\//.test(new URL(request.url()).pathname)) gameResources.push(request.url());
   });
   await page.goto('./');
-  const featured = page.getByRole('link', { name: '俄罗斯方块 轻量推荐' });
-  await expect(featured).toBeInViewport({ ratio: 1 });
-  for (const title of ['松鼠大战', '雪人兄弟', '炸弹人 II', '拳皇97']) {
-    await expect(page.getByRole('link', { name: new RegExp(title) })).toBeInViewport({ ratio: 1 });
-  }
-  await page.keyboard.press('Tab');
+  await expect(page.getByRole('complementary', { name: '项目分类' })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('link', { name: /互动实验/ })).toBeInViewport({ ratio: 1 });
+  const featured = page.locator('#featured .entry-featured .entry');
+  await expect(featured).toBeVisible();
+  await expect(page.getByRole('link', { name: '俄罗斯方块 轻量推荐' })).toBeVisible();
+  await page.getByRole('link', { name: /先玩这些/ }).focus();
+  await expect(page.getByRole('link', { name: /先玩这些/ })).toBeFocused();
+  await featured.focus();
   await expect(featured).toBeFocused();
   await expect(featured).toHaveCSS('outline-style', 'solid');
   expect(gameResources).toEqual([]);

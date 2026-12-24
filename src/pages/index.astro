@@ -1,30 +1,102 @@
 ---
 import Site from '../layouts/Site.astro';
 import Icon from '../components/Icon.astro';
-import { games } from '../data/games';
+import { experiments } from '../data/experiments';
 import { arcadeAssetDir, gameCover } from '../arcade/asset-config';
+import { games } from '../data/games';
 import { gunSmokeCartridge } from '../nes/asset-config';
+
 const base = import.meta.env.BASE_URL;
 const localOnly = new Set([
   !arcadeAssetDir('ssriders') && 'ssriders',
   !arcadeAssetDir('twinspri') && 'twinspri',
   !gunSmokeCartridge() && 'gunsmoke',
 ]);
+
+type Game = typeof games[number];
+type GameSlug = Game['slug'];
+const featuredSlugs: GameSlug[] = ['tetris', 'chip-dale', 'snowbros', 'bomberman-2', 'kof97'];
+const arcadeSlugs: GameSlug[] = ['contra', 'dino', 'wofa', 'mslug', 'ssriders', 'gunsmoke', 'twinspri'];
+const nesSlugs: GameSlug[] = ['mario', 'tank', 'island', 'dd2'];
+const rolePlayingSlugs: GameSlug[] = ['pal', 'wind-dance', 'xuan-yuan-2', 'jinyong', 'chrono-trigger', 'final-fantasy-6', 'mir2'];
+const casualSlugs: GameSlug[] = ['snake', 'minesweeper', 'gomoku', 'dkc', 'angry-birds', 'pvz'];
+const bySlug = new Map(games.map(game => [game.slug, game]));
+const selectGames = (slugs: GameSlug[]) => slugs.map(slug => bySlug.get(slug)).filter((game): game is Game => Boolean(game));
+const isExperiment = (entry: Game | typeof experiments[number]): entry is typeof experiments[number] => 'original' in entry;
+
+const sections = [
+  { id: 'featured', label: '先玩这些', note: '小站的熟面孔', entries: selectGames(featuredSlugs), kind: 'games' },
+  { id: 'experiments', label: '互动实验', note: '四个正在生长的新入口', entries: experiments, kind: 'experiments' },
+  { id: 'arcade', label: '街机动作', note: '投币以后，马上开打', entries: selectGames(arcadeSlugs), kind: 'games' },
+  { id: 'nes', label: '红白机', note: '一颗按键也能走很远', entries: selectGames(nesSlugs), kind: 'games' },
+  { id: 'rpg', label: '角色扮演', note: '把一段下午留在这里', entries: selectGames(rolePlayingSlugs), kind: 'games' },
+  { id: 'casual', label: '益智与休闲', note: '慢一点，也很好玩', entries: selectGames(casualSlugs), kind: 'games' },
+] as const;
 ---
 <Site title="有趣网站合集">
-  <header class="topbar"><div class="shell brand"><span class="brand-mark" aria-hidden="true"></span>小站</div></header>
+  <header class="topbar">
+    <div class="shell brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span>小站</span>
+      <span class="brand-trail">一张可以慢慢逛的网页桌</span>
+    </div>
+  </header>
   <main class="shell catalog">
-    <h1>有趣网站合集</h1>
-    <section aria-labelledby="games-title">
-      <h2 id="games-title">小游戏</h2>
-      <ul class="entries">
-        {games.map(({ slug, title, category, cover }) => (
-          <li class:list={[{ 'entry-featured': slug === 'tetris' }]}><a class="entry" href={`${base}${slug}/`}>
-            <img class="entry-cover" src={base + gameCover(slug, cover)} alt="" width="416" height="234" />
-            <div class="entry-caption"><div><h3>{title}</h3><span>{slug === 'tetris' ? '轻量推荐' : localOnly.has(slug) ? '原作需本机文件' : category}</span></div><Icon name="launch" /></div>
-          </a></li>
-        ))}
-      </ul>
-    </section>
+    <div class="catalog-layout">
+      <aside class="catalog-nav" aria-label="项目分类">
+        <div class="catalog-nav-head">
+          <span class="nav-kicker">INDEX / 01</span>
+          <strong>浏览目录</strong>
+        </div>
+        <nav>
+          {sections.map(({ id, label, entries }) => (
+            <a href={`#${id}`}><span>{label}</span><small>{entries.length.toString().padStart(2, '0')}</small></a>
+          ))}
+        </nav>
+        <p class="catalog-nav-note">每一组都是一条小路。打开以后，随时可以回来。</p>
+      </aside>
+
+      <div class="catalog-content">
+        <header class="catalog-intro">
+          <p class="eyebrow">FUN.XIAOZHAN.INFO / COLLECTION</p>
+          <h1>有趣网站合集</h1>
+          <p>这里收集旧游戏，也收集那些让人忍不住多停留一分钟的网页。先玩熟悉的，再走进新做的。</p>
+        </header>
+
+        <div class="catalog-groups">
+          {sections.map(({ id, label, note, entries, kind }, sectionIndex) => (
+            <details class:list={['catalog-group', { 'group-experiments': kind === 'experiments' }]} id={id} open={sectionIndex < 2}>
+              <summary>
+                <span class="group-heading"><span class="group-title">{label}</span><span class="group-note">{note}</span></span>
+                <span class="group-meta"><span>{entries.length.toString().padStart(2, '0')} 项</span><Icon name="chevron" /></span>
+              </summary>
+              <ul class="entries">
+                {entries.map((entry, entryIndex) => {
+                  const experimentEntry = isExperiment(entry);
+                  const subtitle = experimentEntry
+                    ? `${entry.category} · 灵感来自 ${entry.original}`
+                    : entry.slug === 'tetris' ? '轻量推荐' : localOnly.has(entry.slug) ? '原作需本机文件' : entry.category;
+                  return (
+                    <li class:list={[{ 'entry-featured': !experimentEntry && entry.slug === 'tetris', 'entry-experiment': experimentEntry && entryIndex === 0 }]}>
+                      <a class:list={['entry', { 'entry-with-description': experimentEntry }]} href={`${base}${entry.slug}/`}>
+                        <img class="entry-cover" src={base + (experimentEntry ? entry.cover : gameCover(entry.slug, entry.cover))} alt="" width="416" height="234" />
+                        <div class="entry-caption">
+                          <div>
+                            <h3>{entry.title}</h3>
+                            <span>{subtitle}</span>
+                            {experimentEntry && <p>{entry.description}</p>}
+                          </div>
+                          <Icon name="launch" />
+                        </div>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </details>
+          ))}
+        </div>
+      </div>
+    </div>
   </main>
 </Site>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 896 504">
+  <rect width="896" height="504" fill="#f5eddf"/>
+  <rect x="60" y="76" width="776" height="310" rx="15" fill="#fffaf0" stroke="#1b383b" stroke-width="4"/>
+  <g stroke="#d6cbb7" stroke-width="2">
+    <path d="M108 112v238M154 112v238M200 112v238M246 112v238M292 112v238M338 112v238M384 112v238M430 112v238M476 112v238M522 112v238M568 112v238M614 112v238M660 112v238M706 112v238M752 112v238M798 112v238"/>
+    <path d="M84 142h728M84 178h728M84 214h728M84 250h728M84 286h728M84 322h728"/>
+  </g>
+  <g fill="#e56d4d">
+    <circle cx="154" cy="286" r="15"/><circle cx="246" cy="250" r="15"/><circle cx="338" cy="214" r="15"/><circle cx="430" cy="250" r="15"/><circle cx="522" cy="178" r="15"/><circle cx="614" cy="214" r="15"/><circle cx="706" cy="142" r="15"/>
+  </g>
+  <g fill="#4c9d91"><circle cx="200" cy="322" r="15"/><circle cx="292" cy="286" r="15"/><circle cx="384" cy="286" r="15"/><circle cx="476" cy="250" r="15"/><circle cx="568" cy="214" r="15"/><circle cx="660" cy="178" r="15"/><circle cx="752" cy="214" r="15"/></g>
+  <text x="62" y="438" fill="#1b383b" font-family="sans-serif" font-size="24" letter-spacing="6">A SMALL SONG FOR TODAY</text>
+</svg>

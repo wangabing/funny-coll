@@ -1,4 +1,5 @@
-import { expect, test, type FrameLocator, type Page } from '@playwright/test';
+import { expect, test } from './fixtures';
+import type { FrameLocator, Page } from '@playwright/test';
 
 type Point = { x: number; y: number };
 type Monster = Point & { name: string; exp: number };

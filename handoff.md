@@ -1,5 +1,44 @@
 # funny-coll 工作交接
 
+## 2026-12-24 四个互动实验高保真重做（已完成）
+
+- 用户明确指出上一版四个实验不可玩，要求停止预览服务并重新制作，核心体验必须接近 Zoomquilt、Silk、Earth 和 Chrome Music Lab Song Maker 原站。
+- 已读取本文件和 `git status --short`。当前 4321、4325、4336 均无监听，预览服务保持关闭。
+- 当前决定：保留四个独立路由和首页分类入口，重写四页的画布、动效、控制层和可玩性。Zoomquilt 改为持续自动缩放的递归画面，Silk 改为有尾迹的对称发光绘制，Earth 改为全屏球体与流线风场，Song Maker 改为旋律加鼓组的完整循环编曲器。
+- 复刻边界：继续使用清洁室实现，不复制原站代码、素材、文案或第三方接口。Earth 首屏继续使用确定性的本地风场，页面会明确标示为本站演示。
+- 已完成四页重写。Zoomquilt 使用八个原创场景的自动缩放画布，Silk 使用带尾迹的 4/6/8 轴对称发光绘制，Earth 使用带球面遮挡、经纬线、大气边缘和深度粒子的三维球体投影，Song Maker 使用 16×8 旋律加 16×3 鼓组，并加入清晨、街机、下雨、卡农、小夜曲、歌剧序曲示例。
+- 验证结果：`pnpm check` 通过，0 errors、0 warnings、0 hints。`pnpm build` 通过，静态构建 44 页。最终 `pnpm test:browser tests/browser/experiments.spec.ts` 通过 3/3，覆盖四个实验核心操作、返回合集、卡农预设替换网格、320px 无水平溢出和 axe WCAG 2A/2AA。桌面截图目检确认主画布与控制层级正常，Silk 实际绘制和 Song Maker 卡农预设已复核。`git diff --check` 通过。
+- 当前状态：4411 目检服务和 4321、4325、4336 均已关闭，没有本地预览监听。用户后续若要试玩，需要再次明确要求启动服务。
+- 保留缺口：未做真实 iOS/Android 设备试听和触控手感验证。Earth 仍是本地演示风场，Song Maker 的经典乐章是简化、可编辑的网格示例，不是原曲音频或完整谱面。
+
+## 2026-12-24 本地试用服务（进行中）
+
+- 用户要求本地运行以试用新效果。已读取交接文件和 `git status --short`，未发现新的外部改动。
+- Astro 开发服务已启动并保持运行，地址为 [http://localhost:4321/](http://localhost:4321/)。由于本项目脚本的参数转发方式，服务实际监听默认端口 4321。
+- 已核对首页和四个互动实验路由均返回 HTTP 200。入口为 `/zoomquilt/`、`/silk/`、`/earth/` 和 `/song-maker/`。
+- 本轮没有修改代码。服务应在用户试用期间保持运行，用户反馈后继续调整首页分类或四个实验的互动细节。
+
+## 2026-12-24 首页分类与四个互动实验（已完成）
+
+- 用户明确要求首页按类型分类，左侧提供导航，右侧使用可折叠分组，并要求四个有趣网站青出于蓝而胜于蓝。已采用 `replica-recon`、`replica-design`、`replica-build` 和 `replica-test` 的清洁室流程，复刻互动机制并重新创作本站内容、视觉和代码。
+- 首页已重做为“左侧目录 + 右侧分组”结构。分组包括“先玩这些”“互动实验”“街机动作”“红白机”“角色扮演”“益智与休闲”。桌面使用左侧 sticky 导航，窄屏转为可横向浏览的分类带。前两组默认打开，其余组默认收起，均使用原生 `details`。
+- 第一批四个互动项目已实现并接入首页。`/zoomquilt/` 为“无尽画室”，支持章节式深入、进度和重置。`/silk/` 为“星尘画布”，支持对称绘制、换色、清空和 PNG 下载。`/earth/` 为“风的地球”，支持本地生成风场、地点叙事、暂停继续和拖动旋转。`/song-maker/` 为“声音格子”，支持 16×8 编曲、Web Audio 播放头、停止、清空和速度调整。
+- 已更新 [创意网站调研](docs/creative-sites-research.md)，明确四个纳入实现，Universal Paperclips、A Dark Room、The Evolution of Trust 暂缓理解，Patatap、Pointer Pointer、The Useless Web 本轮舍去。
+- 已新增 replica 记录目录 [replica/creative-sites](replica/creative-sites/recon.md)，包含 recon、功能矩阵、设计组件、构建记录和验收计划。新增原创封面位于 `public/experiments/`。
+- 已新增 `tests/browser/experiments.spec.ts`，覆盖首页导航、折叠、四个核心互动、返回合集、320px 窄屏和 axe WCAG 2A/2AA。为适配生产首页的折叠阅读视图，旧入口测试使用仅展开目录的 `tests/browser/catalog-fixtures.ts`。会故意制造 404、断网或 503 的测试没有套用全局错误扫描 fixture。
+- 验证结果：`pnpm check` 通过，Astro 108 个文件零诊断。`pnpm build` 通过，静态构建 44 页。全站 Playwright 120 项中 80 项通过、40 项按既有发布配置跳过。首页定向回归 11/11 通过，互动实验回归 3/3 通过，四个实验窄屏无水平溢出且 axe 通过。`git diff --check` 通过。
+- 未完成项：未部署正式站，未做真实 iOS/Android 设备触控和扬声器试听。Earth 第一批使用本地演示风场，未接入实时气象数据。上述选择是为了让第一版在静态 Pages 上稳定可用。
+- 工作区当前未提交，改动包含首页、四个实验页、实验数据与样式、研究和 replica 文档、浏览器测试及交接文件。下一步可先让用户试玩四个入口，再根据实际兴趣决定是否深化声音、画布导出和风场叙事。
+
+## 2026-12-23 创意网站候选调研（已完成）
+
+- 用户明确小站长期目标是收集世界各地精美、有创意的小众网站，使用 skill 复刻并注入新的灵魂。本轮先寻找并分析 10 个适合复刻的站点。
+- 已完成：按 `research` 技能查阅站点官方主页或官方项目页，筛选出 10 个具有清晰互动机制、可独立实现或有明确复刻边界的案例。研究代理返回了候选和一手链接，但未写入文件，已由本轮主流程整理为 [创意网站候选调研](docs/creative-sites-research.md)。
+- 文档覆盖 Patatap、Zoomquilt、Pointer Pointer、Silk、Universal Paperclips、A Dark Room、Earth、The Useless Web、The Evolution of Trust 和 Chrome Music Lab Song Maker。每项包含核心机制、原创复刻方向、难度、版权或外部依赖风险和事实来源。
+- 已补充面向小站的第一批、第二批和数据维护类优先级。推荐优先从 Silk 类型的生成画布、Patatap 类型的声音玩具、站内随机入口和互动文章开始。
+- 验证结果：文档中候选数 10、事实来源数 10、优先级条目数 10，`git diff --check` 通过。未修改首页、游戏代码、发布配置或站内页面。本轮只有 `handoff.md` 和 `docs/creative-sites-research.md` 改动。
+- 决定与边界：保留了需要外部数据或素材核验的 Earth、Pointer Pointer 等案例，但已降低优先级并记录依赖风险。未把第三方链接放入站内页面，来源链接只写入项目调研文档和本次回复。
+
 ## 2026-12-23 三款完整资源验收与正式部署
 
 - 用户要求完成剩余工作，测试三款完整版并部署上线。

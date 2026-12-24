@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './catalog-fixtures';
 import type { Page, Request } from '@playwright/test';
 import { zipSync } from 'fflate';
 import { arcadeArchives } from '../../src/arcade/archives';

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './catalog-fixtures';
 import { chronoTrigger, finalFantasy6, jinyong, windDance, xuanYuan2 } from '../../src/data/games';
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });

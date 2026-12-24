@@ -28,12 +28,14 @@ for (const game of [
       if (request.url().endsWith(game.runtime)) requestedRuntime.push(request.url());
     });
     await page.goto('./');
+    await page.locator('main.catalog details').evaluateAll(details => details.forEach(detail => detail.setAttribute('open', '')));
     await page.getByRole('link', { name: new RegExp(game.title) }).click();
     const back = page.getByRole('link', { name: '返回合集' });
     await expect(back.locator('[data-icon="back"]')).toBeVisible();
     await expect(back).toHaveText('');
     await back.click();
     await expect(page).toHaveURL(baseURL!);
+    await page.locator('main.catalog details').evaluateAll(details => details.forEach(detail => detail.setAttribute('open', '')));
     await page.getByRole('link', { name: new RegExp(game.title) }).click();
     const iframe = page.getByTitle(game.title, { exact: true });
     await expect(iframe).not.toHaveAttribute('src');

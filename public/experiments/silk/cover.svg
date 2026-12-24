@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 896 504">
+  <rect width="896" height="504" fill="#14122a"/>
+  <circle cx="448" cy="252" r="170" fill="#201b47" stroke="#8b6bd9" stroke-width="2"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M448 252C299 221 310 105 448 64c138 41 149 157 0 188s-159 147 0 188c159-41 149-157 0-188z" stroke="#ffcb83" stroke-width="5"/>
+    <path d="M448 252C344 151 400 55 448 46c48 9 104 105 0 206s-48 197 0 206c48-9 104-105 0-206z" stroke="#8bd8d1" stroke-width="4"/>
+    <path d="M448 252C552 151 496 55 448 46c-48 9-104 105 0 206s48 197 0 206c-48-9-104-105 0-206z" stroke="#e26e9f" stroke-width="3"/>
+    <path d="M448 252C310 279 272 190 347 93c91-28 153 55 101 159s-6 169 0 206" stroke="#c2ee88" stroke-width="3"/>
+    <path d="M448 252C586 279 624 190 549 93c-91-28-153 55-101 159s6 169 0 206" stroke="#79a8ff" stroke-width="3"/>
+  </g>
+  <circle cx="448" cy="252" r="9" fill="#fff2c8"/>
+  <text x="48" y="78" fill="#fff2c8" font-family="sans-serif" font-size="23" letter-spacing="6">DRAW A CONSTELLATION</text>
+</svg>

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 const trackerUrl = 'https://cloud.umami.is/script.js';
 const configuredId = process.env.PUBLIC_UMAMI_WEBSITE_ID?.trim();

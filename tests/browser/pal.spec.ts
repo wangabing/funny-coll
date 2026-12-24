@@ -1,5 +1,5 @@
 import { strToU8, zipSync } from 'fflate';
-import { expect, test } from './fixtures';
+import { expect, test } from './catalog-fixtures';
 
 const zip = (files: Record<string, Uint8Array>) => ({
   name: 'pal.zip', mimeType: 'application/zip', buffer: Buffer.from(zipSync(files)),
@@ -45,6 +45,7 @@ test('PAL loads the local WASM, recovers from invalid ZIP, and remembers a local
   await page.getByRole('button', { name: '下载存档' }).click();
   await expect(status).toContainText('还没有存档');
   await page.getByRole('link', { name: '返回合集' }).click();
+  await page.locator('main.catalog details').evaluateAll(details => details.forEach(detail => detail.setAttribute('open', '')));
   await expect(entry).toBeVisible();
   expect(requests).toEqual([]);
 });

@@ -1,0 +1,19 @@
+feature,area,priority,original,clone,notes
+首页按类型分组,catalog,must,no,yes,左侧分类导航和右侧 details 折叠分组
+四个互动实验入口,catalog,must,no,yes,无尽画室、星尘画布、风的地球、声音格子
+无尽画室逐层深入,zoomquilt,must,yes,yes,章节文案和进度条由本站重新设计
+无尽画室返回门口,zoomquilt,should,yes,yes,重置当前旅程
+星尘画布指针绘制,silk,must,yes,yes,Canvas 对称生成
+星尘画布换色和清空,silk,should,yes,yes,四种原创颜色和清空按钮
+星尘画布导出图片,silk,should,yes,yes,浏览器下载 PNG
+风的地球动态风场,earth,must,yes,yes,本地生成粒子流线
+风的地球三维球体投影,earth,should,yes,yes,Canvas 三维投影、球面遮挡和大气边缘
+风的地球地点切换,earth,should,yes,yes,四个本站地点故事和风速读数
+风的地球暂停与拖动,earth,should,yes,yes,按钮暂停和指针拖动旋转
+声音格子点选音符,song-maker,must,yes,yes,16 拍 × 8 音阶
+声音格子播放和停止,song-maker,must,yes,yes,Web Audio API 和播放头
+声音格子速度调整,song-maker,should,yes,yes,70 至 160 BPM
+声音格子经典乐章示例,song-maker,should,no,yes,卡农、小夜曲和歌剧序曲可一键载入并继续编辑
+窄屏无水平溢出,accessibility,must,no,yes,320px 浏览器回归
+原站素材与代码复用,assets,must,yes,skip,清洁室实现，不进入发布物
+实时外部数据,network,could,yes,skip,首批使用本地演示数据保证稳定性

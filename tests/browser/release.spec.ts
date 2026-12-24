@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { existsSync } from 'node:fs';
 import { arcadeArchives } from '../../src/arcade/archives';
 import { arcadeGames, type ArcadeGameId } from '../../src/arcade/cabinet';
