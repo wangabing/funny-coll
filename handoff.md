@@ -1,5 +1,13 @@
 # funny-coll 工作交接
 
+## 2026-12-24 三个互动实验再次重做（已完成）
+
+- 用户要求删除 Zoomquilt，并指出 Silk、Earth、Song Maker 与原站差距明显。Zoomquilt 已从首页、实验数据、路由和封面中移除。
+- Silk 已改为输入时绘制、带发光尾迹并随时间衰减，保留换色、2/4/6 轴对称、清空和 PNG 保存。Earth 已补齐球面遮挡、经纬线、洲陆与海洋标注、拖动旋转、滚轮和按钮缩放。Song Maker 已加入旋律、低音、鼓组、节拍器式播放头和卡农、小夜曲、歌剧序曲、清晨、街机示例。
+- 采用 `replica-recon`、`replica-design`、`replica-build` 和 `replica-test` 的清洁室流程，只复刻互动机制，不复制原站代码、素材、音频或文案。Earth 使用确定性的本地演示风场，Song Maker 示例为简化可编辑网格。
+- 为浏览器回归新增 `PLAYWRIGHT_PORT` 配置，避免固定端口冲突。最终 `pnpm check` 通过，0 errors、0 warnings、0 hints。`pnpm build` 通过，生成 43 页且不含 `/zoomquilt/`。`PLAYWRIGHT_PORT=4412 pnpm test:browser tests/browser/experiments.spec.ts` 通过 3/3，覆盖首页折叠与入口、三个核心互动、卡农替换、320px 窄屏和 axe WCAG 2A/2AA。桌面与手机截图目检通过，开发工具栏已从互动页隐藏。`git diff --check` 通过。
+- 视觉验收使用过 4321 临时服务，4411 和 4412 只用于短时回归，现均已关闭且没有本地监听。未部署正式站，未做真实 iOS/Android 设备触控和扬声器试听。
+
 ## 2026-12-24 四个互动实验高保真重做（已完成）
 
 - 用户明确指出上一版四个实验不可玩，要求停止预览服务并重新制作，核心体验必须接近 Zoomquilt、Silk、Earth 和 Chrome Music Lab Song Maker 原站。

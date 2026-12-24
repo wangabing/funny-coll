@@ -1,6 +1,7 @@
 import { defineConfig } from '@playwright/test';
 
-const origin = 'http://127.0.0.1:4411';
+const port = process.env.PLAYWRIGHT_PORT ?? '4411';
+const origin = `http://127.0.0.1:${port}`;
 const path = (process.env.SITE_BASE ?? '/').replace(/\/?$/, '/');
 const server = process.env.PLAYWRIGHT_DEV ? 'dev' : 'preview';
 
@@ -15,7 +16,7 @@ export default defineConfig({
     launchOptions: { executablePath: process.env.PLAYWRIGHT_EXECUTABLE || undefined },
   },
   webServer: {
-    command: `pnpm ${server} --ignore-lock --host 127.0.0.1 --port 4411`,
+    command: `pnpm ${server} --ignore-lock --host 127.0.0.1 --port ${port}`,
     url: origin + path,
     reuseExistingServer: false,
   },

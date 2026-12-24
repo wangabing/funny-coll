@@ -7,7 +7,7 @@ const base = import.meta.env.BASE_URL;
 ---
 <Site title={`${earth.title} | 有趣小站`}>
   <main class="experiment-page earth-page">
-    <canvas id="earth-canvas" aria-label="显示地球上的本地演示风场"></canvas>
+    <canvas id="earth-canvas" aria-label="显示带有五大洲和主要海洋标注的三维地球风场"></canvas>
     <div class="experiment-ui experiment-topbar">
       <a class="experiment-back" href={base} aria-label="返回合集" title="返回合集"><Icon name="back" /></a>
       <div class="experiment-title earth-title">
@@ -17,75 +17,74 @@ const base = import.meta.env.BASE_URL;
       </div>
       <span class="experiment-badge">INSPIRED BY EARTH</span>
     </div>
-    <div class="experiment-ui earth-help">拖动地球改变经度<br />每一条线都是一阵风</div>
+    <div class="experiment-ui earth-help">拖动地球改变经度 · 滚轮缩放<br />球面背面的陆地会自然消失</div>
     <aside class="experiment-ui experiment-panel earth-controls" aria-label="风场控制台">
       <div class="earth-control-head"><strong>风场观测台</strong><span class="earth-live">LOCAL MODEL</span></div>
       <div class="earth-layers">
         <label for="earth-location"><span>观察区域</span><select id="earth-location"><option value="global">全球环流</option><option value="east">东亚上空</option><option value="atlantic">北大西洋</option><option value="south">南太平洋</option></select></label>
       </div>
       <div class="earth-controls-row"><button class="experiment-button primary" id="earth-toggle" type="button"><Icon name="pause" />暂停风场</button><button class="experiment-button" id="earth-grid" type="button" aria-pressed="true">经纬线</button></div>
+      <div class="earth-zoom-row"><button class="earth-zoom-button" id="earth-zoom-out" type="button" aria-label="缩小地球">−</button><span id="earth-zoom-level">100%</span><button class="earth-zoom-button" id="earth-zoom-in" type="button" aria-label="放大地球">+</button><small>滚轮</small></div>
       <div class="earth-readout" role="status" aria-live="polite"><div><span>风向</span><strong id="earth-direction">035°</strong></div><div><span>风速</span><strong id="earth-speed">12 km/h</strong></div></div>
     </aside>
-    <p class="experiment-ui earth-note" id="earth-note">本地演示风场 · 数据会持续流动<br />把鼠标放到球面上，观察它的旋转</p>
+    <div class="experiment-ui earth-note" id="earth-note">本地演示风场 · 五大洲与主要海洋<br />把鼠标放到球面上，观察它的旋转</div>
+    <div class="experiment-ui earth-atlas" aria-label="地理图例"><strong>洲陆</strong><span>亚洲 · 欧洲 · 非洲 · 北美洲 · 南美洲 · 澳洲 · 南极洲</span><strong>海洋</strong><span>太平洋 · 大西洋 · 印度洋 · 北冰洋 · 南冰洋</span></div>
   </main>
   <script>
     const canvas = document.querySelector<HTMLCanvasElement>('#earth-canvas');
     const select = document.querySelector<HTMLSelectElement>('#earth-location');
     const toggle = document.querySelector<HTMLButtonElement>('#earth-toggle');
     const gridToggle = document.querySelector<HTMLButtonElement>('#earth-grid');
+    const zoomIn = document.querySelector<HTMLButtonElement>('#earth-zoom-in');
+    const zoomOut = document.querySelector<HTMLButtonElement>('#earth-zoom-out');
+    const zoomLevel = document.querySelector<HTMLElement>('#earth-zoom-level');
     const directionLabel = document.querySelector<HTMLElement>('#earth-direction');
     const speedLabel = document.querySelector<HTMLElement>('#earth-speed');
     const note = document.querySelector<HTMLElement>('#earth-note');
-    const places: Record<string, { longitude: number; direction: number; speed: number; note: string; bias: number }> = {
-      global: { longitude: 0, direction: 35, speed: 12, note: '全球演示风场 · 数据会持续流动', bias: .1 },
-      east: { longitude: 118, direction: 126, speed: 17, note: '东亚上空 · 季风沿着海岸线改变方向', bias: .48 },
-      atlantic: { longitude: -42, direction: 292, speed: 22, note: '北大西洋 · 一条长长的西风带正在经过', bias: -.35 },
-      south: { longitude: 168, direction: 218, speed: 8, note: '南太平洋 · 风在海面上绕过一座看不见的岛', bias: .8 },
+    const places: Record<string, { longitude: number; latitude: number; direction: number; speed: number; note: string; bias: number }> = {
+      global: { longitude: 0, latitude: 18, direction: 35, speed: 12, note: '全球演示风场 · 五大洲与主要海洋', bias: .1 },
+      east: { longitude: 118, latitude: 30, direction: 126, speed: 17, note: '东亚上空 · 季风沿着海岸线改变方向', bias: .48 },
+      atlantic: { longitude: -42, latitude: 42, direction: 292, speed: 22, note: '北大西洋 · 一条长长的西风带正在经过', bias: -.35 },
+      south: { longitude: 168, latitude: -24, direction: 218, speed: 8, note: '南太平洋 · 风在海面上绕过一座看不见的岛', bias: .8 },
     };
-    const land = [
-      [[-168, 72], [-140, 70], [-125, 57], [-105, 52], [-96, 32], [-81, 25], [-84, 12], [-102, 16], [-118, 30], [-132, 42], [-155, 49]],
-      [[-80, 12], [-69, 6], [-62, -8], [-55, -19], [-55, -42], [-67, -55], [-78, -35], [-74, -14]],
-      [[-12, 36], [4, 42], [32, 36], [47, 25], [42, 4], [30, -22], [12, -35], [-4, -20], [-17, 7], [-22, 25]],
-      [[-10, 72], [20, 70], [48, 63], [80, 58], [119, 51], [146, 42], [138, 26], [112, 18], [90, 25], [70, 36], [53, 43], [30, 46], [12, 56]],
-      [[110, -10], [150, -12], [156, -28], [138, -39], [114, -35], [106, -20]],
-      [[-53, 59], [-37, 60], [-22, 70], [-34, 78], [-50, 73]],
+    type Land = { name: string; color: string; points: number[][] };
+    const lands: Land[] = [
+      { name: '北美洲', color: '#80b878', points: [[-168,72],[-145,72],[-132,62],[-124,50],[-108,48],[-98,36],[-83,25],[-79,14],[-91,10],[-105,21],[-116,33],[-130,43],[-148,50],[-164,59]] },
+      { name: '南美洲', color: '#6aa86f', points: [[-80,12],[-68,10],[-60,2],[-54,-10],[-54,-25],[-61,-42],[-71,-55],[-78,-39],[-75,-17]] },
+      { name: '欧洲', color: '#9bc87b', points: [[-11,36],[2,43],[16,46],[28,42],[38,36],[31,48],[14,58],[-3,58],[-17,47]] },
+      { name: '亚洲', color: '#77b780', points: [[18,58],[38,64],[57,64],[76,58],[101,55],[124,49],[146,42],[139,27],[121,18],[104,22],[89,30],[69,37],[48,39],[31,48]] },
+      { name: '非洲', color: '#d0b86d', points: [[-17,35],[2,37],[27,35],[43,24],[45,4],[33,-15],[26,-31],[11,-35],[-2,-20],[-14,4],[-20,25]] },
+      { name: '澳洲', color: '#d29a64', points: [[112,-11],[132,-10],[151,-18],[153,-31],[139,-40],[117,-37],[107,-23]] },
+      { name: '格陵兰', color: '#b7d8c2', points: [[-54,59],[-43,60],[-22,70],[-29,78],[-48,74],[-61,66]] },
+      { name: '南极洲', color: '#d8e7df', points: [[-180,-67],[-140,-71],[-96,-68],[-55,-74],[-12,-68],[31,-73],[75,-67],[122,-72],[180,-67],[180,-90],[-180,-90]] },
+    ];
+    const labels = [
+      { text: '太平洋', lon: 175, lat: 5, size: 13 }, { text: '大西洋', lon: -32, lat: 5, size: 12 }, { text: '印度洋', lon: 78, lat: -18, size: 12 }, { text: '北冰洋', lon: 10, lat: 78, size: 10 }, { text: '南冰洋', lon: 35, lat: -63, size: 10 },
+      { text: '亚洲', lon: 92, lat: 42, size: 11 }, { text: '非洲', lon: 19, lat: 5, size: 10 }, { text: '北美洲', lon: -111, lat: 45, size: 10 }, { text: '南美洲', lon: -63, lat: -20, size: 10 }, { text: '澳洲', lon: 133, lat: -25, size: 9 },
     ];
     type Particle = { lon: number; lat: number; previousLon: number; previousLat: number; age: number; seed: number };
-    const particles: Particle[] = Array.from({ length: 920 }, (_, index) => { const lon = ((index * 137.5) % 360) - 180; const lat = ((index * 61.3) % 150) - 75; return { lon, lat, previousLon: lon, previousLat: lat, age: index % 150, seed: index * .731 }; });
-    let width = 1;
-    let height = 1;
-    let dpr = 1;
-    let rotation = 0;
-    let focus = places.global;
-    let running = true;
-    let showGrid = true;
-    let dragging = false;
-    let lastX = 0;
-    let lastTime = 0;
+    const particles: Particle[] = Array.from({ length: 1150 }, (_, index) => { const lon = ((index * 137.5) % 360) - 180; const lat = ((index * 61.3) % 150) - 75; return { lon, lat, previousLon: lon, previousLat: lat, age: index % 150, seed: index * .731 }; });
+    let width = 1; let height = 1; let dpr = 1; let rotation = 0; let zoom = 1; let focus = places.global; let running = true; let showGrid = true; let dragging = false; let lastX = 0; let lastTime = 0;
     const resize = () => { if (!canvas) return; const rect = canvas.getBoundingClientRect(); width = rect.width; height = rect.height; dpr = Math.min(window.devicePixelRatio || 1, 2); canvas.width = Math.floor(width * dpr); canvas.height = Math.floor(height * dpr); };
     const project = (lon: number, lat: number, radius: number, cx: number, cy: number) => { const longitude = lon * Math.PI / 180 - rotation; const latitude = lat * Math.PI / 180; const depth = Math.cos(latitude) * Math.cos(longitude); return { x: cx + radius * Math.cos(latitude) * Math.sin(longitude), y: cy - radius * Math.sin(latitude), depth }; };
-    const vector = (lon: number, lat: number, seed: number) => { const longitude = (lon + focus.longitude) * Math.PI / 180; const latitude = lat * Math.PI / 180; const zonal = .42 + .3 * Math.cos(latitude * 2) + .18 * Math.sin(longitude * 1.7 + seed) + focus.bias; const meridional = .12 * Math.sin(longitude * 2.1 - seed) + .08 * Math.cos(latitude * 3); return { lon: zonal, lat: meridional }; };
+    const vector = (lon: number, lat: number, seed: number) => { const longitude = (lon + focus.longitude) * Math.PI / 180; const latitude = lat * Math.PI / 180; return { lon: .42 + .3 * Math.cos(latitude * 2) + .18 * Math.sin(longitude * 1.7 + seed) + focus.bias, lat: .12 * Math.sin(longitude * 2.1 - seed) + .08 * Math.cos(latitude * 3) }; };
     const drawStars = (context: CanvasRenderingContext2D) => { context.fillStyle = '#fff'; for (let index = 0; index < 180; index += 1) { const x = (index * 97.3) % width; const y = (index * 53.7) % height; context.globalAlpha = .18 + (index % 5) * .06; context.beginPath(); context.arc(x, y, index % 13 === 0 ? 1.5 : .55, 0, Math.PI * 2); context.fill(); } context.globalAlpha = 1; };
-    const drawGlobe = (context: CanvasRenderingContext2D, time: number) => {
-      const radius = Math.min(width, height) * (width < 600 ? .37 : .33); const cx = width * .55; const cy = height * .51;
-      const glow = context.createRadialGradient(cx - radius * .35, cy - radius * .42, radius * .04, cx, cy, radius * 1.5); glow.addColorStop(0, '#1c91aa'); glow.addColorStop(.52, '#0d547a'); glow.addColorStop(1, '#031c38'); context.fillStyle = glow; context.beginPath(); context.arc(cx, cy, radius, 0, Math.PI * 2); context.fill();
-      context.save(); context.beginPath(); context.arc(cx, cy, radius - 1, 0, Math.PI * 2); context.clip();
-      if (showGrid) { context.strokeStyle = 'rgba(157, 237, 225, .17)'; context.lineWidth = 1; for (let latitude = -60; latitude <= 60; latitude += 30) { const p = project(0, latitude, radius, cx, cy); context.beginPath(); context.ellipse(cx, p.y, radius, Math.abs(radius * Math.cos(latitude * Math.PI / 180)), 0, 0, Math.PI * 2); context.stroke(); } for (let longitude = -150; longitude <= 180; longitude += 30) { const p = project(longitude, 0, radius, cx, cy); context.beginPath(); context.ellipse(p.x, cy, Math.abs(radius * Math.cos((longitude - rotation * 180 / Math.PI) * Math.PI / 180)), radius, 0, 0, Math.PI * 2); context.stroke(); } }
-      context.fillStyle = 'rgba(106, 174, 137, .73)'; land.forEach(polygon => { context.beginPath(); polygon.forEach(([lon, lat], index) => { const p = project(lon, lat, radius, cx, cy); if (index === 0) context.moveTo(p.x, p.y); else context.lineTo(p.x, p.y); }); context.closePath(); context.fill(); });
-      particles.forEach(particle => { if (running) { particle.previousLon = particle.lon; particle.previousLat = particle.lat; const flow = vector(particle.lon, particle.lat, particle.seed); particle.lon += flow.lon * .025; particle.lat += flow.lat * .025; particle.age += 1; if (particle.lat > 84 || particle.lat < -84 || particle.lon > 190 || particle.lon < -190 || particle.age > 190) { particle.lon = ((particle.seed * 131) % 360) - 180; particle.lat = ((particle.seed * 47) % 140) - 70; particle.previousLon = particle.lon; particle.previousLat = particle.lat; particle.age = 0; } } const current = project(particle.lon, particle.lat, radius, cx, cy); const previous = project(particle.previousLon, particle.previousLat, radius, cx, cy); if (current.depth < .02 || previous.depth < .02) return; const flow = vector(particle.lon, particle.lat, particle.seed); const velocity = Math.min(1, Math.hypot(flow.lon, flow.lat)); context.strokeStyle = `hsla(${175 - velocity * 145}, 88%, ${70 - velocity * 17}%, ${.28 + current.depth * .62})`; context.lineWidth = .55 + current.depth * 1.25; context.beginPath(); context.moveTo(previous.x, previous.y); context.lineTo(current.x, current.y); context.stroke(); });
-      const marker = project(focus.longitude, 14, radius, cx, cy); if (marker.depth > 0) { context.strokeStyle = '#9af4df'; context.lineWidth = 1.5; context.globalAlpha = .85; context.beginPath(); context.arc(marker.x, marker.y, 7 + Math.sin(time / 320) * 3, 0, Math.PI * 2); context.stroke(); context.fillStyle = '#d8fff6'; context.beginPath(); context.arc(marker.x, marker.y, 2.5, 0, Math.PI * 2); context.fill(); context.globalAlpha = 1; }
-      context.restore();
-      const night = context.createRadialGradient(cx - radius * .45, cy - radius * .28, radius * .12, cx + radius * .26, cy + radius * .12, radius * 1.18); night.addColorStop(0, 'rgba(0, 7, 19, 0)'); night.addColorStop(.58, 'rgba(0, 7, 19, .08)'); night.addColorStop(1, 'rgba(0, 4, 14, .72)'); context.fillStyle = night; context.beginPath(); context.arc(cx, cy, radius, 0, Math.PI * 2); context.fill();
-      const atmosphere = context.createRadialGradient(cx, cy, radius * .9, cx, cy, radius * 1.08); atmosphere.addColorStop(0, 'rgba(130, 239, 233, .2)'); atmosphere.addColorStop(.45, 'rgba(130, 239, 233, .08)'); atmosphere.addColorStop(1, 'rgba(130, 239, 233, 0)'); context.fillStyle = atmosphere; context.beginPath(); context.arc(cx, cy, radius * 1.08, 0, Math.PI * 2); context.fill();
-      context.strokeStyle = 'rgba(147, 239, 229, .68)'; context.lineWidth = 1.5; context.beginPath(); context.arc(cx, cy, radius, 0, Math.PI * 2); context.stroke();
-    };
+    const drawGrid = (context: CanvasRenderingContext2D, radius: number, cx: number, cy: number) => { if (!showGrid) return; context.strokeStyle = 'rgba(157, 237, 225, .2)'; context.lineWidth = 1; for (let latitude = -60; latitude <= 60; latitude += 30) { const point = project(0, latitude, radius, cx, cy); context.beginPath(); context.ellipse(cx, point.y, radius, Math.abs(radius * Math.cos(latitude * Math.PI / 180)), 0, 0, Math.PI * 2); context.stroke(); } for (let longitude = -150; longitude <= 180; longitude += 30) { const point = project(longitude, 0, radius, cx, cy); context.beginPath(); context.ellipse(point.x, cy, Math.abs(radius * Math.cos((longitude - rotation * 180 / Math.PI) * Math.PI / 180)), radius, 0, 0, Math.PI * 2); context.stroke(); } };
+    const drawLand = (context: CanvasRenderingContext2D, radius: number, cx: number, cy: number) => { lands.forEach(land => { context.beginPath(); let open = false; land.points.forEach(([lon, lat]) => { const point = project(lon, lat, radius, cx, cy); if (point.depth > -.15) { if (!open) { context.moveTo(point.x, point.y); open = true; } else context.lineTo(point.x, point.y); } else if (open) { context.closePath(); open = false; } }); if (open) context.closePath(); context.fillStyle = land.color; context.globalAlpha = .88; context.fill(); context.strokeStyle = 'rgba(16, 50, 47, .56)'; context.lineWidth = 1; context.stroke(); }); context.globalAlpha = 1; };
+    const drawLabels = (context: CanvasRenderingContext2D, radius: number, cx: number, cy: number) => { context.textAlign = 'center'; context.textBaseline = 'middle'; labels.forEach(label => { const point = project(label.lon, label.lat, radius, cx, cy); if (point.depth < .24) return; context.font = `${label.size}px ${getComputedStyle(document.documentElement).getPropertyValue('--font-sans') || 'sans-serif'}`; context.fillStyle = label.text.includes('洲') ? 'rgba(235, 255, 226, .72)' : 'rgba(180, 246, 239, .62)'; context.shadowColor = '#031525'; context.shadowBlur = 5; context.fillText(label.text, point.x, point.y); }); context.shadowBlur = 0; };
+    const drawParticles = (context: CanvasRenderingContext2D, radius: number, cx: number, cy: number) => { particles.forEach(particle => { if (running) { particle.previousLon = particle.lon; particle.previousLat = particle.lat; const flow = vector(particle.lon, particle.lat, particle.seed); particle.lon += flow.lon * .22; particle.lat += flow.lat * .22; particle.age += 1; if (particle.lat > 84 || particle.lat < -84 || particle.lon > 190 || particle.lon < -190 || particle.age > 190) { particle.lon = ((particle.seed * 131) % 360) - 180; particle.lat = ((particle.seed * 47) % 140) - 70; particle.previousLon = particle.lon; particle.previousLat = particle.lat; particle.age = 0; } } const current = project(particle.lon, particle.lat, radius, cx, cy); const flow = vector(particle.lon, particle.lat, particle.seed); const tail = project(particle.lon - flow.lon * 1.8, particle.lat - flow.lat * 1.8, radius, cx, cy); if (current.depth < .02 || tail.depth < .02) return; const velocity = Math.min(1, Math.hypot(flow.lon, flow.lat)); context.strokeStyle = `hsla(${175 - velocity * 145}, 88%, ${70 - velocity * 17}%, ${.42 + current.depth * .52})`; context.lineWidth = .7 + current.depth * 1.4; context.beginPath(); context.moveTo(tail.x, tail.y); context.lineTo(current.x, current.y); context.stroke(); }); };
+    const drawGlobe = (context: CanvasRenderingContext2D, time: number) => { const baseRadius = Math.min(width, height) * (width < 600 ? .37 : .33); const radius = baseRadius * zoom; const cx = width > 720 ? width * .56 : width * .5; const cy = height * .51; const glow = context.createRadialGradient(cx - radius * .35, cy - radius * .42, radius * .04, cx, cy, radius * 1.5); glow.addColorStop(0, '#2aa5b7'); glow.addColorStop(.52, '#0d547a'); glow.addColorStop(1, '#031c38'); context.fillStyle = glow; context.beginPath(); context.arc(cx, cy, radius, 0, Math.PI * 2); context.fill(); context.save(); context.beginPath(); context.arc(cx, cy, radius - 1, 0, Math.PI * 2); context.clip(); drawGrid(context, radius, cx, cy); drawLand(context, radius, cx, cy); drawParticles(context, radius, cx, cy); const marker = project(focus.longitude, focus.latitude, radius, cx, cy); if (marker.depth > 0) { context.strokeStyle = '#9af4df'; context.lineWidth = 1.5; context.globalAlpha = .9; context.beginPath(); context.arc(marker.x, marker.y, 7 + Math.sin(time / 320) * 3, 0, Math.PI * 2); context.stroke(); context.fillStyle = '#d8fff6'; context.beginPath(); context.arc(marker.x, marker.y, 2.5, 0, Math.PI * 2); context.fill(); } context.restore(); drawLabels(context, radius, cx, cy); const night = context.createRadialGradient(cx - radius * .45, cy - radius * .28, radius * .12, cx + radius * .26, cy + radius * .12, radius * 1.18); night.addColorStop(0, 'rgba(0, 7, 19, 0)'); night.addColorStop(.58, 'rgba(0, 7, 19, .08)'); night.addColorStop(1, 'rgba(0, 4, 14, .72)'); context.fillStyle = night; context.beginPath(); context.arc(cx, cy, radius, 0, Math.PI * 2); context.fill(); const atmosphere = context.createRadialGradient(cx, cy, radius * .9, cx, cy, radius * 1.08); atmosphere.addColorStop(0, 'rgba(130, 239, 233, .2)'); atmosphere.addColorStop(.45, 'rgba(130, 239, 233, .08)'); atmosphere.addColorStop(1, 'rgba(130, 239, 233, 0)'); context.fillStyle = atmosphere; context.beginPath(); context.arc(cx, cy, radius * 1.08, 0, Math.PI * 2); context.fill(); context.strokeStyle = 'rgba(147, 239, 229, .72)'; context.lineWidth = 1.5; context.beginPath(); context.arc(cx, cy, radius, 0, Math.PI * 2); context.stroke(); };
     const render = (time: number) => { if (!canvas) return; const context = canvas.getContext('2d'); if (!context) return; const elapsed = lastTime ? time - lastTime : 16; if (running && !dragging) rotation = (rotation + elapsed * .000018) % (Math.PI * 2); context.setTransform(dpr, 0, 0, dpr, 0, 0); context.clearRect(0, 0, width, height); const background = context.createRadialGradient(width * .55, height * .47, 10, width * .55, height * .47, Math.max(width, height) * .72); background.addColorStop(0, '#082941'); background.addColorStop(.6, '#03172c'); background.addColorStop(1, '#020813'); context.fillStyle = background; context.fillRect(0, 0, width, height); drawStars(context); drawGlobe(context, time); lastTime = time; requestAnimationFrame(render); };
+    const setZoom = (value: number) => { zoom = Math.max(.72, Math.min(2.15, value)); zoomLevel!.textContent = `${Math.round(zoom * 100)}%`; };
     select?.addEventListener('change', () => { focus = places[select.value]; directionLabel!.textContent = `${String(focus.direction).padStart(3, '0')}°`; speedLabel!.textContent = `${focus.speed} km/h`; note!.innerHTML = `${focus.note}<br />本地演示风场`; });
-    toggle?.addEventListener('click', () => { running = !running; toggle!.innerHTML = running ? '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1zM5 4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z"/></svg>暂停风场' : '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg>继续风场'; });
+    toggle?.addEventListener('click', () => { running = !running; toggle!.innerHTML = running ? '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1zM5 4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v16a1 1 0 0 1-1-1H6a1 1 0 0 1-1-1z"/></svg>暂停风场' : '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg>继续风场'; });
     gridToggle?.addEventListener('click', () => { showGrid = !showGrid; gridToggle.setAttribute('aria-pressed', String(showGrid)); gridToggle.textContent = showGrid ? '经纬线' : '纯风场'; });
+    zoomIn?.addEventListener('click', () => setZoom(zoom + .15)); zoomOut?.addEventListener('click', () => setZoom(zoom - .15));
+    canvas?.addEventListener('wheel', event => { event.preventDefault(); setZoom(zoom + (event.deltaY < 0 ? .1 : -.1)); }, { passive: false });
+    canvas?.addEventListener('dblclick', () => setZoom(zoom + .25));
     canvas?.addEventListener('pointerdown', event => { dragging = true; lastX = event.clientX; canvas.setPointerCapture(event.pointerId); });
     canvas?.addEventListener('pointermove', event => { if (!dragging) return; rotation += (event.clientX - lastX) * .006; lastX = event.clientX; });
     const endDrag = () => { dragging = false; }; canvas?.addEventListener('pointerup', endDrag); canvas?.addEventListener('pointercancel', endDrag);
-    new ResizeObserver(resize).observe(canvas!); resize(); requestAnimationFrame(render);
+    new ResizeObserver(resize).observe(canvas!); resize(); setZoom(1); requestAnimationFrame(render);
   </script>
 </Site>

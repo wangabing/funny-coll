@@ -1,12 +1,3 @@
-export const zoomquilt = {
-  slug: 'zoomquilt',
-  title: '无尽画室',
-  original: 'Zoomquilt',
-  category: '沉浸空间',
-  cover: 'experiments/zoomquilt/cover.svg',
-  description: '沿着一幅画继续往里走，每一层都有一件小事。',
-} as const;
-
 export const silk = {
   slug: 'silk',
   title: '星尘画布',
@@ -34,4 +25,4 @@ export const songMaker = {
   description: '点亮几格，把今天编成一段短歌。',
 } as const;
 
-export const experiments = [zoomquilt, silk, earth, songMaker] as const;
+export const experiments = [silk, earth, songMaker] as const;
