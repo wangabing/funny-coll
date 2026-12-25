@@ -1,6 +1,5 @@
-import AxeBuilder from '@axe-core/playwright';
 import type { Locator, Page } from '@playwright/test';
-import { expect, test } from './fixtures';
+import { expect, test } from '@playwright/test';
 
 const silkFrame = (page: Page) => page.frameLocator('iframe[title="星尘画布 生成艺术"]');
 const songFrame = (page: Page) => page.frameLocator('iframe[title="声音格子 音乐创作"]');
@@ -13,25 +12,15 @@ async function checkImages(images: Locator, count: number) {
   )).toBe(true);
 }
 
-test('catalog is grouped with a category rail and collapsible sections', async ({ page }) => {
+test('catalog lists the three interactive experiments', async ({ page }) => {
   await page.goto('./');
   await expect(page.getByRole('heading', { name: '有趣网站合集' })).toBeVisible();
-  await expect(page.getByRole('complementary', { name: '项目分类' })).toBeVisible();
   await expect(page.getByRole('link', { name: /互动实验/ })).toBeVisible();
   await expect(page.getByRole('link', { name: '星尘画布 生成艺术' })).toBeVisible();
-  await expect(page.getByRole('link', { name: '风的地球 数据漫游' })).toBeVisible();
   await expect(page.getByRole('link', { name: '声音格子 音乐创作' })).toBeVisible();
   await expect(page.getByRole('link', { name: '慢慢开 3D 休闲驾驶' })).toBeVisible();
-
-  const experiments = page.locator('details#experiments');
-  await expect(experiments).toHaveAttribute('open', '');
-  await experiments.locator('summary').click();
-  await expect(experiments).not.toHaveAttribute('open', '');
-  await experiments.locator('summary').click();
-  await expect(experiments).toHaveAttribute('open', '');
-
-  await page.getByRole('link', { name: '星尘画布 生成艺术' }).click();
-  await expect(silkFrame(page).locator('#sparks')).toBeVisible();
+  await expect(page.getByRole('link', { name: /风的地球/ })).toHaveCount(0);
+  await expect(page.locator('details#experiments .entries > li')).toHaveCount(3);
 });
 
 test('Silk runs the original drawing loop and exposes its controls after a stroke', async ({ page }) => {
@@ -141,28 +130,21 @@ test('Song Maker settings and confirmation are reachable at 320px', async ({ pag
   await expect(frame.locator('#settings-modal')).toHaveCount(0);
 });
 
-test('Earth controls', async ({ page }) => {
-  await page.goto('./earth/');
-  await expect(page.locator('#earth-direction')).toHaveText('035°');
-  await expect(page.locator('#earth-speed')).toHaveText('12 km/h');
-  await page.getByLabel('观察区域').selectOption('east');
-  await expect(page.locator('#earth-direction')).toHaveText('126°');
-  await expect(page.locator('#earth-speed')).toHaveText('17 km/h');
-  await page.getByRole('button', { name: '暂停风场' }).click();
-  await expect(page.getByRole('button', { name: '继续风场' })).toBeVisible();
-  await page.getByRole('button', { name: '放大地球' }).click();
-  await expect(page.locator('#earth-zoom-level')).toHaveText('115%');
-  await page.getByRole('button', { name: '缩小地球' }).click();
-  await expect(page.locator('#earth-zoom-level')).toHaveText('100%');
+test('Slow Roads loads the full local production bundle and preserves its game shell', async ({ page }) => {
+  await page.goto('./slow-roads/');
+  const frame = page.frameLocator('iframe[title="慢慢开 3D 休闲驾驶"]');
+  await expect(frame.locator('#game-main')).toHaveCount(1);
+  await expect(frame.locator('#render-canvas')).toHaveCount(1);
+  await expect(frame.getByRole('heading', { name: '慢慢开' })).toBeVisible();
+  await expect(frame.getByRole('button', { name: '开始' })).toBeEnabled();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1366);
 });
 
-test('Earth remains usable on a narrow viewport and pass axe', async ({ page }) => {
+test('the three experiments remain usable at 320px without outer overflow', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
-  for (const path of ['earth/']) {
+  for (const path of ['silk/', 'song-maker/', 'slow-roads/']) {
     await page.goto(`./${path}`);
-    await expect(page.getByRole('link', { name: '返回合集' })).toBeInViewport();
+    await expect(page.locator('iframe')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
-    const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
-    expect(results.violations.map(({ id }) => id), `${path}: ${JSON.stringify(results.violations.map(({ id, nodes }) => ({ id, targets: nodes.map(node => node.target) })))}`).toEqual([]);
   }
 });

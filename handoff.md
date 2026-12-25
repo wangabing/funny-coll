@@ -1,5 +1,10 @@
 # funny-coll 工作交接
 
+## 2026-12-25 互动页面发布（进行中）
+
+- 用户询问有无遗留问题，并要求无阻塞后提交 GitHub、上线。复核本机两个入口 HTTP 200，173 个文件与工作区一致，资源单测 2/2。当前核对待推送版本、正式站部署流程和验证范围。
+- 已核对 GitHub main 与本地基线相同，待发布范围包含慢慢开、星尘画布、声音格子及现有[三入口目录](src/data/experiments.ts)，沿用本地已移除 Earth 的状态。生产 ZIP 和 3 个额外媒体不纳入提交。通过本机 libgit2 验证远端访问，下一步推送后跟进 [Pages 检查与发布](.github/workflows/pages.yml)。
+
 ## 2026-12-25 Silk 与 Song Maker 页面清理
 
 - [星尘画布](public/replicas/silk/index.html)移除 Share、App Store、公告、社交与反馈外链。汉化绘制、颜色与对称、保存提示，移除移动端广告遮挡，保留全屏、撤销和本机画作预览。

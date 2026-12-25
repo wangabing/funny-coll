@@ -7,15 +7,6 @@ export const silk = {
   description: '拖动指尖，画一张只在此刻出现的星图。',
 } as const;
 
-export const earth = {
-  slug: 'earth',
-  title: '风的地球',
-  original: 'Earth',
-  category: '数据漫游',
-  cover: 'experiments/earth/cover.svg',
-  description: '把风的方向变成一张会呼吸的蓝色地图。',
-} as const;
-
 export const songMaker = {
   slug: 'song-maker',
   title: '声音格子',
@@ -34,4 +25,4 @@ export const slowRoads = {
   description: '驶向无尽地平线，把一段路开成放松的风景。',
 } as const;
 
-export const experiments = [silk, earth, songMaker, slowRoads] as const;
+export const experiments = [silk, songMaker, slowRoads] as const;

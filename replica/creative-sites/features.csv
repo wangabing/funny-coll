@@ -1,17 +1,24 @@
 feature,area,priority,original,clone,notes
 首页按类型分组,catalog,must,no,yes,左侧分类导航和右侧 details 折叠分组
-三个互动实验入口,catalog,must,no,yes,星尘画布、风的地球、声音格子
-星尘画布指针绘制,silk,must,yes,yes,Canvas 对称生成
-星尘画布换色和清空,silk,should,yes,yes,四种原创颜色和清空按钮
-星尘画布导出图片,silk,should,yes,yes,浏览器下载 PNG
-风的地球动态风场,earth,must,yes,yes,本地生成粒子流线
-风的地球三维球体投影,earth,should,yes,yes,Canvas 三维投影、球面遮挡和大气边缘
-风的地球地点切换,earth,should,yes,yes,四个本站地点故事和风速读数
-风的地球暂停与拖动,earth,should,yes,yes,按钮暂停和指针拖动旋转
-声音格子点选音符,song-maker,must,yes,yes,16 拍 × 8 音阶加低音轨
-声音格子播放和停止,song-maker,must,yes,yes,Web Audio API 和播放头
-声音格子速度调整,song-maker,should,yes,yes,70 至 160 BPM
-声音格子经典乐章示例,song-maker,should,no,yes,卡农、小夜曲和歌剧序曲可一键载入并继续编辑
-窄屏无水平溢出,accessibility,must,no,yes,320px 浏览器回归
-原站素材与代码复用,assets,must,yes,skip,清洁室实现，不进入发布物
-实时外部数据,network,could,yes,skip,首批使用本地演示数据保证稳定性
+三个互动实验入口,catalog,must,no,yes,Silk、Song Maker 和 Slow Roads
+Silk 默认生成画,silk,must,yes,yes,本地复制原站初始化画布和默认状态
+Silk 指针绘制,silk,must,yes,yes,复制原站 Canvas 对称绘制和触控事件
+Silk 控制栏,silk,must,yes,yes,New、Share、Fullscreen、Save Picture、Controls 和 Undo
+Silk 颜色与参数,silk,should,yes,yes,颜色盘、旋转对称、镜像和螺旋控制
+Silk 缩略图与保存,silk,should,yes,yes,绘制后出现缩略图并支持保存图片
+Song Maker 旋律网格,song-maker,must,yes,yes,原站 Canvas 网格和点击音符
+Song Maker 鼓组网格,song-maker,must,yes,yes,原站 percussion 区域和节拍线
+Song Maker 播放和停止,song-maker,must,yes,yes,原站播放头和循环播放
+Song Maker 原始采样,song-maker,must,yes,yes,本地复制乐器和鼓组采样音频
+Song Maker 工具栏,song-maker,should,yes,yes,乐器、鼓组、Tempo、Mic、Settings、Undo 和 Save
+窄屏布局,accessibility,must,no,yes,320px 浏览器回归
+原站统计和第三方注入,assets,must,yes,skip,本地副本移除统计、社交脚本和 Cookie 注入
+Earth 实验,earth,must,yes,skip,按用户要求从产品中删除
+Slow Roads 本地生产入口,slow-roads,must,yes,yes,完整静态 bundle 从本地同源路径加载
+Slow Roads 开始和渲染画布,slow-roads,must,yes,yes,原始 begin 流程和 WebGL render-canvas
+Slow Roads 无限道路和程序地形,slow-roads,must,yes,yes,保留原生产 bundle 的道路生成和场景推进
+Slow Roads 车辆驾驶,slow-roads,must,yes,yes,WASD、方向键、加速、手刹和自动驾驶
+Slow Roads 场景和天气,slow-roads,must,yes,yes,季节、天气、场景、地形和远景配置
+Slow Roads 摄像机和界面,slow-roads,should,yes,yes,摄像机、仪表盘、速度、距离和界面切换
+Slow Roads 音效与音乐,slow-roads,should,yes,yes,车辆声音、环境声和原始音频控制
+Slow Roads 外部跳转,assets,must,yes,skip,按用户要求移除捐赠、社群、作者和第三方页面跳转

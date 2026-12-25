@@ -26,7 +26,7 @@ const isExperiment = (entry: Game | typeof experiments[number]): entry is typeof
 
 const sections = [
   { id: 'featured', label: '先玩这些', note: '小站的熟面孔', entries: selectGames(featuredSlugs), kind: 'games' },
-  { id: 'experiments', label: '互动实验', note: '四个正在生长的新入口', entries: experiments, kind: 'experiments' },
+  { id: 'experiments', label: '互动实验', note: '三个正在生长的新入口', entries: experiments, kind: 'experiments' },
   { id: 'arcade', label: '街机动作', note: '投币以后，马上开打', entries: selectGames(arcadeSlugs), kind: 'games' },
   { id: 'nes', label: '红白机', note: '一颗按键也能走很远', entries: selectGames(nesSlugs), kind: 'games' },
   { id: 'rpg', label: '角色扮演', note: '把一段下午留在这里', entries: selectGames(rolePlayingSlugs), kind: 'games' },
