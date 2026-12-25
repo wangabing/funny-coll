@@ -1,17 +1,19 @@
 # funny-coll 工作交接
 
-## 2026-12-25 单机角色扮演游戏下架（进行中）
+## 2026-12-25 单机角色扮演游戏下架
 
 - 用户追加下架要求，移除该游戏及全部专用代码、信息、测试和资源。先排查目录、共享播放器、许可和文档引用，再核验旧地址和其余互动页面的正式发布。
 - 已移除独立页面、18 个游戏文件、两份测试、两篇专属资料和本机来源记录，清理首页、[游戏目录](src/data/games.ts)、[共享播放器](src/components/FrameGamePlayer.astro)、[许可生成](scripts/write-notices.mjs)及交接中的相关信息。类型检查零诊断，单测 20/20，根路径和子路径各构建 42 页，构建结果无已移除的页面、脚本和资源引用。
+- 下架提交 [dd561ea](https://github.com/wangabing/funny-coll/commit/dd561ea) 已推送，远端清单全部 1853 个文件与本地提交相符。重启本机 4321 服务后，旧入口及 18 个原资源地址均为 404，三个互动入口仍在。跟进[本次部署](https://github.com/wangabing/funny-coll/actions/runs/51747084509)。
+- 本次部署两条路径、浏览器回归、正式构建和发布均成功。正式站首页已移除入口，旧页面和 18 个资源地址全部 404，三个互动页面的 367 个线上文件与本机逐字节相同。下架前的旧运行已从安装阶段恢复，为保证最终部署顺序，带上本轮验收摘要再次发布当前版本。
 
-## 2026-12-25 互动页面发布（进行中）
+## 2026-12-25 互动页面发布
 
-- 用户询问有无遗留问题，并要求无阻塞后提交 GitHub、上线。复核本机两个入口 HTTP 200，173 个文件与工作区一致，资源单测 2/2。当前核对待推送版本、正式站部署流程和验证范围。
-- 已核对 GitHub main 与本地基线相同，待发布范围包含慢慢开、星尘画布、声音格子及现有[三入口目录](src/data/experiments.ts)，沿用本地已移除 Earth 的状态。生产 ZIP 和 3 个额外媒体不纳入提交。通过本机 libgit2 验证远端访问，下一步推送后跟进 [Pages 检查与发布](.github/workflows/pages.yml)。
+- 用户询问有无遗留问题，并要求无阻塞后提交 GitHub、上线。复核本机两个入口 HTTP 200，173 个文件与工作区一致，资源单测 2/2。
+- 已核对 GitHub main 与本地基线相同，待发布范围包含慢慢开、星尘画布、声音格子及现有[三入口目录](src/data/experiments.ts)，沿用本地已移除 Earth 的状态。通过本机 libgit2 验证远端访问。
 - 首批代码 [150990e](https://github.com/wangabing/funny-coll/commit/150990e) 已推送，[工作流](https://github.com/wangabing/funny-coll/actions/runs/51745202170)已启动。用户补充要求把代码、资源全部提交并核实线上体验。复核发现三个本地可选媒体与已暂存的原始生产归档尚未推送，接着补齐，归档只保存在仓库。压缩包完整性和来源文档校验值一致。
 - 已补入阴天环境音、地形图和掉头图标以及生产归档。重新构建 43 页，[一致性检查](scripts/verify-experiments.mjs)核对 Git 清单、工作区、构建和本机静态服务内容，三个目录分别为 18、155、194 个文件，全部一致。开发服务会重定向旧的空占位文件 `blank`，静态构建保留该文件。
-- [178167c](https://github.com/wangabing/funny-coll/commit/178167c) 已推送。通过 GitHub 目录 API 复核，367 个页面资源、113 个 src 文件、24 个测试文件和生产 ZIP 的 Git 对象与本机一致。[Pages 回归与部署](https://github.com/wangabing/funny-coll/actions/runs/51745590076)正在运行。
+- [178167c](https://github.com/wangabing/funny-coll/commit/178167c) 已推送。通过 GitHub 目录 API 复核，367 个页面资源、113 个 src 文件、24 个测试文件和生产 ZIP 的 Git 对象与本机一致。[Pages 回归与部署](https://github.com/wangabing/funny-coll/actions/runs/51745590076)由上方的下架版本接续。
 
 ## 2026-12-25 Silk 与 Song Maker 页面清理
 
