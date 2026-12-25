@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width">
+	<link rel="stylesheet" href="css/normalize.css">
+	<link rel="stylesheet" href="css/font-awesome.css">
+	<link rel="stylesheet" href="css/site.css?v=20261225c">
+	<script src="js/jquery-1.8.1.min.js"></script>
+	<script src="js/jquery.fullscreen.js"></script>
+	<script src="js/underscore.min.js"></script>
+	<script src="js/knockout-2.2.0.min.js"></script>
+	<script src="js/d3.v3.min.js"></script>
+	<script src="js/keymaster.js"></script>
+	<script src="js/noise.js"></script>
+	<script src="js/detect.js"></script>
+	<script src="js/site.js?v=20261225c"></script>
+	<title>星尘画布</title>
+</head>
+
+<body data-bind="css: { 'silk-active': silkActive, 'mouse-over-previewable-controls': mouseOverControls, 'mouse-down-on-slider': mouseDownOnSlider }">
+	<div id="canvii-container">
+		<div id="main-controls" class="controls-container">
+			<div class="row btn-row">
+				<button type="button" class="btn" id="btn-new" data-bind="click: clear, css: { visible: notPristine }">
+					<span class="text">新画布</span>
+				</button>
+			</div>
+
+			<div class="row">
+				<button type="button" class="btn silk-icon" data-bind="attr: { 'aria-label': isFullscreen() ? '退出全屏' : '全屏' }, click: toggleFullscreen, css: { visible: notPristine }">
+					<span class="contents"><i class="icon-fullscreen"></i></span>
+					<span class="tt" data-bind="visible: isFullscreen">退出全屏</span>
+					<span class="tt" data-bind="visible: isNotFullscreen">全屏</span>
+				</button>
+
+				<button type="button" class="btn silk-icon" data-bind="attr: { 'aria-label': '保存图片' }, click: download, css: { visible: notPristine }">
+					<span class="contents"><i class="icon-camera"></i></span>
+					<span class="tt">保存图片</span>
+				</button>
+
+				<button type="button" class="btn silk-icon" id="selected-color-icon" data-bind="attr: { 'aria-label': '颜色与对称' }, click: toggleAllControls, css: { visible: notPristine }">
+					<span class="contents"><i class="icon-circle"></i></span>
+					<span class="tt">颜色与对称</span>
+				</button>
+
+				<button type="button" class="btn silk-icon" data-bind="attr: { 'aria-label': nextUndoIsRedo() ? '重做' : '撤销' }, click: undo, css: { visible: notPristine, 'flip-icon': nextUndoIsRedo }">
+					<span class="contents"><i class="icon-undo"></i></span>
+					<span class="tt" data-bind="visible: nextUndoIsNotRedo">撤销</span>
+					<span class="tt" data-bind="visible: nextUndoIsRedo">重做</span>
+				</button>
+			</div>
+
+			<div class="row controls-row download-row" data-bind="css: { visible: showDownload }">
+				<p class="instructions">右键点击或长按图片即可保存。</p>
+				<img id="download-image" alt="画作预览">
+			</div>
+
+			<div class="row controls-row color-and-symmetry-row" data-bind="css: { visible: showColorPicker }">
+				<svg id="colorpicker"></svg>
+				<div class="label" style="text-align: center;">拖动颜色，让它们自然融合。</div>
+
+				<div id="symmetry-controls">
+					<div class="one-d slider control" id="sym-num-rotations">
+						<div class="slider-bg">
+							<div class="ticks">
+								<div class="tick one"></div><div class="tick two"></div><div class="tick three"></div>
+								<div class="tick four"></div><div class="tick five"></div><div class="tick six"></div>
+							</div>
+							<div class="slider-bg-pc"></div>
+						</div>
+						<div class="handle"></div><div class="ghost-handle"></div>
+					</div>
+					<div id="sym-num-rotations-label" class="label"></div>
+					<div class="toggle control" id="toggle-mirror" data-bind="click: toggleMirror, css: { on: mirror }">
+						<div class="description">中心镜像</div>
+						<div class="state"><span class="state-on">开</span><span class="state-off">关</span></div>
+					</div>
+					<div class="toggle control" id="toggle-spiral" data-bind="click: toggleSpiral, css: { on: spiral }">
+						<div class="description">向中心旋转</div>
+						<div class="state"><span class="state-on">开</span><span class="state-off">关</span></div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<canvas id="silk-1" class="silk-canvas active"></canvas>
+		<canvas id="silk-2" class="silk-canvas buffer"></canvas>
+		<canvas id="sparks" aria-label="拖动画出对称光线"></canvas>
+	</div>
+
+	<div id="intro-center" data-bind="css: { visible: showIntro }">
+		<img class="logo" src="img/silk_text.png" width="250" height="250" alt="星尘画布">
+	</div>
+	<div id="intro-draw-something" data-bind="css: { visible: showIntro }">
+		按住并拖动，画出光的轨迹
+	</div>
+	<div id="tips">
+		<div class="tip">按 <b>空格</b> 开始新画布。</div>
+		<div class="tip">按 <b>Z</b> 撤销。</div>
+		<div class="magic tip">试试不同的颜色和对称方式。</div>
+		<div class="tip">让线条在画布上自由生长。</div>
+	</div>
+</body>
+</html>

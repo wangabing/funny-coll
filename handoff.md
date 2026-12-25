@@ -1,5 +1,14 @@
 # funny-coll 工作交接
 
+## 2026-12-25 Silk 与 Song Maker 页面清理
+
+- [星尘画布](public/replicas/silk/index.html)移除 Share、App Store、公告、社交与反馈外链。汉化绘制、颜色与对称、保存提示，移除移动端广告遮挡，保留全屏、撤销和本机画作预览。
+- [声音格子](public/replicas/song-maker/index.html)汉化工具栏、设置、音色和弹窗，移除 About 及内容、第三方链接和统计。取消原站云端上传和地址改写，改为[本机导出 MIDI 与 WAV](public/replicas/song-maker/client/local.js)。已处理缺少 MIDI 支持时的未捕获异常。
+- 修复 19 个 gzip 压缩的 SVG、弹窗路径和两种打击乐器图标匹配。初始 44 张独立 SVG 全部通过 XML 解析，移出 4 张无用推广图片后，40 张独立及 36 张内嵌 SVG 均可渲染。逐字节核对本机两个页面的 173 个静态文件，含 110 个音频采样。
+- Node 24 类型检查零诊断，含[资源回归](tests/creative-assets.test.ts)在内的单测 22/22。根路径及 `/funny-coll/` 各构建 43 页，核对两个副本产物与源码一致。用临时 DOM、Canvas 和 Web Audio 环境检查绘制、镜像、PNG 预览、设置重开、九种音色、单音播放状态和两种导出文件的文件头与数据。
+- [浏览器回归](tests/browser/experiments.spec.ts)已补充图片解码、设置、音色、下载和窄屏操作。桌面连接过期，后台 Chromium 仍遇到 SIGTRAP，WebKit 和 Firefox 也未启动成功。浏览器用例仅完成发现，实际排版、窄屏点击和下载仍待桌面会话复测。
+- 本机服务保持运行，可试用[星尘画布](http://127.0.0.1:4321/silk/)及[声音格子](http://127.0.0.1:4321/song-maker/)。未上线。仅提交这两个页面、资源、测试和交接，保留原暂存的 ZIP 及 Earth、首页和其他既有修改。
+
 ## 2026-12-25 慢慢开中文界面
 
 - 按用户要求将[开场页](public/replicas/slow-roads/index.html)和游戏动态界面同步为「慢慢开」「沉浸在无尽的驾驶中」「开始」，去掉作者图标、署名、许可、About 及其下方内容和驾驶中的捐赠入口。同步目录名称、封面、标签页、[中文样式](public/replicas/slow-roads/zh-CN.css)和清单，原作信息留在[来源记录](docs/slow-roads-evaluation.md)。

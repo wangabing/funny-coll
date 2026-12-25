@@ -1,0 +1,32 @@
+#song-export {
+  width: min(320px, 90vw);
+  margin: auto;
+  padding: 24px;
+  border: 0;
+  border-radius: 18px;
+  text-align: center;
+  color: #455563;
+  background: white;
+  font: 16px/1.5 system-ui, sans-serif;
+}
+#song-export::backdrop { background: rgb(29 47 61 / 40%); }
+#song-export h2 { margin: 0 0 8px; font-size: 21px; }
+#song-export button {
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px;
+  cursor: pointer;
+  border: 0;
+  border-radius: 24px;
+  font: inherit;
+  background: #e5f6ff;
+  color: #065d8c;
+}
+#song-export button:hover { background: #ceeeff; }
+#song-export button:disabled { cursor: wait; opacity: .6; }
+#song-export form button { color: #53626b; background: #f5f5f5; }
+#song-export [role="status"]:empty { display: none; }
+#settings-modal .quantity button { border: 0; padding: 0; }
+#settings-modal .quantity img { display: block; }
+#settings-modal .setting-group select { appearance: none; }
+#topbar #header-back { font-size: 0; overflow: hidden; }

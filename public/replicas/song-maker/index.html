@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+	<meta charset="utf-8">
+	<base href="client/">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+	<meta name="description" content="声音格子是一个可以自由编排旋律、节奏和音色的音乐工作台。">
+	<link rel="icon" href="images/favicon.png" type="image/png">
+	<link rel="stylesheet" href="local.css">
+	<title>声音格子</title>
+</head>
+
+<body>
+	<div id="incompatible" style="display: none; text-align: center;">
+		<div class="wrapper" style="padding: 20px;">
+			<img src="images/page-incompatible.svg" alt="浏览器不兼容">
+			<p>抱歉，当前浏览器无法播放声音。</p>
+			<p>请使用支持音频的现代浏览器。</p>
+		</div>
+	</div>
+	<script>
+		var fallbackEl = document.getElementById('incompatible');
+		if (!(window.AudioContext || window.webkitAudioContext)) {
+			fallbackEl.style.display = 'flex';
+		}
+	</script>
+	<dialog id="song-export" aria-labelledby="export-title">
+		<h2 id="export-title">导出作品</h2>
+		<button type="button" data-format="wav">下载 WAV 音频</button>
+		<button type="button" data-format="midi">下载 MIDI 文件</button>
+		<p role="status"></p>
+		<form method="dialog"><button>取消</button></form>
+	</dialog>
+	<script src="local.js"></script>
+	<script src="build/Main.js?v=20261225" charset="utf-8"></script>
+</body>
+</html>

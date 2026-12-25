@@ -1,111 +1,19 @@
 ---
-import Site from '../../layouts/Site.astro';
-import Icon from '../../components/Icon.astro';
-import { silk } from '../../data/experiments';
-import '../../styles/experiments.css';
 const base = import.meta.env.BASE_URL;
 ---
-<Site title={`${silk.title} | 有趣小站`}>
-  <main class="experiment-page silk-page">
-    <canvas id="silk-canvas" aria-label="拖动指针编织一幅对称发光画"></canvas>
-    <div class="experiment-ui experiment-topbar">
-      <a class="experiment-back" href={base} aria-label="返回合集" title="返回合集"><Icon name="back" /></a>
-      <div class="experiment-title silk-title">
-        <span class="experiment-kicker">A DRAWING MACHINE FOR YOUR HAND</span>
-        <h1>{silk.title}</h1>
-        <p>{silk.description}</p>
-      </div>
-      <span class="experiment-badge">INSPIRED BY SILK</span>
-    </div>
-    <p class="experiment-ui silk-tip">按住并拖动，线条会慢慢褪去<br />在中心两侧画出柔软的回声</p>
-    <p class="experiment-ui silk-status" id="silk-status" role="status">把指针放进黑暗里，开始编织</p>
-    <div class="experiment-ui experiment-panel silk-tools">
-      <button class="experiment-button primary" id="silk-save" type="button"><Icon name="download" />保存</button>
-      <button class="experiment-button" id="silk-clear" type="button"><Icon name="reset" />清空</button>
-      <span class="silk-tool-divider" aria-hidden="true"></span>
-      <div class="silk-palette" aria-label="光线颜色">
-        <button class="silk-color" type="button" data-color="gold" aria-label="金色" aria-pressed="true"></button>
-        <button class="silk-color" type="button" data-color="cyan" aria-label="青色" aria-pressed="false"></button>
-        <button class="silk-color" type="button" data-color="violet" aria-label="紫色" aria-pressed="false"></button>
-        <button class="silk-color" type="button" data-color="rose" aria-label="玫红色" aria-pressed="false"></button>
-      </div>
-      <span class="silk-tool-divider" aria-hidden="true"></span>
-      <div class="silk-symmetry" aria-label="对称轴数">
-        <button class="experiment-button" type="button" data-symmetry="2" aria-pressed="true">2</button>
-        <button class="experiment-button" type="button" data-symmetry="4" aria-pressed="false">4</button>
-        <button class="experiment-button" type="button" data-symmetry="6" aria-pressed="false">6</button>
-      </div>
-    </div>
-  </main>
-  <script>
-    const canvas = document.querySelector<HTMLCanvasElement>('#silk-canvas');
-    const status = document.querySelector<HTMLElement>('#silk-status');
-    const clear = document.querySelector<HTMLButtonElement>('#silk-clear');
-    const save = document.querySelector<HTMLButtonElement>('#silk-save');
-    const colors = [...document.querySelectorAll<HTMLButtonElement>('.silk-color')];
-    const symmetryButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-symmetry]')];
-    type Point = { x: number; y: number };
-    type SilkColor = { color: string; glow: string };
-    const palette: Record<string, SilkColor> = {
-        gold: { color: '#ffd06a', glow: '#fff5b8' },
-      cyan: { color: '#54d8d7', glow: '#c9ffff' },
-      violet: { color: '#a98cff', glow: '#eee5ff' },
-      rose: { color: '#f56fa8', glow: '#ffe0ef' },
-    };
-    let chosen = palette.gold;
-    let axis = 2;
-    let dpr = 1;
-    let width = 1;
-    let height = 1;
-    let drawing = false;
-    let lastPoint: Point | undefined;
-    let strokeCount = 0;
-    const resize = () => {
-      if (!canvas) return;
-      const rect = canvas.getBoundingClientRect();
-      width = Math.max(1, rect.width); height = Math.max(1, rect.height); dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.floor(width * dpr); canvas.height = Math.floor(height * dpr);
-      const context = canvas.getContext('2d');
-      if (context) { context.setTransform(dpr, 0, 0, dpr, 0, 0); context.fillStyle = '#050611'; context.fillRect(0, 0, width, height); }
-    };
-    const pointFromEvent = (event: PointerEvent): Point => { const rect = canvas!.getBoundingClientRect(); return { x: event.clientX - rect.left, y: event.clientY - rect.top }; };
-    const rotatePoint = (point: Point, angle: number, mirror: boolean): Point => {
-      const cx = width / 2; const cy = height / 2; const x = point.x - cx; const y = point.y - cy; const mx = mirror ? -x : x;
-      return { x: cx + mx * Math.cos(angle) - y * Math.sin(angle), y: cy + mx * Math.sin(angle) + y * Math.cos(angle) };
-    };
-    const drawSilkSegment = (context: CanvasRenderingContext2D, from: Point, to: Point, color: SilkColor, velocity: number) => {
-      const cx = width / 2; const cy = height / 2; const dx = to.x - from.x; const dy = to.y - from.y; const length = Math.max(1, Math.hypot(dx, dy)); const nx = -dy / length; const ny = dx / length;
-      for (let mirror = 0; mirror < 2; mirror += 1) {
-        for (let turn = 0; turn < axis; turn += 1) {
-          const angle = turn * Math.PI * 2 / axis;
-          const a = rotatePoint(from, angle, mirror === 1); const b = rotatePoint(to, angle, mirror === 1);
-          const bend = Math.min(18, length * .28) * Math.sin((from.x + from.y) * .012);
-          const control = rotatePoint({ x: (from.x + to.x) / 2 + nx * bend, y: (from.y + to.y) / 2 + ny * bend }, angle, mirror === 1);
-          context.save(); context.globalCompositeOperation = 'lighter'; context.lineCap = 'round'; context.lineJoin = 'round';
-          context.beginPath(); context.moveTo(a.x, a.y); context.quadraticCurveTo(control.x, control.y, b.x, b.y); context.strokeStyle = color.glow; context.globalAlpha = .28; context.lineWidth = 8 + Math.min(9, velocity * .24); context.shadowColor = color.glow; context.shadowBlur = 20; context.stroke();
-          context.beginPath(); context.moveTo(a.x, a.y); context.quadraticCurveTo(control.x, control.y, b.x, b.y); context.strokeStyle = color.color; context.globalAlpha = .94; context.lineWidth = 1.6 + Math.min(2.4, velocity * .045); context.shadowColor = color.color; context.shadowBlur = 7; context.stroke();
-          context.beginPath(); context.moveTo(a.x, a.y); context.quadraticCurveTo(control.x, control.y, b.x, b.y); context.strokeStyle = '#fffbe8'; context.globalAlpha = .66; context.lineWidth = .55; context.shadowBlur = 0; context.stroke(); context.restore();
-        }
-      }
-      context.save(); context.globalCompositeOperation = 'lighter'; context.fillStyle = color.glow; context.globalAlpha = .7; context.shadowColor = color.glow; context.shadowBlur = 12; context.beginPath(); context.arc(cx, cy, 1.4, 0, Math.PI * 2); context.fill(); context.restore();
-    };
-    const drawAmbient = () => {
-      if (!canvas) return; const context = canvas.getContext('2d'); if (!context) return;
-      context.setTransform(dpr, 0, 0, dpr, 0, 0); context.fillStyle = 'rgba(5, 6, 17, .008)'; context.fillRect(0, 0, width, height);
-      requestAnimationFrame(drawAmbient);
-    };
-    const drawInterpolated = (from: Point, to: Point) => {
-      if (!canvas) return; const context = canvas.getContext('2d'); if (!context) return; const distance = Math.hypot(to.x - from.x, to.y - from.y); const count = Math.max(1, Math.ceil(distance / 5));
-      for (let index = 1; index <= count; index += 1) { const ratio = index / count; const point = { x: from.x + (to.x - from.x) * ratio, y: from.y + (to.y - from.y) * ratio }; drawSilkSegment(context, from, point, chosen, distance / count); from = point; }
-    };
-    canvas?.addEventListener('pointerdown', event => { canvas.setPointerCapture(event.pointerId); drawing = true; lastPoint = pointFromEvent(event); status!.textContent = '正在编织，线条会随你的速度改变厚度'; });
-    canvas?.addEventListener('pointermove', event => { if (!drawing || !lastPoint) return; const point = pointFromEvent(event); if (Math.hypot(point.x - lastPoint.x, point.y - lastPoint.y) < 1.5) return; drawInterpolated(lastPoint, point); lastPoint = point; });
-    const finish = (event: PointerEvent) => { if (!drawing) return; if (lastPoint) { const point = pointFromEvent(event); drawInterpolated(lastPoint, point); } drawing = false; lastPoint = undefined; strokeCount += 1; status!.textContent = `${strokeCount} 笔光线，继续让它生长`; };
-    canvas?.addEventListener('pointerup', finish); canvas?.addEventListener('pointercancel', () => { drawing = false; lastPoint = undefined; });
-    colors.forEach(button => button.addEventListener('click', () => { chosen = palette[button.dataset.color || 'gold']; colors.forEach(item => item.setAttribute('aria-pressed', String(item === button))); status!.textContent = '换一束光，继续编织'; }));
-    symmetryButtons.forEach(button => button.addEventListener('click', () => { axis = Number(button.dataset.symmetry); symmetryButtons.forEach(item => item.setAttribute('aria-pressed', String(item === button))); status!.textContent = `${axis} 轴对称，画面会更密`; }));
-    clear?.addEventListener('click', () => { strokeCount = 0; drawing = false; lastPoint = undefined; resize(); status!.textContent = '画布归于黑暗，下一笔从中心开始'; });
-    save?.addEventListener('click', () => { if (!canvas) return; const link = document.createElement('a'); link.download = 'xiaozhan-silk.png'; link.href = canvas.toDataURL('image/png'); link.click(); status!.textContent = '作品已保存为 PNG'; });
-    new ResizeObserver(resize).observe(canvas!); resize(); requestAnimationFrame(drawAmbient);
-  </script>
-</Site>
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>星尘画布 | 有趣小站</title>
+    <style is:global>
+      astro-dev-toolbar { display: none !important; }
+      html, body, iframe { width: 100%; height: 100%; margin: 0; border: 0; overflow: hidden; background: #000; }
+      iframe { display: block; }
+    </style>
+  </head>
+  <body>
+    <iframe allowfullscreen title="星尘画布 生成艺术" src={`${base}replicas/silk/index.html`}></iframe>
+  </body>
+</html>
