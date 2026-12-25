@@ -18,7 +18,7 @@ type GameSlug = Game['slug'];
 const featuredSlugs: GameSlug[] = ['tetris', 'chip-dale', 'snowbros', 'bomberman-2', 'kof97'];
 const arcadeSlugs: GameSlug[] = ['contra', 'dino', 'wofa', 'mslug', 'ssriders', 'gunsmoke', 'twinspri'];
 const nesSlugs: GameSlug[] = ['mario', 'tank', 'island', 'dd2'];
-const rolePlayingSlugs: GameSlug[] = ['pal', 'wind-dance', 'xuan-yuan-2', 'jinyong', 'chrono-trigger', 'final-fantasy-6', 'mir2'];
+const rolePlayingSlugs: GameSlug[] = ['pal', 'wind-dance', 'xuan-yuan-2', 'jinyong', 'chrono-trigger', 'final-fantasy-6'];
 const casualSlugs: GameSlug[] = ['snake', 'minesweeper', 'gomoku', 'dkc', 'angry-birds', 'pvz'];
 const bySlug = new Map(games.map(game => [game.slug, game]));
 const selectGames = (slugs: GameSlug[]) => slugs.map(slug => bySlug.get(slug)).filter((game): game is Game => Boolean(game));

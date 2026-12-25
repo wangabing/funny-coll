@@ -113,10 +113,6 @@ export const finalFantasy6 = {
   slug: 'final-fantasy-6', title: '最终幻想 VI', category: '经典角色扮演', cover: 'games/final-fantasy-6/cover.webp',
 } as const;
 
-export const mir2 = {
-  slug: 'mir2', title: '热血传奇', category: '单机角色扮演', cover: 'games/mir2/cover.webp',
-} as const;
-
 export const snake = { slug: 'snake', title: '贪吃蛇', category: '复古掌机', cover: 'games/snake/cover.svg' } as const;
 export const minesweeper = { slug: 'minesweeper', title: '扫雷', category: '经典益智', cover: 'games/minesweeper/cover.svg' } as const;
 export const gomoku = { slug: 'gomoku', title: '五子棋', category: '人机与双人', cover: 'games/gomoku/cover.svg' } as const;
@@ -147,7 +143,6 @@ export const games = [
   jinyong,
   chronoTrigger,
   finalFantasy6,
-  mir2,
   ssriders,
   gunsmoke,
   twinspri,

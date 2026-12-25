@@ -75,9 +75,7 @@ pnpm exec playwright test --config scripts verify-crazy-arcade.spec.ts --workers
 | BnB 主脚本 | `c39b4939f8477b7fb3c3b12a7a63ae17cea9c49016a68a8bd9e277ef1eecd1de` |
 | 深海大乱斗 HTML | `b2a1c6d9c6db783b77016826fe1744ed63476f9b43686ccabd93bf4d22287856` |
 
-## 《传奇》留下的验收问题
-
-上次高级版候选通过了 32 项前端回归，浏览器却因图库下载失败卡在登录。换包后可以首战，仍缺技能图标、部分按钮帧，还用过临时命中区域和固定出生点。本站保留了轻量版。详见[交接复盘](../handoff.md#最新检查点)和[已接入版本](legend-of-mir2.md)。本轮分别记录源码、资源、实际对局和与国服的一致性，每一项都要有自己的证据。
+## 对局验收建议
 
 建议按以下顺序决定是否继续投入。
 
