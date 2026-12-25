@@ -4,6 +4,8 @@
 
 - 用户询问有无遗留问题，并要求无阻塞后提交 GitHub、上线。复核本机两个入口 HTTP 200，173 个文件与工作区一致，资源单测 2/2。当前核对待推送版本、正式站部署流程和验证范围。
 - 已核对 GitHub main 与本地基线相同，待发布范围包含慢慢开、星尘画布、声音格子及现有[三入口目录](src/data/experiments.ts)，沿用本地已移除 Earth 的状态。生产 ZIP 和 3 个额外媒体不纳入提交。通过本机 libgit2 验证远端访问，下一步推送后跟进 [Pages 检查与发布](.github/workflows/pages.yml)。
+- 首批代码 [150990e](https://github.com/wangabing/funny-coll/commit/150990e) 已推送，[工作流](https://github.com/wangabing/funny-coll/actions/runs/51745202170)已启动。用户补充要求把代码、资源全部提交并核实线上体验。复核发现三个本地可选媒体与已暂存的原始生产归档尚未推送，接着补齐，归档只保存在仓库。压缩包完整性和来源文档校验值一致。
+- 已补入阴天环境音、地形图和掉头图标以及生产归档。重新构建 43 页，[一致性检查](scripts/verify-experiments.mjs)核对 Git 清单、工作区、构建和本机静态服务内容，三个目录分别为 18、155、194 个文件，全部一致。开发服务会重定向旧的空占位文件 `blank`，静态构建保留该文件。
 
 ## 2026-12-25 Silk 与 Song Maker 页面清理
 
