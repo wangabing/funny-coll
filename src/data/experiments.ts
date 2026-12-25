@@ -25,4 +25,13 @@ export const songMaker = {
   description: '点亮几格，把今天编成一段短歌。',
 } as const;
 
-export const experiments = [silk, earth, songMaker] as const;
+export const slowRoads = {
+  slug: 'slow-roads',
+  title: '慢慢开',
+  original: 'Slow Roads',
+  category: '3D 休闲驾驶',
+  cover: 'experiments/slow-roads/cover.svg',
+  description: '驶向无尽地平线，把一段路开成放松的风景。',
+} as const;
+
+export const experiments = [silk, earth, songMaker, slowRoads] as const;

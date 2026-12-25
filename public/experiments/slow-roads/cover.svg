@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 832 468" role="img" aria-labelledby="title desc">
-  <title id="title">Slow Roads</title>
-  <desc id="desc">A quiet road winding through soft hills beneath a wide sky.</desc>
+  <title id="title">慢慢开</title>
+  <desc id="desc">一条安静的公路蜿蜒穿过起伏的山丘。</desc>
   <defs>
     <linearGradient id="sky" x1="0" x2="0" y1="0" y2="1">
       <stop offset="0" stop-color="#b8d8e4"/>
@@ -23,6 +23,6 @@
   <path d="M348 468 C382 422 407 379 426 344 C438 321 441 300 436 278 C431 257 436 246 446 237 C455 247 461 260 457 280 C453 303 458 325 473 351 C496 389 527 429 570 468Z" fill="url(#road)"/>
   <path d="M435 468 C440 422 444 385 446 350 C448 321 448 293 446 268" fill="none" stroke="#e8d89e" stroke-width="5" stroke-dasharray="18 18" opacity=".8"/>
   <path d="M0 424 C118 398 226 409 335 431 M832 413 C718 394 622 404 530 431" fill="none" stroke="#c4a86d" stroke-width="3" opacity=".45"/>
-  <text x="40" y="70" fill="#17342e" font-family="Arial, sans-serif" font-size="22" letter-spacing="7" opacity=".75">SLOW ROADS</text>
-  <text x="40" y="100" fill="#17342e" font-family="Arial, sans-serif" font-size="12" letter-spacing="3" opacity=".6">ENDLESS DRIVING ZEN</text>
+  <text x="40" y="70" fill="#17342e" font-family="Arial, sans-serif" font-size="30" letter-spacing="7" opacity=".75">慢慢开</text>
+  <text x="40" y="100" fill="#17342e" font-family="Arial, sans-serif" font-size="16" letter-spacing="3" opacity=".6">沉浸在无尽的驾驶中</text>
 </svg>

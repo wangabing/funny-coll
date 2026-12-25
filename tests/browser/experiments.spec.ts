@@ -9,6 +9,7 @@ test('catalog is grouped with a category rail and collapsible sections', async (
   await expect(page.getByRole('link', { name: '星尘画布 生成艺术' })).toBeVisible();
   await expect(page.getByRole('link', { name: '风的地球 数据漫游' })).toBeVisible();
   await expect(page.getByRole('link', { name: '声音格子 音乐创作' })).toBeVisible();
+  await expect(page.getByRole('link', { name: '慢慢开 3D 休闲驾驶' })).toBeVisible();
 
   const experiments = page.locator('details#experiments');
   await expect(experiments).toHaveAttribute('open', '');
