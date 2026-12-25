@@ -2,3 +2,5 @@
 /public/games/angry-birds/chrome/cors/** -text -whitespace
 /public/games/pvz/goty/** -text whitespace=cr-at-eol
 /public/games/pvz/portable/COPYING -whitespace
+# Preserve the imported SVGs, including their original line endings.
+/public/replicas/slow-roads/**/*.svg -text -whitespace

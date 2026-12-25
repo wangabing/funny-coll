@@ -38,6 +38,10 @@ pnpm test:browser
 
 两次构建与浏览器检查可以分别设置 `SITE_BASE=/` 和 `SITE_BASE=/funny-coll`，验证自定义域及 GitHub Pages 项目路径。对同一轮构建与浏览器检查使用相同的值。
 
+若 macOS 后台任务在创建空白页前遇到 `SIGTRAP` 和电源通知注册错误，可从已登录的桌面终端进入本项目，运行 `pnpm browser:desktop`。在后台会话的项目目录里执行它打印的命令，可在末尾追加 `tests/browser/slow-roads.spec.ts`。仅在桌面终端也能正常启动 Chromium 时适用。
+
+该命令启动独立的 Chromium，仅监听本机随机端口。连接文件只对当前用户可读，属于临时凭据，请勿分享。按 Ctrl+C 或等待 15 分钟即可关闭。平常直接使用 `pnpm test:browser`，无需启动这个实例。
+
 首页和内容页的访问指标及 Umami Cloud 开启方法见[访问统计](docs/analytics.md)。
 
 ## 发布

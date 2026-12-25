@@ -1,5 +1,84 @@
 # funny-coll 工作交接
 
+## 2026-12-25 Chromium 启动与 Slow Roads 驾驶复测
+
+- 用户授权修复 Chromium 启动时的 SIGTRAP。空白页即可复现，Node 23、24 和沙箱外均一样。LLDB 定位到 macOS 电源通知注册，后台进程的系统服务连接已失效。用户从桌面终端启动相同的 Chromium 151.0.7922.34 后，WebGL2 可用。
+- 新增[桌面启动脚本](scripts/playwright-desktop.mjs)、[本机连接选项](playwright.config.ts)和[复测说明](README.md#验证)。本轮使用临时启动脚本和项目连接选项完成回归，测试实例已关闭。后续在失去会话连接的后台进程里直接创建浏览器仍会失败，未改动 macOS 或用户 Chrome 设置。
+- [驾驶测试](tests/browser/slow-roads.spec.ts)复现空纹理请求导致的 404，已让[贴图加载器](public/replicas/slow-roads/static/js/2.9bd6273f.chunk.js)保留空纹理并跳过无效请求。调整页面缩放、主区语义和键盘焦点顺序。开始页 axe 扫描通过，进入道路后 W 加速、P 暂停与恢复通过。
+- Node 24 类型检查零诊断，单测 20/20。根路径和 `/funny-coll/` 各构建 43 页，[互动实验](tests/browser/experiments.spec.ts)和驾驶回归各轮 6/6。重启 4321 开发服务刷新缓存，直接重测 83 个媒体地址，无 HTTP 或脚本错误。保留 [试玩服务](http://127.0.0.1:4321/slow-roads/)。
+- 无头浏览器首次进入触发低帧率提示，仅在隔离回归中采用低画质与已确认提示的设置。默认画质帧率、全部场景与[五个未匹配引用](docs/slow-roads-evaluation.md#资源体量)仍需分别核验。没有发布到正式站。
+- 保留用户已暂存的 ZIP 和此前的其他页面改动。本次提交只纳入授权 ZIP 对应的 190 个运行文件，三个额外的同名资源保留于本机。SVG 按原字节保留换行。
+
+## 2026-12-25 Slow Roads 本地接入
+
+- 用户要求负责实现 Slow Roads 的原站功能和操作，使用 replica 流程，一比一接入小站，并关闭之前的试玩端口。4321 和 4322 旧服务已关闭并确认连接失败。
+- 已接入 `public/replicas/slow-roads/` 的完整生产镜像，原始目录 190 个文件，解压后约 13.80 MiB，来源压缩包约 14.47 MB。另从两个公开兼容镜像补入 3 个同名可选资源，当前本地副本 193 个文件、约 13.9 MiB。入口标记为 `v1.1.4`。
+- 已新增 `src/pages/slow-roads/index.astro`、Slow Roads 首页入口和原创目录封面。路由为 `/slow-roads/`，页面使用 iframe 承载本地同源生产 bundle，原有 Silk 和 Song Maker 路由保持不变。
+- 已移除本地入口和游戏 bundle 中的原站外部 URL，隐藏捐赠和社群页脚，保留游戏本体、作者署名文字和本地 `localStorage` 设置逻辑。
+- 验证结果：`pnpm check` 通过，107 个文件 0 errors、0 warnings、0 hints。根路径和 `SITE_BASE=/funny-coll/` 的 `pnpm build` 均通过，各生成 43 页。生产服务核对首页、Slow Roads 入口、两个 JavaScript bundle、CSS、OBJ、JPG、MP3 和字体均 HTTP 200。`git diff --check` 通过。
+- 浏览器回归新增 Slow Roads 开始页、canvas 和窄屏用例。Playwright 5 个用例仍在 Chromium 启动阶段 SIGTRAP，未创建页面，无法形成交互通过或失败结论。
+- 当前本地服务：`http://127.0.0.1:4321/`，Slow Roads 试玩地址为 `http://127.0.0.1:4321/slow-roads/`。服务保持运行供用户试玩。
+- 已知缺口：当前本地 bundle 引用 185 个媒体文件，目录中有 180 个同名引用，5 个属于旧版本或可选引用。正式发布前用线下授权包核对资源哈希和完整性。当前浏览器环境无法启动 Chromium，未完成实际 3D 帧率和驾驶手感复测。
+
+## 2026-12-25 Slow Roads 授权生产 ZIP 替换
+
+- 用户已将正版授权生产 ZIP 放入 `resources/slowroads-main.zip`，本轮以该文件作为本地接入基线。ZIP SHA-256 为 `0ab99ff355dc0781b6992bc466526028b9b3825c0da6c117e1747cb648728eaa`。
+- ZIP 解压包含 190 个文件，原始生产目录 14,472,879 字节，入口版本 `v1.1.4`。它与此前公开镜像的 bundle 和文件集合一致，仍有 8 个 bundle 引用未随 ZIP 提供。补入 3 个公开兼容镜像中可确认的同名可选资源后，本地副本为 193 个文件，剩余 5 个引用为 `arrow_up`、`clouds_01`、`controls_camera`、`handbrake` 和 `road_moon`。
+- 已重新覆盖 `public/replicas/slow-roads/`，重新执行外部跳转清理和 3 个可选资源补入。没有用相似素材伪造剩余 5 个文件。
+- 验证结果：`pnpm check` 通过，107 个文件 0 errors、0 warnings、0 hints。`SITE_BASE=/funny-coll/ pnpm build` 通过，生成 43 页。首页、`/slow-roads/` 和本地 Slow Roads bundle 返回 HTTP 200，`git diff --check` 通过。
+- 替换授权 ZIP 后的 Playwright 5 个回归用例仍在 Chromium 启动阶段 SIGTRAP，未创建页面。这个结果没有产生新的页面功能结论。
+- 当前本地服务继续运行在 `http://127.0.0.1:4321/slow-roads/`，供用户试玩。
+
+## 2026-12-25 Slow Roads 资源缺口复查
+
+- 用户要求再次补齐 `arrow_up.fdd3dd06.svg`、`clouds_01.e03e365b.webp`、`controls_camera.82fac4d7.svg`、`handbrake.9ce9ad46.svg` 和 `road_moon.c594cb0f.webp`，并索要完整生产包下载链接。
+- 已查询公开 Slow Roads 镜像的文件树和文件历史。5 个同名文件在可用公开镜像中都没有找到，当前判断为旧 bundle 或可选路径引用。没有用相似素材冒充同版本文件。
+- 已核对可下载的完整公开生产镜像 ZIP。直链为 `https://codeload.github.com/hackingschoolwebsites/slowroads/zip/refs/heads/main`，HTTP 200，下载大小 12,611,301 字节。解压后的生产目录为 190 个文件，约 13.80 MiB，入口版本 `v1.1.4`。
+- 当前本地副本保留 3 个从其他公开兼容镜像补入的同名可选资源。正式授权包到手后只需按文件哈希替换并复测资源闭包。
+
+## 2026-12-25 任务恢复
+
+- 电脑重启后按交接记录恢复。当前工作区继续保留 Silk 与 Song Maker 原站副本修复，Earth 删除状态不变。
+- 当前步骤：按用户要求启动本地开发服务，供用户试玩 Silk 和 Song Maker 两个页面。
+- 本轮服务：开发服务已在 `http://127.0.0.1:4321/` 运行并保持开启。首页、`/silk/` 和 `/song-maker/` 均返回 HTTP 200。用户试玩期间不要回收服务。
+- 已知检查点：`pnpm check`、根路径构建和 `/funny-coll/` 子路径构建此前通过。上次 Chromium、系统 Chrome 和 WebKit 都在启动阶段崩溃，未形成新的页面结论。
+- 本轮结果：Playwright 已成功启动临时测试服务器，但内置 Chromium 启动后以 `SIGTRAP` 退出，4/4 用例均在页面打开前失败。错误仍属于当前浏览器运行环境，未形成页面断言结论。
+- 继续复测：系统 Google Chrome 启动后以 `SIGABRT` 退出，4/4 用例仍在页面打开前失败。切换浏览器可执行文件没有绕过当前机器的浏览器启动故障。
+- 构建资源核对：`SITE_BASE=/funny-coll/ pnpm build` 通过，生成 42 个页面。临时 HTTP 服务下 `/`、`/silk/`、`/song-maker/`、两个副本入口和 Silk CSS/JS/图片、Song Maker `Main.js`/播放图标/封面均返回 HTTP 200。误测的 `/replicas/silk/client/index.html` 返回 404，Silk 副本本身没有 `client/` 子目录，不影响实际引用路径。
+- 无浏览器验证：`pnpm check` 通过，106 个文件 0 errors、0 warnings、0 hints。`pnpm build` 通过，生成 42 个静态页面。`git diff --check` 通过。Node v23.4.0 触发项目要求 Node 24 的 engine warning。
+- 临时测试服务已由 Playwright 回收，当前无本轮新增页面代码改动。下一步：在浏览器可正常启动的环境重跑定向回归，再补真实桌面与移动设备体验。
+
+## 2026-12-25 Slow Roads 复刻评估
+
+- 用户要求评估并按原站一比一复刻 `https://slowroads.io/#A2-6dd9cd42@0`。已应用 `clone-website` 技能，未修改现有 Silk 与 Song Maker 页面。
+- 原站入口请求被 Cloudflare challenge 拦截，不能据此声称完成原站视觉或交互验收。已读取公开作者主页，并分析公开 Slow Roads 镜像的生产目录和 bundle。
+- 结论：核心应用是可静态托管的 Three.js/WebGL 程序化驾驶游戏，直接接入完整授权生产包可实现高保真复刻。当前镜像有 111 个生产文件、约 7.96 MiB，bundle 引用 185 个媒体文件但目录只有 104 个，缺失 81 个，不能作为正式发布包。
+- 评估文档：[docs/slow-roads-evaluation.md](docs/slow-roads-evaluation.md)。其中记录了功能、资源体量、外部请求、性能风险、授权线索和接入步骤。
+- 当前决定：先完成资源完整性与授权版本核对，再接入 `/slow-roads/` 独立全屏路由。用户已说明版权和版本问题线下处理，正式接入仍需完整生产包及其授权范围。
+- 验证结果：`git diff --check` 待本轮结束前执行。现有本地开发服务继续保持在 `http://127.0.0.1:4321/`，供用户测试 Silk 和 Song Maker。
+
+## 2026-12-24 Silk 与 Song Maker 子路径修复及复测状态
+
+- 承接上一检查点，两个页面继续使用 `public/replicas/silk/` 和 `public/replicas/song-maker/` 的本地原站副本，Earth 保持删除状态。
+- 修复 `public/replicas/song-maker/index.html` 的绝对 `<base href="/replicas/song-maker/client/">`，改为相对 `client/`。这样入口嵌在 `/funny-coll/replicas/song-maker/` 时，主脚本、乐器图片和音频采样都会从同一部署前缀加载。
+- 验证结果：`pnpm check` 通过，0 errors、0 warnings、0 hints。根路径 `pnpm build` 与 `SITE_BASE=/funny-coll/ pnpm build` 均通过，各生成 42 页。`git diff --check` 通过。短时静态服务器 4415 核对两个入口及关键资源均 HTTP 200，已关闭且当前无本地监听。
+- 浏览器复测实际状态：内置 Chromium 4 个用例均在启动阶段 SIGTRAP，系统 Chrome 复测在启动阶段 SIGABRT，WebKit 复测 Abort trap 6。三次都没有进入页面，属于当前机器的浏览器运行环境故障。此前同一副本在环境正常时已有 4/4 交互回归通过记录，不能把本次启动失败写成页面通过或页面失败。
+- 环境提示：当前 Node 为 v23.4.0，项目 engines 要求 Node 24，因此命令会输出 engine warning，但类型检查和构建实际通过。
+- 下一步：在可正常启动 Chromium 的环境重新执行 `PLAYWRIGHT_PORT=4412 pnpm test:browser tests/browser/experiments.spec.ts`，再补真实桌面与移动设备体验。不要保留预览监听。
+
+## 2026-12-24 Silk 与 Song Maker 原站副本重做（已完成）
+
+- 用户反馈上一轮三个互动页面全部失败，要求关闭 Earth，只复刻 Silk 和 Song Maker，并允许直接复制原站公开运行文件、专属素材和音乐。
+- Earth 已从 `src/data/experiments.ts`、首页、页面路由、封面、互动样式和浏览器回归中删除。首页互动实验当前只保留 Silk 和 Song Maker。
+- Silk 和 Song Maker 的公开 HTML、CSS、脚本、字体、图标、图片和音频采样已复制到 `public/replicas/silk/` 与 `public/replicas/song-maker/`。Astro 路由改为全屏承载本地副本。统计、Cookie、社交脚本和外部注入已从入口移除，Song Maker bundle 的绝对资源路径已改为本地路径。
+- 验证结果：`pnpm check` 通过，0 errors、0 warnings、0 hints。`pnpm build` 通过，生成 42 页。`PLAYWRIGHT_PORT=4412 pnpm test:browser tests/browser/experiments.spec.ts` 通过 4/4，覆盖目录入口、Silk 绘制和 Controls、Song Maker 网格点击与 Play/Stop、320px 外层无溢出。桌面截图目检与原站参考截图对照通过。
+- 当前无本地监听。内部验证使用过 4321 和 4412，均已关闭。原站副本已知差异是 Silk 保留了原始少量无障碍缺口，Song Maker 在无 Web MIDI 权限的自动化浏览器里会出现权限提示，这两项不影响主要绘制和音频流程。
+
+## 2026-12-24 本地试玩服务（已关闭）
+
+- 用户上一轮要求的本地试玩服务已在用户反馈后关闭。
+- `/`、`/silk/`、`/earth/` 和 `/song-maker/` 的旧版本 HTTP 200 记录只保留为历史验收信息，Earth 已随后删除。
+
 ## 2026-12-24 三个互动实验再次重做（已完成）
 
 - 用户要求删除 Zoomquilt，并指出 Silk、Earth、Song Maker 与原站差距明显。Zoomquilt 已从首页、实验数据、路由和封面中移除。
