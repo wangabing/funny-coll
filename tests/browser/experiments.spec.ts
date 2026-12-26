@@ -58,6 +58,8 @@ test('Song Maker shows its loading and settings images and keeps settings on the
   await expect(frame.locator('#loading-modal')).toHaveCount(0);
   await expect(frame.locator('a[href], #header-about, #about-modal, #share-modal')).toHaveCount(0);
   await expect(frame.locator('#header-logo')).toHaveText('声音格子');
+  await expect(frame.locator('#current-score')).toHaveText('自定义作品');
+  await expect(frame.locator('#library option')).toHaveCount(5);
   const url = await frame.locator('body').evaluate(el => el.ownerDocument.URL);
   const settings = frame.getByRole('button', { name: '设置', exact: true });
   await settings.click();
@@ -120,14 +122,136 @@ test('Song Maker renders the nine instrument icons and both local downloads', as
   }
 });
 
+test('Canon loads into the editable piano grid and safeguards occupied bars', async ({ page }) => {
+  await page.goto('./song-maker/');
+  const frame = songFrame(page);
+  await expect(frame.locator('#loading-modal')).toHaveCount(0);
+  const length = frame.getByRole('combobox', { name: '小节数' });
+  const plus = frame.getByRole('button', { name: '增加一小节' });
+  const minus = frame.getByRole('button', { name: '减少一小节' });
+  await length.selectOption('1');
+  await expect(minus).toBeDisabled();
+  await length.selectOption('192');
+  await expect(plus).toBeDisabled();
+  await frame.locator('#more-scores').selectOption('卡农 · 轻鼓短版');
+  await expect(frame.locator('#current-score')).toHaveText('卡农 · 轻鼓短版');
+  await expect(length).toHaveValue('16');
+  await expect(frame.locator('#instrument-toggle-button')).toHaveText('钢琴');
+  await expect(frame.locator('#save-button')).toBeEnabled();
+
+  async function midi() {
+    await frame.locator('#save-button').click();
+    const pending = page.waitForEvent('download');
+    await frame.locator('[data-format="midi"]').click();
+    const chunks = [];
+    for await (const chunk of await (await pending).createReadStream()) chunks.push(chunk);
+    return Buffer.concat(chunks);
+  }
+  const score = await midi();
+  expect(score.length).toBeGreaterThan(2500);
+  await plus.click();
+  await expect(length).toHaveValue('17');
+  await minus.click();
+  expect((await midi()).equals(score)).toBe(true);
+  await minus.click();
+  await frame.getByRole('button', { name: '取消' }).click();
+  await expect(length).toHaveValue('16');
+  await length.selectOption('8');
+  await frame.getByRole('button', { name: '缩短画卷' }).click();
+  await expect(length).toHaveValue('8');
+  await frame.locator('#undo-button').click();
+  await expect(length).toHaveValue('16');
+  expect((await midi()).equals(score)).toBe(true);
+  await frame.locator('#more-scores').selectOption('致爱丽丝');
+  await frame.getByRole('button', { name: '取消' }).click();
+  await expect(length).toHaveValue('16');
+});
+
+test('long piano scores retain their title, meter and notes through cancel, reset and undo', async ({ page }) => {
+  await page.goto('./song-maker/');
+  const frame = songFrame(page);
+  await expect(frame.locator('#loading-modal')).toHaveCount(0);
+  const select = frame.getByRole('combobox', { name: /选择曲目/ });
+  const current = frame.locator('#current-score');
+  const bars = frame.locator('#song-length select');
+  const load = frame.getByRole('button', { name: '载入曲谱' });
+  await select.selectOption('卡农');
+  await expect(bars).toHaveValue('57');
+  await expect(select).toHaveAccessibleName('选择曲目，当前为卡农 · 钢琴长版');
+  await expect(select.getByRole('option', { name: /钢琴长版.*3:21/ })).toHaveCount(1);
+  await frame.getByRole('button', { name: '增加一小节' }).click();
+  await select.selectOption('reload');
+  await load.click();
+  await expect(bars).toHaveValue('57');
+  await select.selectOption('欢乐颂');
+  await expect(current).toHaveText('卡农 · 钢琴长版');
+  await frame.getByRole('button', { name: '取消' }).click();
+  await expect(select).toHaveValue('卡农');
+  await select.selectOption('欢乐颂');
+  await load.click();
+  await expect(current).toHaveText('欢乐颂 · 钢琴主题');
+  await expect(bars).toHaveValue('48');
+  await select.selectOption('致爱丽丝');
+  await load.click();
+  await expect(bars).toHaveValue('125');
+  await expect(current).toHaveText('致爱丽丝');
+  await frame.locator('#settings-button').click();
+  await expect(frame.locator('#subdivision')).toHaveValue('12');
+  await expect(frame.locator('#octaves')).toHaveValue('6');
+  await frame.locator('#cancel').click();
+  await frame.locator('#reset-button').click();
+  await expect(current).toHaveText('自定义作品');
+  await frame.locator('#undo-button').click();
+  await expect(current).toHaveText('致爱丽丝');
+  await frame.locator('#undo-button').click();
+  await expect(select).toHaveValue('欢乐颂');
+  await expect(bars).toHaveValue('48');
+});
+
+test('a locally exported MIDI opens on the grid and a long WAV reaches the last bar', async ({ page }) => {
+  await page.goto('./song-maker/');
+  const frame = songFrame(page);
+  await expect(frame.locator('#loading-modal')).toHaveCount(0);
+  await frame.locator('#more-scores').selectOption('卡农');
+  await frame.locator('#save-button').click();
+  const pending = page.waitForEvent('download');
+  await frame.locator('[data-format="midi"]').click();
+  const midi = await pending;
+  const data = [];
+  for await (const part of await midi.createReadStream()) data.push(part);
+  await frame.locator('#score-file').setInputFiles({
+    name: '试听.mid', mimeType: 'audio/midi', buffer: Buffer.concat(data),
+  });
+  await frame.getByRole('button', { name: '载入曲谱' }).click();
+  await expect(frame.locator('#current-score')).toHaveText('本机 · 试听');
+  await expect(frame.locator('#song-length select')).toHaveValue('57');
+  await frame.locator('#save-button').click();
+  const audio = page.waitForEvent('download');
+  await frame.locator('[data-format="wav"]').click();
+  const parts = [];
+  for await (const part of await (await audio).createReadStream()) parts.push(part);
+  const wav = Buffer.concat(parts);
+  expect(wav.toString('ascii', 0, 4)).toBe('RIFF');
+  expect(wav.readUInt32LE(40)).toBe(wav.length - 44);
+  expect((wav.length - 44) / wav.readUInt32LE(28)).toBeCloseTo(57 * 4 * 60 / 68, 2);
+  expect(wav.subarray(-4 * wav.readUInt32LE(28)).some(sample => sample !== 0)).toBe(true);
+});
+
 test('Song Maker settings and confirmation are reachable at 320px', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('./song-maker/');
   const frame = songFrame(page);
+  await expect(frame.locator('#score-tools')).toBeInViewport({ ratio: 1 });
+  await frame.getByRole('button', { name: '增加一小节' }).click();
+  await expect(frame.locator('#song-length select')).toHaveValue('2');
   await frame.locator('#settings-button').click();
+  await expect(frame.locator('#bars')).toHaveValue('2');
   await expect(frame.locator('#submit')).toBeInViewport();
   await frame.locator('#submit').click();
   await expect(frame.locator('#settings-modal')).toHaveCount(0);
+  await frame.locator('#more-scores').selectOption('卡农 · 纯钢琴短版');
+  await expect(frame.locator('#current-score')).toHaveText('卡农 · 纯钢琴短版');
+  await expect(frame.locator('#score-tools')).toBeInViewport({ ratio: 1 });
 });
 
 test('Slow Roads loads the full local production bundle and preserves its game shell', async ({ page }) => {

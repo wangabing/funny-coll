@@ -6,7 +6,7 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 	<meta name="description" content="声音格子是一个可以自由编排旋律、节奏和音色的音乐工作台。">
 	<link rel="icon" href="images/favicon.png" type="image/png">
-	<link rel="stylesheet" href="local.css">
+	<link rel="stylesheet" href="local.css?v=20261226b">
 	<title>声音格子</title>
 </head>
 
@@ -31,7 +31,39 @@
 		<p role="status"></p>
 		<form method="dialog"><button>取消</button></form>
 	</dialog>
-	<script src="local.js"></script>
-	<script src="build/Main.js?v=20261225" charset="utf-8"></script>
+	<div id="score-tools" hidden>
+		<label id="local-demos">
+			<span id="score-current" aria-live="polite">
+				<span id="score-action">选曲</span>
+				<strong id="current-score">自定义作品</strong>
+			</span>
+			<select id="more-scores" aria-label="选择曲目">
+				<option value="" disabled>选择曲目</option>
+				<optgroup label="钢琴曲" id="library"></optgroup>
+				<option value="reload" hidden>重新载入当前曲谱</option>
+				<optgroup label="本机">
+					<option value="import">导入 MIDI 文件…</option>
+				</optgroup>
+			</select>
+		</label>
+		<input type="file" id="score-file" accept=".mid,.midi,audio/midi" hidden>
+		<div id="song-length" role="group" aria-label="画卷长度">
+			<button type="button" aria-label="减少一小节">−</button>
+			<select aria-label="小节数"></select>
+			<button type="button" aria-label="增加一小节">＋</button>
+		</div>
+	</div>
+	<dialog id="score-confirm" aria-labelledby="score-prompt">
+		<p id="score-prompt"></p>
+		<form method="dialog">
+			<button value="cancel" autofocus>取消</button>
+			<button value="accept">确定</button>
+		</form>
+	</dialog>
+	<script src="elise.js?v=20261226b"></script>
+	<script src="midi.js?v=20261226b"></script>
+	<script src="scores.js?v=20261226b"></script>
+	<script src="local.js?v=20261226b"></script>
+	<script src="build/Main.js?v=20261226b" charset="utf-8"></script>
 </body>
 </html>

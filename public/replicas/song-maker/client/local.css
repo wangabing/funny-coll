@@ -30,3 +30,112 @@
 #settings-modal .quantity img { display: block; }
 #settings-modal .setting-group select { appearance: none; }
 #topbar #header-back { font-size: 0; overflow: hidden; }
+
+/* Keep the editor's original top bar height so pointer coordinates stay valid. */
+body #topbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-inline: 16px;
+}
+#topbar :is(#header-back, #header-logo, #toplinks) {
+  position: static;
+  transform: none;
+  flex-shrink: 0;
+}
+#topbar #header-back { order: -1; position: relative; left: auto; top: auto; }
+#topbar #toplinks { order: 1; display: flex; align-items: center; }
+#topbar #toplinks > button { margin: 0; }
+#topbar #score-tools:not([hidden]), #local-demos, #song-length {
+  display: flex;
+  align-items: center;
+}
+#score-tools { gap: 18px; margin-inline: auto; min-width: 0; }
+#local-demos, #song-length {
+  border-radius: 22px;
+  background: #edf7fc;
+  color: #125f8c;
+}
+#song-length { background: #f2f5f7; color: #354e60; }
+#score-current {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 0 12px 0 16px;
+  white-space: nowrap;
+  color: #587180;
+  font: 500 12px/1.2 system-ui, sans-serif;
+}
+#score-current strong {
+  color: #123f59;
+  font-size: 14px;
+  font-weight: 700;
+}
+#score-tools :is(select, button), #score-confirm button {
+  appearance: none;
+  height: 40px;
+  padding: 0 12px;
+  font: 500 14px/1.2 system-ui, sans-serif;
+  color: inherit;
+  border: 0;
+  border-radius: 22px;
+  cursor: pointer;
+  background: transparent;
+}
+#score-tools select {
+  padding-right: 25px;
+  background: url("images/icon-down-caret.svg") no-repeat right 10px center / 9px;
+}
+#local-demos {
+  position: relative;
+  height: 40px;
+  min-width: 0;
+  background: #e4f4fd url("images/icon-down-caret.svg") no-repeat right 13px center / 10px;
+}
+#local-demos:hover { background-color: #cfeaf8; }
+#local-demos:focus-within { outline: 2px solid #0978ae; outline-offset: 2px; }
+#score-current { padding-right: 34px; min-width: 0; }
+#current-score { overflow: hidden; text-overflow: ellipsis; max-width: 14em; }
+#score-tools #more-scores {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+}
+#song-length button { width: 40px; padding: 0; font-size: 21px; }
+#score-tools button:disabled { opacity: .35; cursor: default; }
+#score-tools :is(select,button):enabled:hover { background-color: #cfeaf8; }
+#score-tools :focus-visible, #score-confirm :focus-visible { outline: 2px solid #0978ae; outline-offset: 2px; }
+#score-confirm {
+  width: min(350px, 90vw);
+  margin: auto;
+  padding: 24px;
+  background: white;
+  color: #304d5e;
+  border: 0;
+  border-radius: 18px;
+  font: 16px/1.65 system-ui, sans-serif;
+}
+#score-confirm::backdrop { background: rgb(29 47 61 / 40%); }
+#score-confirm form { margin-top: 20px; display: flex; gap: 8px; justify-content: end; }
+#score-confirm [value="accept"] { background: #0978ae; color: white; }
+@media (max-width: 700px) {
+  body #topbar { padding-inline: 6px; gap: 4px; }
+  #topbar #header-logo { display: none; }
+  #score-tools { gap: 6px; }
+  #score-tools :is(select,button) { font-size: 12px; padding-inline: 6px; }
+  #score-tools select { padding-right: 17px; background-position: right 5px center; }
+  #score-tools { max-width: 100%; min-width: 0; }
+  #score-current { padding-inline: 10px 21px; }
+  #score-current span { display: none; }
+  #score-current strong { font-size: 12px; }
+  #local-demos { background-position: right 6px center; background-size: 9px; }
+  #song-length { flex: none; }
+  #song-length button { width: 32px; padding: 0; }
+}
+@media (max-width: 495px) {
+  #topbar #toplinks { display: none; }
+  #score-tools { gap: 4px; }
+  #song-length button { width: 28px; }
+  #song-length select { width: 74px; }
+}
