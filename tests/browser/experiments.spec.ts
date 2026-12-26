@@ -199,7 +199,9 @@ test('long piano scores retain their title, meter and notes through cancel, rese
   await expect(frame.locator('#subdivision')).toHaveValue('12');
   await expect(frame.locator('#octaves')).toHaveValue('6');
   await frame.locator('#cancel').click();
-  await frame.locator('#reset-button').click();
+  await expect(frame.locator('#settings-modal')).toHaveCount(0);
+  // Desktop uses the header button, narrow screens use the bottom toolbar.
+  await frame.getByRole('button', { name: '重新开始', exact: true }).click();
   await expect(current).toHaveText('自定义作品');
   await frame.locator('#undo-button').click();
   await expect(current).toHaveText('致爱丽丝');
@@ -252,6 +254,10 @@ test('Song Maker settings and confirmation are reachable at 320px', async ({ pag
   await frame.locator('#more-scores').selectOption('卡农 · 纯钢琴短版');
   await expect(frame.locator('#current-score')).toHaveText('卡农 · 纯钢琴短版');
   await expect(frame.locator('#score-tools')).toBeInViewport({ ratio: 1 });
+  await frame.getByRole('button', { name: '重新开始', exact: true }).click();
+  await expect(frame.locator('#current-score')).toHaveText('自定义作品');
+  await frame.getByRole('button', { name: '撤销', exact: true }).click();
+  await expect(frame.locator('#current-score')).toHaveText('卡农 · 纯钢琴短版');
 });
 
 test('Slow Roads loads the full local production bundle and preserves its game shell', async ({ page }) => {

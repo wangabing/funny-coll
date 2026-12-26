@@ -4,6 +4,8 @@
 
 - 用户确认发布试听版本。先核对远端基线和最终代码、曲谱与首页布局，再通过现有 GitHub Pages 流程发布并验证正式站资源。
 - 远端基线为 [223b341](https://github.com/wangabing/funny-coll/commit/223b341)，与上次上线记录相符。保留六个开发检查点在本机，按最终文件生成单个发布提交，包含[互动入口对齐](src/styles/site.css)、[声音格子](public/replicas/song-maker/index.html)三首作品的五个版本、导入导出、测试与文档。未发布已撤下的中间曲谱。
+- [54b2e3e](https://github.com/wangabing/funny-coll/commit/54b2e3e) 已推送并核对远端 main。与确认的试听版本相比仅交接记录有更新。[Pages 工作流](https://github.com/wangabing/funny-coll/actions/runs/51952757178)已启动，待核验构建和页面响应。
+- GitHub 清单 1858 项与本地 Git 对象相符。首次回归 86 项通过，桌面用例误点了仅在手机显示的底栏“重新开始”，部署跳过。[回归用例](tests/browser/experiments.spec.ts)改为按可见按钮名操作，补测 320px 的重新开始与撤销，网页及曲谱保持原样。
 
 ## 2026-12-26 声音格子重做曲谱
 
